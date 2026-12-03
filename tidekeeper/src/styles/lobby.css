@@ -1,0 +1,314 @@
+/* The lobby wall screen: landscape TV or iPad, read from across the room.
+   Sizes follow the viewport so the same layout works from 1024 to 4K. */
+
+.lobby {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 26vw) 1fr;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.lobby-photo {
+  height: 100%;
+}
+
+.lobby-photo .photo-credit {
+  font-size: clamp(0.6875rem, 0.7vw, 0.95rem);
+}
+
+.lobby-main {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 3vh;
+  padding: 4.4vh 3.4vw 3.6vh;
+}
+
+.lobby .eyebrow {
+  font-size: clamp(0.8125rem, 0.85vw, 1.15rem);
+}
+
+/* ---------------------------------------------------------- head */
+
+.lobby-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2vw;
+  padding-bottom: 2.6vh;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.lobby .wordmark {
+  gap: 0.8vh;
+}
+
+.lobby .wordmark-brand {
+  font-size: clamp(1.4rem, 1.75vw, 2.5rem);
+}
+
+.lobby .wordmark-place,
+.lobby .wordmark-program {
+  font-size: clamp(0.8rem, 0.85vw, 1.15rem);
+}
+
+.lobby-clock {
+  text-align: right;
+  font-size: clamp(0.9375rem, 1vw, 1.4rem);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.lobby-time {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 2.7vw, 3.8rem);
+  line-height: 1;
+  color: var(--ink);
+  margin-bottom: 0.8vh;
+}
+
+.lobby-night {
+  margin-top: 0.8vh;
+  font-family: var(--font-label);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------- body */
+
+.lobby-body {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 3.4vw;
+  align-items: center;
+}
+
+.lobby-chart {
+  margin: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+}
+
+.lobby-chart .reefmap {
+  max-height: 54vh;
+  border: 1px solid var(--rule);
+}
+
+.lobby-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 2vw;
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: clamp(0.75rem, 0.8vw, 1.1rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.lobby-figures {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8vh;
+}
+
+.lobby-big {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: clamp(4rem, 7.6vw, 10.5rem);
+  line-height: 0.92;
+}
+
+.lobby-big > span + span {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: clamp(0.9375rem, 1.05vw, 1.45rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.lobby .meter {
+  height: 6px;
+}
+
+.lobby-note {
+  font-size: clamp(0.9375rem, 1.05vw, 1.45rem);
+  color: var(--ink-2);
+}
+
+.lobby-season {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+  margin-top: 1.6vh;
+  padding-top: 2.6vh;
+  border-top: 1px solid var(--rule);
+}
+
+.lobby-mid {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 2.9vw, 4rem);
+  line-height: 1;
+}
+
+.lobby-mid span {
+  font-family: var(--font-body);
+  font-size: 0.38em;
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------- foot */
+
+.lobby-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3.4vw;
+  align-items: end;
+  padding-top: 2.4vh;
+  border-top: 1px solid var(--rule-strong);
+}
+
+/* One grid for the whole feed (rows share it through subgrid) so the columns line up. */
+.lobby-feed {
+  list-style: none;
+  margin: 1.2vh 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: 2vw;
+}
+
+.lobby-feed li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 0.9vh 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: clamp(0.9375rem, 1.05vw, 1.45rem);
+  animation: feed-in 0.55s var(--ease) both;
+}
+
+.lobby-feed li:last-child {
+  border-bottom: 0;
+}
+
+.lobby-who {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lobby-who .num {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.lobby-what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lobby-when {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.lobby-empty {
+  margin-top: 1.2vh;
+  font-size: clamp(0.9375rem, 1.05vw, 1.45rem);
+  color: var(--ink-2);
+}
+
+@keyframes feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.lobby-join {
+  display: flex;
+  align-items: center;
+  gap: 1.4vw;
+  max-width: 25vw;
+}
+
+.lobby-join img,
+.lobby-qr-blank {
+  flex: none;
+  display: block;
+  width: clamp(104px, 9.5vw, 200px);
+  aspect-ratio: 1;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+
+.night .lobby-join img {
+  filter: brightness(0.82);
+}
+
+.lobby-join-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.9vw, 2.7rem);
+  line-height: 1.1;
+  margin-bottom: 0.8vh;
+}
+
+.lobby-join p:last-child {
+  font-size: clamp(0.9375rem, 1vw, 1.35rem);
+  color: var(--ink-2);
+}
+
+/* Portrait or small: stack, and let it scroll. */
+@media (max-aspect-ratio: 1/1), (max-width: 860px) {
+  .lobby {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    grid-template-columns: 1fr;
+  }
+  .lobby-photo {
+    height: 26vh;
+  }
+  .lobby-main {
+    padding: 28px var(--gutter) 40px;
+    gap: 28px;
+  }
+  .lobby-body,
+  .lobby-foot {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .lobby-big {
+    font-size: clamp(3.5rem, 18vw, 6rem);
+  }
+  .lobby-join {
+    max-width: none;
+  }
+  .lobby-feed li {
+    grid-template-columns: 1fr auto;
+  }
+  .lobby-what {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: normal;
+  }
+}

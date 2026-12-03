@@ -1,0 +1,121 @@
+/* Room card, A6. Real millimetres so it prints true. */
+
+.cardpage {
+  min-height: 100vh;
+  padding: 24px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  background: var(--paper-2);
+}
+
+.cardpage-bar {
+  width: 105mm;
+  max-width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cardpage-note {
+  width: 105mm;
+  max-width: 100%;
+}
+
+.roomcard {
+  width: 105mm;
+  height: 148mm;
+  max-width: 100%;
+  padding: 8mm 8mm 6mm;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  background: #fbf9f5;
+  color: #1f1d1b;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.roomcard .wordmark-brand {
+  font-size: 4.6mm;
+}
+
+.roomcard .wordmark-place,
+.roomcard .wordmark-program {
+  font-size: 2.6mm;
+}
+
+.roomcard-photo {
+  height: 30mm;
+  margin: 1mm -8mm 0;
+}
+
+.roomcard-title {
+  font-size: 6.2mm;
+  line-height: 1.15;
+}
+
+.roomcard-line {
+  font-size: 3.15mm;
+  line-height: 1.45;
+}
+
+.roomcard-scan {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  margin-top: auto;
+}
+
+.roomcard-scan img,
+.roomcard-qr-blank {
+  flex: none;
+  display: block;
+  width: 27mm;
+  height: 27mm;
+  background: #fff;
+}
+
+.roomcard-scan p {
+  font-size: 3.15mm;
+  line-height: 1.45;
+}
+
+.roomcard-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 4mm;
+  padding-top: 3mm;
+  border-top: 1px solid rgba(31, 29, 27, 0.2);
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 2.3mm;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5d5e5e;
+}
+
+@page {
+  size: A6;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  .cardpage {
+    background: #fff;
+  }
+  .cardpage {
+    padding: 0;
+    min-height: 0;
+  }
+  .cardpage-bar,
+  .cardpage-note {
+    display: none;
+  }
+  .roomcard {
+    border: 0;
+  }
+}

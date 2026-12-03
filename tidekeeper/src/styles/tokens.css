@@ -1,0 +1,200 @@
+/* ------------------------------------------------------------------ tokens
+   Six Senses, measured: plum #6D2158 and warm grey #5D5E5E from the brand
+   palette; Canto + Avenir Next (Condensed) in the brand's type, set here with
+   open stand-ins behind three variables so a licensed kit is a three-line swap.
+   Rules (see /styleguide):
+   - One plum thing per screen: the action. Plum is never decoration.
+   - Radius 2px; circles only for real circular things (reef marks, radios).
+   - No shadows except the one bottom sheet. Hairline rules group things.
+   - Hierarchy from size and weight; body copy is full ink.
+   - Lowcountry colour lives in the photographs, not in the chrome. */
+
+@import "@fontsource/marcellus/400.css";
+@import "@fontsource/nunito-sans/300.css";
+@import "@fontsource/nunito-sans/400.css";
+@import "@fontsource/nunito-sans/400-italic.css";
+@import "@fontsource/nunito-sans/600.css";
+@import "@fontsource/nunito-sans/700.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+
+:root {
+  --font-display: "Marcellus", "Canto", Georgia, serif; /* Canto in the brand */
+  --font-body: "Nunito Sans", "Avenir Next", "Avenir", system-ui, sans-serif;
+  --font-label: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  /* Big figures: the stand-in serif draws 0 as a perfect circle (it reads as O),
+     so large numbers are set light in the body face, as Avenir Next would set them. */
+  --font-figures: "Nunito Sans", "Avenir Next", "Avenir", system-ui, sans-serif;
+
+  /* Day: paper and ink */
+  --paper: #f7f4ef;
+  --paper-2: #efe9e0;
+  --paper-3: #e4dccf;
+  --ink: #1f1d1b;
+  --ink-2: #5d5e5e; /* brand grey: secondary copy only */
+  --rule: rgba(31, 29, 27, 0.14);
+  --rule-strong: rgba(31, 29, 27, 0.32);
+  --plum: #6d2158; /* white on plum: 10.2:1 */
+  --plum-press: #561a46;
+  --on-plum: #ffffff;
+  --mark: #1f1d1b; /* reef marks */
+  --mark-old: rgba(31, 29, 27, 0.28);
+  --water: rgba(116, 141, 150, 0.16);
+  --tide: rgba(88, 120, 132, 0.42); /* the water over the reef chart */
+  --error: #8f2d24;
+  --photo-grade: saturate(0.86) sepia(0.06) contrast(1.02);
+
+  /* Type: modular 1.25 on a 17px base */
+  --t-label: 0.8125rem; /* 13 */
+  --t-small: 0.9375rem; /* 15 */
+  --t-body: 1.0625rem; /* 17 */
+  --t-lead: 1.3125rem; /* 21 */
+  --t-h3: 1.625rem; /* 26 */
+  --t-h2: 2.0625rem; /* 33 */
+  --t-h1: 2.5625rem; /* 41 */
+  --t-display: 3.25rem; /* 52 */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --gutter: 22px;
+  --measure: 34rem;
+
+  --radius: 2px;
+  --tap: 52px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  --t-fast: 200ms;
+  --t-mid: 320ms;
+  --t-slow: 450ms;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+/* Turtle nights (May–Oct, 10pm–6am): its own design, not an inverted theme.
+   Warm amber on near-black plum: the light a nesting turtle can't see. */
+.night {
+  --paper: #140e13;
+  --paper-2: #1d151b;
+  --paper-3: #2a1f27;
+  --ink: #f1d6a2;
+  --ink-2: #bfa47c;
+  --rule: rgba(241, 214, 162, 0.16);
+  --rule-strong: rgba(241, 214, 162, 0.36);
+  --plum: #d99a4e; /* the action turns amber */
+  --plum-press: #c2873f;
+  --on-plum: #140e13;
+  --mark: #f1d6a2;
+  --mark-old: rgba(241, 214, 162, 0.3);
+  --water: rgba(241, 214, 162, 0.06);
+  --tide: rgba(20, 14, 19, 0.55);
+  --error: #e58f72;
+  --photo-grade: saturate(0.4) sepia(0.5) brightness(0.45);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: lining-nums;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 3px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.figure-type {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

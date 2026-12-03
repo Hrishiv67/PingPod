@@ -1,0 +1,905 @@
+/* ================================================================== arrival
+   The one cinematic opening: the tide comes in over the marsh, a bright line
+   riding its edge, then the words settle. Plays once. Reduced motion: still. */
+
+/* The photo takes whatever height is left, so Begin is always on screen. */
+.arrival {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(150px, 1fr) auto;
+  background: var(--paper);
+}
+
+.arrival-photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+.arrival-img {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+  animation: tide-in 1.8s cubic-bezier(0.45, 0.05, 0.25, 1) 0.2s forwards;
+}
+
+.arrival-img img {
+  transform: scale(1.06);
+  animation: settle 2.6s var(--ease) 0.2s forwards;
+}
+
+.arrival-tideline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.92);
+  animation: tideline 1.8s cubic-bezier(0.45, 0.05, 0.25, 1) 0.2s forwards;
+}
+
+@keyframes tide-in {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes settle {
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes tideline {
+  0% {
+    top: 100%;
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 0%;
+    opacity: 0;
+  }
+}
+
+.arrival-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px var(--gutter) calc(20px + var(--safe-bottom));
+  max-width: 34rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.arrival-title {
+  font-size: clamp(1.75rem, 8vw, var(--t-h2));
+  line-height: 1.14;
+  margin-top: 4px;
+}
+
+.arrival .lead {
+  font-size: clamp(1.0625rem, 4.8vw, var(--t-lead));
+}
+
+@media (max-height: 600px) and (max-width: 899px) {
+  .arrival-actions .fine {
+    display: none;
+  }
+}
+
+.arrival-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.arrival-actions .fine {
+  text-align: center;
+}
+
+.arrival-in {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: arrive 0.6s var(--ease) forwards;
+}
+
+.arrival-in-1 {
+  animation-delay: 1.15s;
+}
+.arrival-in-2 {
+  animation-delay: 1.3s;
+}
+.arrival-in-3 {
+  animation-delay: 1.45s;
+}
+.arrival-in-4 {
+  animation-delay: 1.6s;
+}
+
+@keyframes arrive {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .arrival {
+    grid-template-rows: 100vh;
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .arrival-panel {
+    justify-content: center;
+    padding: 64px clamp(40px, 6vw, 96px);
+    gap: 24px;
+  }
+  .arrival-title {
+    font-size: var(--t-h1);
+  }
+}
+
+/* ================================================================== onboarding steps */
+
+.step {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  animation: fade-in var(--t-mid) var(--ease) both;
+}
+
+.step-photo {
+  height: 34svh;
+  min-height: 190px;
+}
+
+.step-body {
+  flex: 1;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 28px var(--gutter) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-body-top {
+  padding-top: calc(56px + var(--safe-top));
+}
+
+.shell-number {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: clamp(3.75rem, 19vw, 5.75rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  margin: 4px 0 6px;
+}
+
+.shell-no {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 0.4em;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+
+.step-title {
+  font-size: var(--t-h2);
+  line-height: 1.14;
+}
+
+.step-foot {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 14px var(--gutter) calc(14px + var(--safe-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ================================================================== guest screens */
+
+.guest {
+  min-height: 100svh;
+  padding-bottom: calc(64px + var(--safe-bottom));
+}
+
+/* Keyboard focus and scroll-into-view stop above the tab bar. */
+html[data-surface="guest"] {
+  scroll-padding-bottom: calc(80px + var(--safe-bottom));
+}
+
+.screen {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: calc(30px + var(--safe-top)) var(--gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  animation: fade-in var(--t-mid) var(--ease) both;
+}
+
+.screen-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.screen-title {
+  font-size: var(--t-h2);
+  line-height: 1.12;
+}
+
+.tideline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.tideline .icon {
+  color: var(--ink);
+}
+
+.tideline-night {
+  flex-basis: 100%;
+  margin-top: 6px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.section-head {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-small);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.section-note {
+  margin-top: 12px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.row-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-top: 10px;
+}
+
+/* ----------------------------------------------------------- the running total */
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 0 24px;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+
+.total-num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: clamp(3.5rem, 17vw, 4.75rem);
+  line-height: 0.95;
+}
+
+.total-unit {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ----------------------------------------------------------- action rows */
+
+.arows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.arow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.arow-title {
+  font-size: var(--t-lead);
+  line-height: 1.25;
+}
+
+.arow-line {
+  margin-top: 4px;
+}
+
+.arow-meta {
+  margin-top: 10px;
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: var(--t-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.arow-act .btn {
+  min-width: 10rem;
+}
+
+.arow-counted .arow-title,
+.arow-counted .arow-line {
+  color: var(--ink-2);
+}
+
+.arow-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.arow-done path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw 0.45s var(--ease) 0.05s forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.arow-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--t-small);
+}
+
+.arow-wait .link {
+  min-height: 36px;
+  font-size: var(--t-small);
+}
+
+@media (min-width: 560px) {
+  .arow {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .arow-act {
+    flex: none;
+    padding-top: 2px;
+  }
+  .arow-wait {
+    max-width: 13rem;
+  }
+}
+
+/* ----------------------------------------------------------- "your mark joins the reef" */
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.moment-map {
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--gutter)) 14px;
+  aspect-ratio: 400 / 240;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.moment-map .reefmap {
+  width: 100%;
+  height: 100%;
+}
+
+.moment-title {
+  font-size: var(--t-h2);
+  line-height: 1.1;
+}
+
+.moment .btn {
+  margin-top: 18px;
+}
+
+.moment-map .mk-new {
+  animation-delay: 1.2s;
+}
+
+.moment-map .mk-ring {
+  animation-delay: 1.45s;
+}
+
+/* ================================================================== the reef chart */
+
+.reefmap {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.reefmap-water {
+  fill: var(--paper-2);
+}
+
+.reefmap-marsh {
+  fill: var(--paper-3);
+}
+
+.reefmap-shore {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.reefmap-contour {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.reefmap-bed {
+  fill: var(--paper);
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.reefmap-old circle {
+  fill: var(--mark-old);
+}
+
+.mk-guest {
+  fill: var(--mark);
+}
+
+.mk-pod {
+  fill: var(--paper);
+  stroke: var(--mark);
+  stroke-width: 0.9;
+}
+
+.mk-mine {
+  fill: var(--plum);
+  stroke: var(--paper);
+  stroke-width: 0.9;
+  paint-order: stroke;
+}
+
+.reefmap-tide {
+  fill: var(--tide);
+  pointer-events: none;
+  transition: opacity 4s linear;
+}
+
+.reefmap-chrome text {
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 7.5px;
+  letter-spacing: 0.18em;
+  fill: var(--ink-2);
+}
+
+.reefmap-chrome line {
+  stroke: var(--ink-2);
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A new mark lands: grows from nothing, one ring spreads once. No bounce, no loop. */
+.mk-new {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mark-land 0.7s var(--ease) both;
+}
+
+.mk-ring {
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 0.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: mark-ring 1.5s var(--ease) 0.25s both;
+}
+
+.mk-ring-ink {
+  stroke: var(--mark);
+}
+
+/* "No. 0417", written beside your mark once the camera arrives. */
+.reefmap-focus-label {
+  opacity: 0;
+  animation: fade-up-in 0.45s var(--ease) 1.55s forwards;
+}
+
+.reefmap-focus-label text {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 6px;
+  letter-spacing: 0.12em;
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.reefmap-focus-label line {
+  stroke: var(--ink);
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes fade-up-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mark-land {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mark-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(5.5);
+    opacity: 0;
+  }
+}
+
+.chart {
+  margin: 0 calc(-1 * var(--gutter));
+}
+
+.chart .reefmap {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 12px var(--gutter) 0;
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: var(--t-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 0;
+}
+
+.key-mine {
+  background: var(--plum);
+}
+
+.key-pod {
+  border: 1px solid var(--mark);
+}
+
+.key-guest {
+  background: var(--mark);
+}
+
+.key-old {
+  background: var(--mark-old);
+}
+
+/* ----------------------------------------------------------- reef tab */
+
+.figures {
+  display: grid;
+  gap: 32px;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.figure-num {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: var(--t-h1);
+  line-height: 1;
+}
+
+.figure-num span {
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.figure-note {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+@media (min-width: 520px) {
+  .figures {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.party-list,
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.party-list li,
+.ledger li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.party-total,
+.ledger-total {
+  font-weight: 700;
+}
+
+.party-list li.party-total,
+.ledger li.ledger-total {
+  border-bottom: 0;
+}
+
+.ledger-wait span:last-child {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  text-align: right;
+}
+
+.reef-photo .photo {
+  aspect-ratio: 3 / 2;
+  margin: 0 calc(-1 * var(--gutter));
+}
+
+.reef-photo .caption {
+  margin-top: 12px;
+}
+
+/* ----------------------------------------------------------- my stay */
+
+.stay-facts {
+  color: var(--ink-2);
+}
+
+.leaving {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.leaving .section-note {
+  margin-top: 0;
+}
+
+.stay-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+
+.demo-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: var(--t-small);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--rule-strong);
+}
+
+/* The tide card: a keepsake, made to be screenshotted. */
+.tidecard {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  overflow: hidden;
+  animation: fade-in 0.6s var(--ease) 0.1s both;
+}
+
+.tidecard-photo {
+  aspect-ratio: 16 / 9;
+}
+
+.tidecard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 20px 18px;
+}
+
+.tidecard-shell {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  line-height: 1.15;
+}
+
+.tidecard-num {
+  margin-top: 10px;
+  font-family: var(--font-figures);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: clamp(3.25rem, 15vw, 4.25rem);
+  line-height: 1;
+}
+
+.tidecard-num span {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.26em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.tidecard-foot {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.card-actions {
+  margin-top: 20px;
+}
+
+.card-actions .fine {
+  text-align: center;
+}
+
+/* ================================================================== tab bar */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0 max(0px, calc((100vw - 34rem) / 2)) var(--safe-bottom);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--rule);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 62px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.tab.is-on {
+  color: var(--ink);
+}
+
+.tab::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 32%;
+  right: 32%;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transition: transform var(--t-mid) var(--ease);
+}
+
+.tab.is-on::before {
+  transform: scaleX(1);
+}
+
+.tab:focus-visible {
+  outline-offset: -6px;
+}
