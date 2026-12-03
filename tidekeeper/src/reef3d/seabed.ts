@@ -67,19 +67,26 @@ function rockGeometry(seed: number, detail: number) {
   const pos = g.attributes.position;
   const col = new Float32Array(pos.count * 3);
   const c = new THREE.Color();
-  const stone = new THREE.Color("#8f8576"), green = new THREE.Color("#6f7a43"), pink = new THREE.Color("#b98a8d"), dark = new THREE.Color("#4d4a43");
+  const stone = new THREE.Color("#756b55"), turf = new THREE.Color("#5b6230"), pink = new THREE.Color("#a86f82"), dark = new THREE.Color("#2f2b22");
   const v = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     const n = fbm3(v.x * 1.4 + seed, v.y * 1.4, v.z * 1.4, 4);
-    const k = 0.72 + n * 0.62 + noise3(v.x * 5 + seed, v.y * 5, v.z * 5) * 0.08;
+    let k = 0.7 + n * 0.66 + (noise3(v.x * 3.4 + seed, v.y * 3.4, v.z * 3.4) - 0.5) * 0.24 + (noise3(v.x * 8 + seed, v.y * 8, v.z * 8) - 0.5) * 0.07;
+    // pockets and holes worn into the limestone
+    const pit = Math.max(0, noise3(v.x * 2.6 + 40, v.y * 2.6 + seed, v.z * 2.6) - 0.64) * 1.4;
+    k -= pit;
     v.multiplyScalar(k);
     // reef rock is worn flat on top and undercut below
     if (v.y > 0.35) v.y = 0.35 + (v.y - 0.35) * 0.45;
-    if (v.y < -0.2) { v.x *= 0.9; v.z *= 0.9; }
+    if (v.y < -0.2) { v.x *= 0.88; v.z *= 0.88; }
     pos.setXYZ(i, v.x, v.y, v.z);
-    const top = Math.max(0, v.y);
-    c.copy(stone).lerp(dark, Math.max(0, 0.5 - n) * 0.9).lerp(green, top * 0.7 * noise3(v.x * 3, v.y * 3 + seed, v.z * 3)).lerp(pink, Math.max(0, noise3(v.x * 4 + 9, v.y * 4, v.z * 4 + seed) - 0.62) * 1.6);
+    const top = Math.max(0, v.y + 0.1);
+    const cavity = Math.min(1, Math.max(0, 0.95 - k) * 1.6 + pit * 2.2);
+    c.copy(stone)
+      .lerp(turf, Math.min(1, top * 1.1) * (0.4 + 0.6 * noise3(v.x * 3, v.y * 3 + seed, v.z * 3)))
+      .lerp(pink, Math.max(0, noise3(v.x * 4 + 9, v.y * 4, v.z * 4 + seed) - 0.6) * 1.8)
+      .lerp(dark, cavity * 0.85);
     col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -89,27 +96,36 @@ function rockGeometry(seed: number, detail: number) {
 
 export interface RockSpot { x: number; z: number; w: number; h: number; d?: number; rot?: number; sink?: number }
 
-export function makeRocks(spots: RockSpot[], detail = 4, seed = 21) {
+/** Each rock's geometry in world space, kept apart so corals can be placed on them. */
+export function rockParts(spots: RockSpot[], detail = 12, seed = 21) {
   const r = rng(seed);
-  const parts = spots.map((s, i) => {
+  return spots.map((s, i) => {
     const g = rockGeometry(seed + i * 3.7, detail);
     g.scale(s.w, s.h, s.d ?? s.w * range(r, 0.7, 1.1));
     g.rotateY(s.rot ?? r() * Math.PI);
     g.translate(s.x, groundY(s.x, s.z) + s.h * (0.45 - (s.sink ?? 0.15)), s.z);
     return g;
   });
+}
+
+export function makeRocks(spots: RockSpot[], detail = 12, seed = 21, given?: THREE.BufferGeometry[]) {
+  const parts = given ?? rockParts(spots, detail, seed);
   const geo = mergeGeometries(parts)!;
   const mat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.3 }), {
     key: "rock",
     color: /* glsl */ `
-      diffuseColor.rgb *= 0.8 + 0.32 * tkNoise(vWPos * 14.0);`,
+      {
+        // pink coralline algae in soft patches over the turf
+        float near = smoothstep(14.0, 2.0, distance(vWPos, cameraPosition));
+        float coralline = smoothstep(0.6, 0.78, tkNoise(vWPos * 3.5 + 3.0)) * (0.4 + 0.6 * tkNoise(vWPos * 14.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.34, 0.44), coralline * 0.3);
+        diffuseColor.rgb *= 0.78 + 0.36 * mix(0.5, tkNoise(vWPos * 16.0), 0.4 + 0.6 * near);
+      }`,
     fragNormal: /* glsl */ `
       {
-        vec3 q = vWPos * 9.0;
-        float n0 = tkNoise(q);
-        vec3 gr = vec3(tkNoise(q + vec3(0.4, 0.0, 0.0)) - n0, tkNoise(q + vec3(0.0, 0.4, 0.0)) - n0, tkNoise(q + vec3(0.0, 0.0, 0.4)) - n0);
-        vec3 wn = normalize(normalize(vWNrm) - gr * 1.3);
-        normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
+        float near = smoothstep(12.0, 1.5, distance(vWPos, cameraPosition));
+        float h = tkNoise(vWPos * 5.0) * 0.65 + tkNoise(vWPos * 19.0) * 0.35 * near;
+        normal = tkToView(tkBump(vWPos, normalize(vWNrm), h, 0.06));
       }`,
   });
   const mesh = new THREE.Mesh(geo, mat);

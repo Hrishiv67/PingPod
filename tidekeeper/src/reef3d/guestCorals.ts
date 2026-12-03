@@ -31,7 +31,9 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
     const r = rng(c.seed);
     const m = new THREE.Matrix4().makeRotationY(r() * Math.PI * 2).setPosition(slot.hang);
     const before = out.position.length / 3;
-    tubes(staghorn(c.seed, 1, true), out, { radial: small ? 5 : 6, id: i, transform: m, tipLength: 0.016 });
+    // the first rows (where guests' own corals hang) get rounder branches than the back
+    const radial = i < 30 ? (small ? 5 : 6) : small ? 3 : 5;
+    tubes(staghorn(c.seed, 1, true), out, { radial, id: i, transform: m, tipLength: 0.016 });
     const after = out.position.length / 3;
     for (let k = before; k < after; k++) sway.push(slot.anchor.x, slot.anchor.y, slot.anchor.z, slot.phase);
   });

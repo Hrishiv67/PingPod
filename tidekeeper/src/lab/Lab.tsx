@@ -17,6 +17,9 @@ const SHOTS: Record<string, { pos: [number, number, number]; target: [number, nu
   surface: { pos: [0, 3.5, 4], target: [0, 9, -4], fov: 60 },
   coral: { pos: [-1.62, 1.62, -0.38], target: [-1.95, 1.48, -0.95], fov: 30 },
   above: { pos: [0, 9.5, 12], target: [0, 6.5, -6], fov: 50 },
+  reef: { pos: [1.2, 1.7, -4.6], target: [2.8, 0.8, -9.4], fov: 50 },
+  outplant: { pos: [-3.5, 1.0, -2.9], target: [-4.7, 0.35, -4.7], fov: 45 },
+  fans: { pos: [-6.5, 1.4, -6.0], target: [-9.0, 1.0, -8.2], fov: 50 },
 };
 
 function demoCorals(n: number): GuestCoral[] {

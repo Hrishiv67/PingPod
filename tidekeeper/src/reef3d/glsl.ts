@@ -92,3 +92,20 @@ vec3 tkCaustic(vec3 wp) {
   return vec3(r, g, bl);
 }
 `;
+
+/**
+ * Bump from any height pattern, using screen-space derivatives (no extra noise
+ * samples). World-space position and normal in, world-space normal out. `scale` is the
+ * pattern's height in metres.
+ */
+export const BUMP = /* glsl */ `
+vec3 tkBump(vec3 pos, vec3 nrm, float h, float scale) {
+  vec3 sx = dFdx(pos), sy = dFdy(pos);
+  vec3 r1 = cross(sy, nrm), r2 = cross(nrm, sx);
+  float det = dot(sx, r1);
+  vec3 grad = sign(det) * (dFdx(h) * scale * r1 + dFdy(h) * scale * r2);
+  return normalize(abs(det) * nrm - grad);
+}
+/** Turn a world-space normal into the view-space normal three.js lights with. */
+vec3 tkToView(vec3 n) { return normalize((viewMatrix * vec4(n, 0.0)).xyz); }
+`;

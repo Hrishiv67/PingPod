@@ -5,7 +5,8 @@
 import * as THREE from "three";
 import { makeCausticTexture, setTheme, U } from "./materials.ts";
 import { makeBackdrop, makeShafts, makeSnow, makeSurface } from "./water.ts";
-import { makeRocks, makeSand, makeSeagrass } from "./seabed.ts";
+import { makeSand, makeSeagrass } from "./seabed.ts";
+import { createReef } from "./reef.ts";
 import { makeTrees } from "./nursery.ts";
 import { makeNurseryCorals, type GuestCoral, type NurseryCorals } from "./guestCorals.ts";
 
@@ -53,24 +54,8 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
   scene.add(makeShafts(o.small ? 14 : 22));
   scene.add(makeSnow(o.small ? 700 : 1400));
   scene.add(makeSand(110, o.small ? 130 : 180));
-  scene.add(
-    makeRocks(
-      [
-        { x: -6.5, z: -6, w: 1.6, h: 0.9 },
-        { x: -8.2, z: -4.2, w: 1.1, h: 0.7 },
-        { x: 6.8, z: -6.5, w: 2.2, h: 1.1 },
-        { x: 8.6, z: -3.4, w: 1.3, h: 0.8 },
-        { x: 4.2, z: -9.5, w: 1.8, h: 1.0 },
-        { x: -3.5, z: -10.5, w: 2.4, h: 1.3 },
-        { x: 0.6, z: -12.5, w: 2.8, h: 1.4 },
-        { x: -10.5, z: -9, w: 2.0, h: 1.2 },
-        { x: 11, z: -8, w: 2.4, h: 1.2 },
-        { x: 5.8, z: 2.5, w: 0.7, h: 0.45 },
-        { x: -5.2, z: 1.8, w: 0.6, h: 0.4 },
-      ],
-      o.small ? 3 : 4,
-    ),
-  );
+  const reef = createReef(o.small);
+  scene.add(reef.group);
   scene.add(makeSeagrass({ x: [-14, -3.5], z: [-1, 9] }, o.small ? 1600 : 3200));
   scene.add(makeTrees());
 
@@ -96,6 +81,7 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
 
   return {
     scene,
+    reef,
     get nursery() {
       return nursery;
     },

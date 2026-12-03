@@ -5,7 +5,7 @@
  * goes first), and an optional hook for its own movement or colour.
  */
 import * as THREE from "three";
-import { CAUSTICS, NOISE, WATER_COLOR, WORLD_UNIFORMS } from "./glsl.ts";
+import { BUMP, CAUSTICS, NOISE, WATER_COLOR, WORLD_UNIFORMS } from "./glsl.ts";
 import { rng } from "./motion.ts";
 
 export const SURFACE_Y = 7.2;
@@ -30,7 +30,7 @@ export const U = {
 export const THEMES = {
   day: {
     up: "#7fe3ee", side: "#0f7f9c", down: "#063a5a",
-    horizon: "#f3c79a", zenith: "#5e9fd0", fog: 0.058, caustics: 1.5,
+    horizon: "#f3c79a", zenith: "#5e9fd0", fog: 0.048, caustics: 1.5,
   },
   night: {
     up: "#2a4f73", side: "#071a2e", down: "#02060d",
@@ -107,6 +107,7 @@ ${WORLD_UNIFORMS}
 ${NOISE}
 ${WATER_COLOR}
 ${CAUSTICS}
+${BUMP}
 ${p.fragmentHead ?? ""}
 ${shader.fragmentShader}`
       .replace("#include <color_fragment>", `#include <color_fragment>\n${p.color ?? ""}`)
@@ -123,7 +124,7 @@ ${shader.fragmentShader}`
     outgoingLight += diffuseColor.rgb * tkCaustic(vWPos) * uCausticStrength * ${caustics.toFixed(3)} * tkFacing * tkShallow * tkBelow;` : ""}
     float tkDist = distance(vWPos, cameraPosition);
     vec3 tkV = normalize(vWPos - cameraPosition);
-    outgoingLight *= exp(-vec3(0.17, 0.05, 0.032) * tkDist * uUnder);
+    outgoingLight *= exp(-vec3(0.11, 0.04, 0.03) * tkDist * uUnder);
     float tkDens = mix(0.0045, uFogDensity, uUnder);
     outgoingLight = mix(outgoingLight, tkViewColor(tkV), 1.0 - exp(-tkDens * tkDist));
   }
