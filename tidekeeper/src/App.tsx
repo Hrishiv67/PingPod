@@ -9,6 +9,8 @@ const Staff = lazy(() => import("./staff/Staff.tsx").then((m) => ({ default: m.S
 const ReefNow = lazy(() => import("./reef/ReefNow.tsx").then((m) => ({ default: m.ReefNow })));
 const RoomCard = lazy(() => import("./card/RoomCard.tsx").then((m) => ({ default: m.RoomCard })));
 const Styleguide = lazy(() => import("./styleguide/Styleguide.tsx").then((m) => ({ default: m.Styleguide })));
+// Dev-only 3D bench; the import is dropped from production builds.
+const Lab = import.meta.env.DEV ? lazy(() => import("./lab/Lab.tsx").then((m) => ({ default: m.Lab }))) : null;
 
 function NotFound() {
   return (
@@ -47,6 +49,7 @@ export function App() {
   else if (path === "/card") view = <RoomCard />;
   else if (path === "/styleguide") view = <Styleguide />;
   else if (shell) view = <ReefNow shell={Number(shell[1])} />;
+  else if (path === "/lab" && Lab) view = <Lab />;
   else view = <NotFound />;
 
   // No spinner: lazy surfaces are small and appear when ready.

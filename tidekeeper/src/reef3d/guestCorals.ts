@@ -1,0 +1,72 @@
+/**
+ * Every guest's coral, hanging in the nursery, in one mesh. Each fragment is grown from
+ * its own seed (so no two are alike) and placed in a slot on a tree; its growth is one
+ * number in a uniform array, so a coral can grow on screen without rebuilding anything.
+ */
+import * as THREE from "three";
+import { emptyTubes, staghorn, toGeometry, tubes } from "./coral/branching.ts";
+import { coralMaterial, MAX_CORALS, setGrowth } from "./coral/material.ts";
+import { makeLines, nurserySlots, type Slot } from "./nursery.ts";
+import { rng } from "./motion.ts";
+
+export interface GuestCoral {
+  tag: number;
+  seed: number;
+  growth: number; // 0..1
+}
+
+export const STAGHORN_LOOK = { base: "#a8743a", tip: "#ebdcbc", bump: 1, pits: 230, roughness: 0.78 };
+
+export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
+  const slots = nurserySlots();
+  const out = emptyTubes();
+  const used: Slot[] = [];
+  const bySlot = new Map<number, Slot>();
+  const sway: number[] = [];
+  const list = corals.slice(0, Math.min(MAX_CORALS, slots.length));
+  list.forEach((c, i) => {
+    const slot = slots[i];
+    used.push(slot);
+    bySlot.set(c.tag, slot);
+    const r = rng(c.seed);
+    const m = new THREE.Matrix4().makeRotationY(r() * Math.PI * 2).setPosition(slot.hang);
+    const before = out.position.length / 3;
+    tubes(staghorn(c.seed, 1, true), out, { radial: small ? 5 : 6, id: i, transform: m, tipLength: 0.016 });
+    const after = out.position.length / 3;
+    for (let k = before; k < after; k++) sway.push(slot.anchor.x, slot.anchor.y, slot.anchor.z, slot.phase);
+  });
+  const geo = toGeometry(out);
+  geo.setAttribute("aSway", new THREE.Float32BufferAttribute(sway, 4));
+  const { mat, uniforms } = coralMaterial(STAGHORN_LOOK, "staghorn", { sway: true });
+  list.forEach((c, i) => setGrowth(uniforms, i, c.growth));
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = "nursery-corals";
+  const group = new THREE.Group();
+  group.add(mesh);
+  const lines = makeLines(used);
+  if (lines) group.add(lines);
+  const index = new Map(list.map((c, i) => [c.tag, i]));
+  return {
+    group,
+    uniforms,
+    /** where a guest's coral hangs */
+    slotOf: (tag: number) => bySlot.get(tag) ?? null,
+    setGrowth: (tag: number, g: number) => {
+      const i = index.get(tag);
+      if (i !== undefined) setGrowth(uniforms, i, g);
+    },
+    setMine: (tag: number | null) => {
+      uniforms.uMine.value = tag === null ? -1 : index.get(tag) ?? -1;
+    },
+    dispose: () => {
+      group.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) {
+          m.geometry.dispose();
+          (m.material as THREE.Material).dispose();
+        }
+      });
+    },
+  };
+}
+export type NurseryCorals = ReturnType<typeof makeNurseryCorals>;

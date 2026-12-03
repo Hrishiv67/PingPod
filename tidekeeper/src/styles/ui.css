@@ -636,3 +636,13 @@
   align-items: flex-start;
   gap: var(--space-4);
 }
+
+/* dev-only 3D bench */
+.lab { position: fixed; inset: 0; background: #063a5a; }
+.lab-stage { position: absolute; inset: 0; }
+.reef-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.lab-panel { position: absolute; top: 12px; left: 12px; width: 220px; padding: 10px 12px; background: rgba(255,255,255,0.88); font: 12px/1.4 ui-monospace, monospace; color: #111; }
+.lab-panel label { display: block; margin-bottom: 6px; }
+.lab-panel input { width: 100%; }
+.lab-shots { display: flex; flex-wrap: wrap; gap: 4px; }
+.lab-shots button { font: inherit; padding: 2px 6px; }
