@@ -9,8 +9,8 @@ import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
 import { Button, Disclosure, Photo, Wordmark } from "../components/ui.tsx";
 import { ReefMap } from "../components/ReefMap.tsx";
-import { useMarks } from "../guest/parts.tsx";
-import { Meter } from "../guest/ReefTab.tsx";
+import { useMarks } from "../v1/parts.tsx";
+import { Meter } from "../v1/ReefTab.tsx";
 
 // After the stay: a page that follows the guest's shell through the seasons,
 // and gives them a reason to come back and see it.

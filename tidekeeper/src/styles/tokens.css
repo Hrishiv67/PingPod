@@ -15,16 +15,17 @@
 @import "@fontsource/nunito-sans/400-italic.css";
 @import "@fontsource/nunito-sans/600.css";
 @import "@fontsource/nunito-sans/700.css";
-@import "@fontsource/barlow-condensed/500.css";
-@import "@fontsource/barlow-condensed/600.css";
 
 :root {
-  --font-display: "Marcellus", "Canto", Georgia, serif; /* Canto in the brand */
-  --font-body: "Nunito Sans", "Avenir Next", "Avenir", system-ui, sans-serif;
-  --font-label: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  /* The Six Senses faces: Canto (Adobe Fonts kit) and Avenir Next, which every iPhone
+     and Mac has. Marcellus stands in for Canto until the kit is linked; Nunito Sans
+     only shows on devices without Avenir. */
+  --font-display: "canto", "Canto", "Marcellus", Georgia, serif;
+  --font-body: "Avenir Next", "Avenir", "Nunito Sans", system-ui, sans-serif;
+  --font-label: "Avenir Next Condensed", "Avenir Next", "Nunito Sans", sans-serif;
   /* Big figures: the stand-in serif draws 0 as a perfect circle (it reads as O),
      so large numbers are set light in the body face, as Avenir Next would set them. */
-  --font-figures: "Nunito Sans", "Avenir Next", "Avenir", system-ui, sans-serif;
+  --font-figures: "Avenir Next", "Avenir", "Nunito Sans", system-ui, sans-serif;
 
   /* Day: paper and ink */
   --paper: #f7f4ef;

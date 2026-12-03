@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { emptyTubes, staghorn, toGeometry, tubes } from "./coral/branching.ts";
 import { coralMaterial, MAX_CORALS, setGrowth } from "./coral/material.ts";
-import { makeLines, nurserySlots, type Slot } from "./nursery.ts";
+import { makeLines, makeTag, nurserySlots, type Slot } from "./nursery.ts";
 import { rng } from "./motion.ts";
 
 export interface GuestCoral {
@@ -48,6 +48,7 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
   const lines = makeLines(used);
   if (lines) group.add(lines);
   const index = new Map(list.map((c, i) => [c.tag, i]));
+  let tagMesh: ReturnType<typeof makeTag> | null = null;
   return {
     group,
     uniforms,
@@ -69,10 +70,22 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
       }
       return best;
     },
+    /** the guest's own coral gets its numbered tag on the line */
     setMine: (tag: number | null) => {
       uniforms.uMine.value = tag === null ? -1 : index.get(tag) ?? -1;
+      if (tagMesh) {
+        group.remove(tagMesh.mesh);
+        tagMesh.dispose();
+        tagMesh = null;
+      }
+      const slot = tag === null ? undefined : bySlot.get(tag);
+      if (slot && tag !== null) {
+        tagMesh = makeTag(slot, String(tag).padStart(4, "0"));
+        group.add(tagMesh.mesh);
+      }
     },
     dispose: () => {
+      tagMesh?.dispose();
       group.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.isMesh) {

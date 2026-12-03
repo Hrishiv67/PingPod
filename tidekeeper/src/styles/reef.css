@@ -1,0 +1,757 @@
+/* ------------------------------------------------------------------ the guest's phone
+   The reef fills the screen behind everything; paper sheets sit over it. Plum is the
+   one action on a sheet. Text over the reef is white, on the darker water at the top. */
+
+.g-app {
+  position: relative;
+  min-height: 100svh;
+}
+
+.g-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #0d5468;
+}
+
+.g-stage .reef-view,
+.g-poster {
+  position: absolute;
+  inset: 0;
+}
+
+.g-poster {
+  background: linear-gradient(180deg, #92d8dc 0%, #3aa6b3 34%, #12687b 70%, #0b4a5d 100%);
+}
+
+/* the water at the top of the frame, a little darker so white type reads on it */
+.g-stage-shade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 34svh;
+  background: linear-gradient(180deg, rgba(3, 26, 36, 0.42), rgba(3, 26, 36, 0));
+  pointer-events: none;
+}
+
+.g-screen {
+  position: relative;
+  z-index: 1;
+  display: flow-root;
+  min-height: 100svh;
+  padding-bottom: calc(72px + var(--safe-bottom));
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ paper */
+
+.g-paper {
+  position: relative;
+  pointer-events: auto;
+  max-width: 32rem;
+  margin: 54svh auto 0;
+  min-height: calc(46svh - 72px - var(--safe-bottom));
+  padding: 22px var(--gutter) 28px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius) var(--radius) 0 0;
+  animation: g-rise var(--t-slow) var(--ease) both;
+}
+
+.g-reef .g-paper {
+  margin-top: 60svh;
+}
+
+.g-paper-low {
+  position: fixed;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  min-height: 0;
+  padding-bottom: calc(24px + var(--safe-bottom));
+}
+
+@keyframes g-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.g-label {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-label);
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0 0 6px;
+}
+
+.g-label:not(:first-child) {
+  margin-top: 26px;
+}
+
+.g-title {
+  font-family: var(--font-display);
+  font-size: var(--t-h2);
+  line-height: 1.12;
+  margin: 4px 0 18px;
+}
+
+/* ------------------------------------------------------------------ arrival */
+
+.g-dive {
+  position: relative;
+  z-index: 1;
+  height: 380svh;
+  pointer-events: none;
+}
+
+.g-dive-ui {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 22px) var(--gutter) calc(var(--safe-bottom) + 28px);
+  color: #fff;
+  pointer-events: none;
+}
+
+.g-dive-ui .btn {
+  pointer-events: auto;
+}
+
+.g-dive-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: opacity var(--t-slow) var(--ease);
+}
+
+.g-brand {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-small);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.g-brand-place {
+  font-family: var(--font-display);
+  font-size: var(--t-lead);
+}
+
+.g-dive-start,
+.g-dive-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  transition: opacity var(--t-slow) var(--ease);
+}
+
+.g-dive-end {
+  animation: g-fade var(--t-slow) var(--ease) both;
+}
+
+h1.g-dive-end {
+  margin: 0;
+  max-width: 12ch;
+}
+
+.is-gone {
+  opacity: 0;
+}
+
+.is-gone .btn {
+  pointer-events: none;
+}
+
+@keyframes g-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.g-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.g-chip {
+  appearance: none;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: var(--t-lead);
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+
+.g-chip.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.g-field {
+  display: block;
+  margin: 12px 0 20px;
+}
+
+.g-field input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: var(--t-body);
+}
+
+.g-field input:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+
+.g-paces {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.g-pace {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.g-pace.is-on {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.g-pace-title {
+  font-family: var(--font-display);
+  font-size: var(--t-lead);
+}
+
+.g-pace-line {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------ your coral, over the reef */
+
+.g-coral-head {
+  position: absolute;
+  top: calc(var(--safe-top) + 20px);
+  left: var(--gutter);
+  right: var(--gutter);
+  color: #fff;
+}
+
+.g-coral-head .eyebrow {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.g-coral-name {
+  font-family: var(--font-display);
+  font-size: var(--t-h1);
+  line-height: 1.05;
+  margin: 4px 0 6px;
+}
+
+.g-coral-stage {
+  font-weight: 600;
+}
+
+.g-coral-next {
+  font-weight: 400;
+  opacity: 0.86;
+}
+
+.g-caption {
+  position: fixed;
+  z-index: 4;
+  top: 30svh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: g-caption 3.8s var(--ease) both;
+}
+
+.g-caption-title {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  line-height: 1.15;
+}
+
+.g-caption-line {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+@keyframes g-caption {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  10%,
+  86% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ Today */
+
+.g-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.g-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 74px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.g-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.g-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.g-row-title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.g-row.is-done .g-row-title {
+  color: var(--ink-2);
+}
+
+.g-row-note {
+  margin-top: 2px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.g-row-note.is-retake {
+  color: var(--error);
+}
+
+.g-row-act .btn {
+  min-height: 46px;
+  padding: 0 14px;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.g-row-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.g-row-state.is-grown {
+  color: var(--ink);
+}
+
+.g-row-state.is-wait::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: g-pulse 1.4s ease-in-out infinite;
+}
+
+.g-row-x {
+  width: 36px;
+  height: 36px;
+  margin: -8px -8px -8px 0;
+}
+
+@keyframes g-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.g-more {
+  margin-top: 14px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* the proof sheet */
+.g-proof {
+  display: grid;
+  gap: 14px;
+}
+
+.g-proof-frame {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: var(--t-body);
+  cursor: pointer;
+  padding: 24px;
+  align-content: center;
+}
+
+.g-proof-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.g-proof-note {
+  color: var(--error);
+  font-size: var(--t-small);
+}
+
+.g-proof-acts {
+  display: grid;
+  gap: 4px;
+}
+
+/* ------------------------------------------------------------------ Reef */
+
+.g-life {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+}
+
+.g-life-step button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.g-life-step:last-child button {
+  border-bottom: 1px solid var(--rule);
+}
+
+.g-life-step button:disabled {
+  cursor: default;
+  color: var(--ink-2);
+}
+
+.g-life-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--rule-strong);
+  flex: none;
+}
+
+.is-back .g-life-dot {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.is-next .g-life-dot {
+  border-color: var(--ink);
+}
+
+.g-life-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.g-life-step button[aria-pressed="true"] .g-life-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.g-life-left {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.g-party {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.g-party-row {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.g-party li:last-child .g-party-row {
+  border-bottom: 1px solid var(--rule);
+}
+
+.g-party-name {
+  font-family: var(--font-display);
+  font-size: var(--t-lead);
+}
+
+.g-party-row.is-on .g-party-name {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+.g-party-who {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------ My stay */
+
+.g-stages {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.g-stages li {
+  display: grid;
+  gap: 8px;
+  font-size: var(--t-label);
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+
+.g-stage-dot {
+  height: 4px;
+  background: var(--rule);
+}
+
+.g-stages .is-past .g-stage-dot,
+.g-stages .is-now .g-stage-dot {
+  background: var(--ink);
+}
+
+.g-stages .is-now {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.g-out {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 4px;
+}
+
+.g-out-line {
+  font-size: var(--t-lead);
+  line-height: 1.4;
+}
+
+.g-photos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 12px;
+}
+
+.g-photo img,
+.g-photo-gone {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+}
+
+.g-photo-meta {
+  display: grid;
+  margin-top: 6px;
+  font-size: var(--t-label);
+  line-height: 1.35;
+}
+
+.g-photo-meta span:first-child {
+  font-weight: 600;
+}
+
+.g-photo-meta span:last-child {
+  color: var(--ink-2);
+}
+
+.g-photo.is-retake .g-photo-meta span:last-child {
+  color: var(--error);
+}
+
+.g-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.g-seg button {
+  appearance: none;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--t-small);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.g-seg button + button {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.g-seg button.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.g-stay-foot {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+/* ------------------------------------------------------------------ tabs */
+
+.g-tabs {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: var(--safe-bottom);
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+
+.g-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 62px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.g-tab.is-on {
+  color: var(--ink);
+}
+
+@media (min-width: 720px) {
+  .g-tabs {
+    left: 50%;
+    right: auto;
+    width: 32rem;
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-caption {
+    animation-duration: 3.8s !important;
+  }
+}

@@ -5,7 +5,7 @@ import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
 import { Button, Icon, Photo, Wordmark, type IconName } from "../components/ui.tsx";
 import { ReefMap, type Mark } from "../components/ReefMap.tsx";
-import { Meter } from "../guest/ReefTab.tsx";
+import { Meter } from "../v1/ReefTab.tsx";
 
 // The rules, written down, with every component in every state.
 

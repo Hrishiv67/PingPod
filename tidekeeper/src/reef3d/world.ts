@@ -87,7 +87,7 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
     sun.intensity = THREE.MathUtils.lerp(2.6, 0.32, n);
     sun.color.set(n > 0.5 ? "#9fb9e8" : "#fff1d6");
     sky.intensity = THREE.MathUtils.lerp(1.25, 0.22, n);
-    renderer.toneMappingExposure = THREE.MathUtils.lerp(1.0, 1.35, n);
+    renderer.toneMappingExposure = THREE.MathUtils.lerp(1.0, 1.18, n);
     U.uSkySun.value.copy(DAY_SUN).lerp(MOON, THREE.MathUtils.smoothstep(n, 0.3, 0.7)).normalize();
   };
   setNight(0);

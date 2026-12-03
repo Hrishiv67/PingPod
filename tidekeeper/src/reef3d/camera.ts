@@ -26,15 +26,16 @@ export const SHOTS = {
   /** the whole reef, for the lobby and the Reef tab */
   reef: key([4.5, 3.6, 10.5], [0, 1.4, -4.5], 44, TOP, { cam: [5.5, 4.2, 13.5], tgt: [0, 1.3, -4.5], fov: 56 }),
   /** where corals go back onto the reef at checkout */
-  outplant: key([-3.4, 1.15, -2.7], [-4.7, 0.4, -4.7], 44, TOP),
+  outplant: key([-3.4, 1.15, -2.7], [-4.7, 0.4, -4.7], 44, TOP, { cam: [-3.0, 1.5, -4.0], tgt: [-4.8, 0.4, -4.9], fov: 46 }),
 } satisfies Record<string, CameraKey>;
 export type ShotName = keyof typeof SHOTS;
 
 /**
  * A close shot of one fragment, from outside its tree and off to one side, so the trunk
- * falls away to the edge of the frame instead of standing right behind it.
+ * falls away to the edge of the frame instead of standing right behind it. The smaller
+ * the coral (growth 0 to 1), the closer the camera comes.
  */
-export function coralShot(slot: Slot, frame: Frame = TOP): CameraKey {
+export function coralShot(slot: Slot, frame: Frame = TOP, growth = 0.6): CameraKey {
   const out = new THREE.Vector3(slot.hang.x - slot.anchor.x, 0, slot.hang.z - slot.anchor.z);
   if (out.lengthSq() < 1e-6) out.set(0, 0, 1);
   out.normalize();
@@ -43,8 +44,11 @@ export function coralShot(slot: Slot, frame: Frame = TOP): CameraKey {
   const b = out.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.95);
   out.copy(a.z > b.z ? a : b);
   const h = slot.hang;
-  const cam: Vec3 = [h.x + out.x * 0.72, h.y + 0.16, h.z + out.z * 0.72];
-  return key(cam, [h.x, h.y - 0.02, h.z], 32, frame, { cam: [h.x + out.x * 0.95, h.y + 0.2, h.z + out.z * 0.95], tgt: [h.x, h.y - 0.04, h.z], fov: 40 });
+  const g = Math.min(1, Math.max(0, growth));
+  const d = 0.36 + 0.4 * g, up = 0.07 + 0.09 * g;
+  // aim a touch above the fragment, so its tag on the line is in the frame
+  const cam: Vec3 = [h.x + out.x * d, h.y + up, h.z + out.z * d];
+  return key(cam, [h.x, h.y + 0.012, h.z], 32, frame, { cam: [h.x + out.x * d * 1.3, h.y + up * 1.25, h.z + out.z * d * 1.3], tgt: [h.x, h.y, h.z], fov: 40 });
 }
 
 /**

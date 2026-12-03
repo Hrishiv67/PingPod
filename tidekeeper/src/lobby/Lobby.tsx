@@ -8,8 +8,8 @@ import { useNightTheme, useNow, useStore } from "../lib/useStore.ts";
 import { useQr, useTitle, useWakeLock } from "../lib/hooks.ts";
 import { CountUp, Photo, Wordmark } from "../components/ui.tsx";
 import { ReefMap } from "../components/ReefMap.tsx";
-import { useMarks } from "../guest/parts.tsx";
-import { Meter } from "../guest/ReefTab.tsx";
+import { useMarks } from "../v1/parts.tsx";
+import { Meter } from "../v1/ReefTab.tsx";
 
 // The lobby wall screen. Nobody touches it: the reef fills in as guests act,
 // the tide rises and falls with the real clock, and a QR code invites the next guest.

@@ -20,7 +20,9 @@ export type IconName =
   | "stay"
   | "minus"
   | "plus"
-  | "print";
+  | "print"
+  | "coral"
+  | "camera";
 
 const PATHS: Record<IconName, ReactNode> = {
   // Sun on the horizon line
@@ -48,6 +50,23 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M8.5 4.5h7l1.5 2.5v12.5H7V7z" />
       <circle cx="12" cy="9" r="1.3" />
       <path d="M10 14h4M10 16.5h4" />
+    </>
+  ),
+  // A staghorn branch
+  coral: (
+    <>
+      <path d="M12 20.5V12" />
+      <path d="M12 14.5L8 10.5V6.5" />
+      <path d="M12 12.5l4-4V4.5" />
+      <path d="M8 10.5L5.5 8.5" />
+      <path d="M16 8.5l2.5-1.5" />
+      <path d="M9 20.5h6" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8.5h3.5L9 6h6l1.5 2.5H20v10H4z" />
+      <circle cx="12" cy="13" r="3.2" />
     </>
   ),
   minus: <path d="M6 12h12" />,

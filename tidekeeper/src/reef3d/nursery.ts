@@ -138,3 +138,49 @@ export function makeLines(slots: Slot[]) {
     }),
   );
 }
+
+/**
+ * The numbered tag on a guest's own line, just above their fragment, the way real
+ * nurseries mark each fragment. Plum, with the coral's number printed on both faces.
+ */
+export function makeTag(slot: Slot, label: string) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 160;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#6d2158";
+  g.fillRect(0, 0, 256, 160);
+  g.fillStyle = "#3b0f2f";
+  g.beginPath();
+  g.arc(128, 24, 10, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#ffffff";
+  g.font = "600 76px 'Avenir Next', Avenir, 'Nunito Sans', system-ui, sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(label, 128, 96);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const geo = new THREE.BoxGeometry(0.036, 0.0225, 0.0025);
+  const out = new THREE.Vector2(slot.hang.x - slot.anchor.x, slot.hang.z - slot.anchor.z);
+  geo.rotateY(Math.atan2(out.x, out.y));
+  geo.translate(slot.hang.x, slot.hang.y + 0.05, slot.hang.z);
+  withSway(geo, slot.anchor, slot.phase);
+  const mat = patch(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.14 }), {
+    key: "tag",
+    caustics: 0.6,
+    vertexHead: /* glsl */ `attribute vec4 aSway;\n${SWAY_GLSL}`,
+    vertex: /* glsl */ `transformed += tkTreeSway(transformed, aSway);`,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = "my-tag";
+  return {
+    mesh,
+    dispose() {
+      geo.dispose();
+      mat.dispose();
+      tex.dispose();
+    },
+  };
+}
