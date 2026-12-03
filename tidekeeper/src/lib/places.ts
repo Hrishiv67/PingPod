@@ -80,5 +80,5 @@ export const ACTION_PHOTO: Partial<Record<string, PhotoKey>> = {
   mangroves: "mangroves",
   "beach-clean": "sagesse",
   market: "market",
-  "lights-out": "nesting",
+  turtles: "nesting",
 };

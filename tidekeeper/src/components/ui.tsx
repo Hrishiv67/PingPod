@@ -4,7 +4,7 @@ import { RESORT } from "../lib/actions.ts";
 import { PHOTOS, type PhotoKey } from "../lib/places.ts";
 
 // ------------------------------------------------------------------ icons
-// A small drawn set at one weight (1.5px), sized for where they sit.
+// A small drawn set at one weight (1.8px, round ends), sized for where they sit.
 
 export type IconName =
   | "check"
@@ -28,7 +28,15 @@ export type IconName =
   | "towel"
   | "sun"
   | "plate"
-  | "leaf";
+  | "leaf"
+  | "qr"
+  | "fish"
+  | "turtle"
+  | "sparkle"
+  | "bag"
+  | "sprout"
+  | "mask"
+  | "ray";
 
 const PATHS: Record<IconName, ReactNode> = {
   // Sun on the horizon line
@@ -134,6 +142,52 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M5 19.5l7.5-7.5" />
     </>
   ),
+  qr: (
+    <>
+      <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+      <path d="M8.5 8.5h3v3h-3zM14 10h1.5M12.5 14h3v1.5M8.5 15h1.5" />
+    </>
+  ),
+  fish: (
+    <>
+      <path d="M3.5 12c3-4.5 9-6 13.5-2l3.5-3v10l-3.5-3c-4.5 4-10.5 2.5-13.5-2z" />
+      <circle cx="8" cy="11.2" r="0.6" />
+    </>
+  ),
+  turtle: (
+    <>
+      <ellipse cx="12" cy="12.5" rx="5" ry="6" />
+      <path d="M12 6.5V4.5" />
+      <path d="M7.5 9L4.5 7M16.5 9l3-2M7.5 16l-3 2M16.5 16l3 2" />
+      <path d="M9.5 10.5h5M9.5 14.5h5M12 10.5v4" />
+    </>
+  ),
+  sparkle: <path d="M12 3.5l1.9 6.6 6.6 1.9-6.6 1.9-1.9 6.6-1.9-6.6-6.6-1.9 6.6-1.9z" />,
+  bag: (
+    <>
+      <path d="M5 8.5h14l-1 11.5H6z" />
+      <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+    </>
+  ),
+  sprout: (
+    <>
+      <path d="M12 20.5v-9" />
+      <path d="M12 13.5c0-4-2.5-6-7-6 0 4 2.5 6 7 6zM12 11.5c0-3.5 2.2-5.5 6.5-5.5 0 3.5-2.2 5.5-6.5 5.5z" />
+      <path d="M7 20.5h10" />
+    </>
+  ),
+  mask: (
+    <>
+      <path d="M3.5 9.5h17v4.5a2.5 2.5 0 0 1-2.5 2.5h-3l-1.5-2h-3l-1.5 2H6a2.5 2.5 0 0 1-2.5-2.5z" />
+      <path d="M20.5 11.5V5" />
+    </>
+  ),
+  ray: (
+    <>
+      <path d="M12 6.5c2.6 2.3 5.4 3.4 8.5 3.8-3 1.2-6 3-8.5 5.7-2.5-2.7-5.5-4.5-8.5-5.7 3.1-.4 5.9-1.5 8.5-3.8z" />
+      <path d="M12 16v4.5" />
+    </>
+  ),
   "tide-up": <path d="M12 19V6M6.5 11.5L12 6l5.5 5.5" />,
   "tide-down": <path d="M12 5v13M6.5 12.5L12 18l5.5-5.5" />,
   external: (
@@ -153,7 +207,7 @@ export function Icon({ name, size = 20, title }: { name: IconName; size?: number
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden={title ? undefined : true}
@@ -169,11 +223,11 @@ export function Icon({ name, size = 20, title }: { name: IconName; size?: number
 // ------------------------------------------------------------------ buttons
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  kind?: "primary" | "secondary" | "quiet";
+  kind?: "primary" | "secondary" | "quiet" | "tone";
   wide?: boolean;
 };
 
-/** Primary is the one plum thing on a screen. */
+/** primary: the screen's main action · tone: wears its card's reef colour (--tone) */
 export function Button({ kind = "primary", wide, className, type = "button", ...rest }: ButtonProps) {
   return <button type={type} className={`btn btn-${kind}${wide ? " btn-wide" : ""}${className ? ` ${className}` : ""}`} {...rest} />;
 }

@@ -30,7 +30,7 @@ export function Lobby() {
         .filter((s) => !s.checkedOut && s.coralName)
         .sort((a, b) => a.tag - b.tag)
         .slice(0, 120)
-        .map((s) => ({ tag: s.tag, seed: s.coralSeed, growth: coralGrowth(pointsOf(state, s.id)) })),
+        .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) })),
     [state],
   );
   const { reached, next } = seaLife(state, now);

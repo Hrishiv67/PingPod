@@ -1,13 +1,12 @@
 /* ------------------------------------------------------------------ tokens
-   Six Senses, measured: plum #6D2158 and warm grey #5D5E5E from the brand
-   palette; Canto + Avenir Next (Condensed) in the brand's type, set here with
-   open stand-ins behind three variables so a licensed kit is a three-line swap.
+   Deep water and bright reef. Sheets are the navy of the open sea; everything you can
+   tap is a reef colour. Six Senses stays in the type: Canto + Avenir Next.
    Rules (see /styleguide):
-   - One plum thing per screen: the action. Plum is never decoration.
-   - Radius 2px; circles only for real circular things (reef marks, radios).
-   - No shadows except the one bottom sheet. Hairline rules group things.
-   - Hierarchy from size and weight; body copy is full ink.
-   - Lowcountry colour lives in the photographs, not in the chrome. */
+   - Each thing to do has its own reef colour; its button wears it.
+   - Coral pink is the main action on a screen that has only one.
+   - Rounded: 20px cards, pill buttons, circles for round things.
+   - The reef moves; the chrome bounces once and settles. Reduced motion: still.
+   - Photographs only of real places in Grenada, credited. */
 
 @import "@fontsource/marcellus/400.css";
 @import "@fontsource/nunito-sans/300.css";
@@ -22,28 +21,38 @@
      only shows on devices without Avenir. */
   --font-display: "canto", "Canto", "Marcellus", Georgia, serif;
   --font-body: "Avenir Next", "Avenir", "Nunito Sans", system-ui, sans-serif;
-  --font-label: "Avenir Next Condensed", "Avenir Next", "Nunito Sans", sans-serif;
-  /* Big figures: the stand-in serif draws 0 as a perfect circle (it reads as O),
-     so large numbers are set light in the body face, as Avenir Next would set them. */
+  --font-label: "Avenir Next", "Avenir", "Nunito Sans", sans-serif;
   --font-figures: "Avenir Next", "Avenir", "Nunito Sans", system-ui, sans-serif;
 
-  /* Day: paper and ink */
-  --paper: #f7f4ef;
-  --paper-2: #efe9e0;
-  --paper-3: #e4dccf;
-  --ink: #1f1d1b;
-  --ink-2: #5d5e5e; /* brand grey: secondary copy only */
-  --rule: rgba(31, 29, 27, 0.14);
-  --rule-strong: rgba(31, 29, 27, 0.32);
-  --plum: #6d2158; /* white on plum: 10.2:1 */
-  --plum-press: #561a46;
-  --on-plum: #ffffff;
-  --mark: #1f1d1b; /* reef marks */
-  --mark-old: rgba(31, 29, 27, 0.28);
-  --water: rgba(116, 141, 150, 0.16);
-  --tide: rgba(88, 120, 132, 0.42); /* the water over the reef chart */
-  --error: #8f2d24;
-  --photo-grade: saturate(0.86) sepia(0.06) contrast(1.02);
+  /* Deep water: the sheets and cards */
+  --paper: #071a33;
+  --paper-2: #0e2749;
+  --paper-3: #17365f;
+  --glass: rgba(7, 26, 51, 0.9);
+  --ink: #f4f8ff;
+  --ink-2: #a8bfdc;
+  --rule: rgba(168, 191, 220, 0.16);
+  --rule-strong: rgba(168, 191, 220, 0.34);
+
+  /* The reef: one colour per kind of thing, all with navy text on them */
+  --coral: #ff5d8f;
+  --cyan: #3ee6e0;
+  --gold: #ffcb4f;
+  --lime: #a8f06c;
+  --violet: #b49bff;
+  --mango: #ff9d4d;
+  --on-bright: #071a33;
+
+  /* the main action (older surfaces call it plum) */
+  --plum: var(--coral);
+  --plum-press: #ff7aa3;
+  --on-plum: var(--on-bright);
+  --mark: var(--ink);
+  --mark-old: rgba(244, 248, 255, 0.28);
+  --water: rgba(62, 230, 224, 0.1);
+  --tide: rgba(7, 26, 51, 0.5);
+  --error: #ff8f80;
+  --photo-grade: saturate(1.1) contrast(1.04);
 
   /* Type: modular 1.25 on a 17px base */
   --t-label: 0.8125rem; /* 13 */
@@ -63,41 +72,50 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 72px;
-  --gutter: 22px;
+  --gutter: 20px;
   --measure: 34rem;
 
-  --radius: 2px;
+  --radius: 20px;
+  --radius-s: 12px;
+  --pill: 999px;
   --tap: 52px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  /* one small overshoot, for things that pop in */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --t-fast: 200ms;
   --t-mid: 320ms;
   --t-slow: 450ms;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-/* Turtle nights (May–Oct, 10pm–6am): its own design, not an inverted theme.
-   Warm amber on near-black plum: the light a nesting turtle can't see. */
+/* Night at the resort (from sunset): moonlit, and every bright thing turns warm amber,
+   the light a nesting turtle can't see. */
 .night {
-  --paper: #140e13;
-  --paper-2: #1d151b;
-  --paper-3: #2a1f27;
-  --ink: #f1d6a2;
-  --ink-2: #bfa47c;
-  --rule: rgba(241, 214, 162, 0.16);
-  --rule-strong: rgba(241, 214, 162, 0.36);
-  --plum: #d99a4e; /* the action turns amber */
-  --plum-press: #c2873f;
-  --on-plum: #140e13;
-  --mark: #f1d6a2;
-  --mark-old: rgba(241, 214, 162, 0.3);
-  --water: rgba(241, 214, 162, 0.06);
-  --tide: rgba(20, 14, 19, 0.55);
-  --error: #e58f72;
-  --photo-grade: saturate(0.4) sepia(0.5) brightness(0.45);
+  --paper: #120c14;
+  --paper-2: #1c1420;
+  --paper-3: #2a1f2c;
+  --glass: rgba(18, 12, 20, 0.92);
+  --ink: #f6e2bb;
+  --ink-2: #c7aa82;
+  --rule: rgba(246, 226, 187, 0.16);
+  --rule-strong: rgba(246, 226, 187, 0.34);
+  --coral: #f0a24f;
+  --cyan: #e8b268;
+  --gold: #f4c76f;
+  --lime: #d9b56a;
+  --violet: #e0a777;
+  --mango: #f0a24f;
+  --on-bright: #120c14;
+  --mark: #f6e2bb;
+  --mark-old: rgba(246, 226, 187, 0.3);
+  --water: rgba(246, 226, 187, 0.06);
+  --tide: rgba(18, 12, 20, 0.55);
+  --error: #f19a7a;
+  --photo-grade: saturate(0.4) sepia(0.5) brightness(0.5);
   color-scheme: dark;
 }
 

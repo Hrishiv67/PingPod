@@ -1,9 +1,10 @@
 // What a guest can do at Six Senses La Sagesse, and how it grows their coral.
-// Habits are proved with a photo the reef team checks; experiences are confirmed by a
-// Reef Host at the session. Everything here is practical at the resort or on the island.
+// Each thing is checked the way that's natural for it: refills by scanning the code on a
+// water station, towels by housekeeping, outings by whoever leads them, and a photo only
+// where nobody else could see it (the sunscreen label, an empty plate, what you bought).
 
 export type Pace = "easy" | "some" | "all";
-export type Proof = "photo" | "host";
+export type Proof = "photo" | "scan" | "host";
 
 export interface Action {
   id: string;
@@ -17,6 +18,10 @@ export interface Action {
   best: [number, number];
   /** what to photograph, for photo proofs */
   snap?: string;
+  /** host proofs: who confirms it */
+  by?: string;
+  /** the line under the title on Today, for things without a session */
+  how?: string;
   where?: string;
   /** experiences: when the session starts, "9:00" */
   session?: string;
@@ -29,25 +34,35 @@ export interface Action {
 }
 
 export const ACTIONS: Action[] = [
-  { id: "refill", title: "Refill your bottle", proof: "photo", growth: 1, pace: "easy", best: [7, 18], snap: "Your bottle at a water station", done: "refilled a bottle" },
-  { id: "towels", title: "Keep your towels", proof: "photo", growth: 1, pace: "easy", best: [6, 12], snap: "Your towels hung up to use again", done: "kept their towels" },
-  { id: "sunscreen", title: "Wear reef-safe sunscreen", proof: "photo", growth: 1, pace: "easy", best: [8, 15], snap: "The label on your sunscreen", done: "wore reef-safe sunscreen" },
-  { id: "plate", title: "Finish your plate", proof: "photo", growth: 1, pace: "easy", best: [12, 22], snap: "Your empty plate", done: "finished their plate" },
-  { id: "lights-out", title: "Lights out for nesting turtles", proof: "photo", growth: 1, pace: "easy", best: [18, 24], snap: "Curtains closed, lights off", nesting: true, done: "turned their lights out for the turtles" },
-  { id: "market", title: "Buy from Grenadian makers", proof: "photo", growth: 1, pace: "some", best: [8, 14], snap: "What you bought", where: "St George's market", done: "bought from Grenadian makers" },
-  { id: "nursery", title: "Snorkel the coral nursery", proof: "host", growth: 2, pace: "some", best: [6, 9.5], session: "9:00", where: "La Sagesse bay", once: true, done: "snorkelled the coral nursery" },
-  { id: "earth-lab", title: "Make something at Earth Lab", proof: "host", growth: 2, pace: "some", best: [8, 11.5], session: "11:00", where: "Earth Lab", done: "made something at Earth Lab" },
-  { id: "sculptures", title: "Snorkel the sculpture park", proof: "host", growth: 2, pace: "some", best: [7, 10.5], session: "10:00", where: "Molinere Bay, by boat", once: true, done: "snorkelled the sculpture park" },
-  { id: "mangroves", title: "Plant mangroves", proof: "host", growth: 2, pace: "all", best: [12, 16.5], session: "16:00", where: "La Sagesse mangroves", once: true, done: "planted mangroves" },
-  { id: "beach-clean", title: "Morning beach clean", proof: "host", growth: 2, pace: "all", best: [5, 8], session: "7:30", where: "La Sagesse beach", done: "joined the beach clean" },
+  { id: "refill", title: "Refill your bottle", proof: "scan", growth: 1, pace: "easy", best: [7, 18], how: "Scan the code on any water station", done: "refilled a bottle" },
+  { id: "towels", title: "Keep your towels another day", proof: "host", by: "Housekeeping", growth: 1, pace: "easy", best: [6, 12], how: "Hang them up. Housekeeping checks", done: "kept their towels" },
+  { id: "sunscreen", title: "Wear reef-safe sunscreen", proof: "photo", growth: 1, pace: "easy", best: [8, 15], once: true, snap: "The label on your sunscreen", how: "Snap the label", done: "switched to reef-safe sunscreen" },
+  { id: "plate", title: "Finish your plate", proof: "photo", growth: 1, pace: "easy", best: [12, 22], snap: "Your empty plate", how: "Snap your empty plate", done: "finished their plate" },
+  { id: "market", title: "Buy from Grenadian makers", proof: "photo", growth: 1, pace: "some", best: [8, 14], snap: "What you bought", how: "St George's market · snap what you bought", where: "St George's market", done: "bought from Grenadian makers" },
+  { id: "nursery", title: "Snorkel the coral nursery", proof: "host", by: "Reef Host", growth: 2, pace: "some", best: [6, 9.5], session: "9:00", where: "La Sagesse bay", once: true, done: "snorkelled the coral nursery" },
+  { id: "earth-lab", title: "Make something at Earth Lab", proof: "host", by: "Earth Lab team", growth: 2, pace: "some", best: [8, 11.5], session: "11:00", where: "Earth Lab", done: "made something at Earth Lab" },
+  { id: "sculptures", title: "Snorkel the sculpture park", proof: "host", by: "Reef Host", growth: 2, pace: "some", best: [7, 10.5], session: "10:00", where: "Molinere Bay, by boat", once: true, done: "snorkelled the sculpture park" },
+  { id: "mangroves", title: "Plant mangroves", proof: "host", by: "Reef Host", growth: 2, pace: "all", best: [12, 16.5], session: "16:00", where: "La Sagesse mangroves", once: true, done: "planted mangroves" },
+  { id: "beach-clean", title: "Morning beach clean", proof: "host", by: "Reef Host", growth: 2, pace: "all", best: [5, 8], session: "7:30", where: "La Sagesse beach", done: "joined the beach clean" },
+  { id: "turtles", title: "Turtle watch with Ocean Spirits", proof: "host", by: "Ocean Spirits", growth: 2, pace: "some", best: [15, 20.5], session: "20:00", where: "Levera Beach", once: true, nesting: true, done: "watched a leatherback nest" },
 ];
+
+/** Water stations round the resort. Each has a QR code with its word printed underneath. */
+export const STATIONS = [
+  { code: "POOL", name: "the pool bar" },
+  { code: "BEACH", name: "the beach hut" },
+  { code: "SPA", name: "the spa" },
+  { code: "LOBBY", name: "reception" },
+] as const;
+
+export const stationByCode = (code: string) => STATIONS.find((s) => s.code === code.trim().toUpperCase());
 
 export const ACTION_BY_ID: Record<string, Action> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 export const PACES: { id: Pace; title: string; line: string }[] = [
-  { id: "easy", title: "Easy", line: "Small habits" },
-  { id: "some", title: "Some", line: "Habits and an outing" },
-  { id: "all", title: "All in", line: "Snorkel, plant, clean up" },
+  { id: "easy", title: "Easy", line: "A few little things a day" },
+  { id: "some", title: "Some", line: "Little things, and an outing" },
+  { id: "all", title: "All in", line: "Snorkel, plant, clean the beach" },
 ];
 
 const PACE_RANK: Record<Pace, number> = { easy: 0, some: 1, all: 2 };

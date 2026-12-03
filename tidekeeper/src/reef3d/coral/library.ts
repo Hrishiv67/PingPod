@@ -132,7 +132,7 @@ function dome(seed: number, segs: number, lobes: number, squash: number) {
 export function brainCorals(count: number, small: boolean) {
   const mat = patch(new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.4 }), {
     key: "brain",
-    uniforms: { uRidge: { value: new THREE.Color("#c4a85f") }, uValley: { value: new THREE.Color("#7b7a3f") } },
+    uniforms: { uRidge: { value: new THREE.Color("#dcb45c") }, uValley: { value: new THREE.Color("#7c7a34") } },
     fragmentHead: /* glsl */ `
       uniform vec3 uRidge;
       uniform vec3 uValley;
@@ -161,7 +161,7 @@ export function brainCorals(count: number, small: boolean) {
 export function starCorals(count: number, small: boolean) {
   const mat = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, envMapIntensity: 0.4 }), {
     key: "star",
-    uniforms: { uTissue: { value: new THREE.Color("#78683a") }, uCup: { value: new THREE.Color("#c2b77c") } },
+    uniforms: { uTissue: { value: new THREE.Color("#5c8a4a") }, uCup: { value: new THREE.Color("#cfe08a") } },
     fragmentHead: /* glsl */ `
       uniform vec3 uTissue;
       uniform vec3 uCup;

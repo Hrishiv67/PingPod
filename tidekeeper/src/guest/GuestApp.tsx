@@ -1,23 +1,24 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { coralGrowth, stageOf, UNLOCKS } from "../lib/actions.ts";
 import { useAutoApprove, useNight, useNow, useResort } from "../lib/live.ts";
-import { pointsOf, seaLife, startStay, type State } from "../lib/store.ts";
-import { Link } from "../lib/router.tsx";
+import { pointsOf, scanStation, seaLife, startStay, type State } from "../lib/store.ts";
+import { Link, navigate } from "../lib/router.tsx";
 import { Icon, type IconName } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
 import type { ReefShot } from "../reef3d/ReefView.tsx";
 import { StageContext, type StageApi } from "./stage.ts";
-import { Dive, NameCoral, PickPace } from "./Arrival.tsx";
+import { Dive, HowItWorks, NameCoral, PickPace } from "./Arrival.tsx";
 import { Today } from "./Today.tsx";
 import { Reef } from "./Reef.tsx";
 import { MyStay } from "./MyStay.tsx";
+import { scanMessage } from "./Scan.tsx";
 
 // The guest's phone. The room card's QR opens it; the reef is always behind the screen,
 // and each screen tells it what to frame.
 
 const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
-const INTRO_KEY = "tidekeeper-intro-v2";
-type Intro = "dive" | "name" | "pace" | "done";
+const INTRO_KEY = "tidekeeper-intro-v3";
+type Intro = "dive" | "how" | "name" | "pace" | "done";
 
 function readIntro(id: string | undefined): Intro {
   if (!id) return "dive";
@@ -47,7 +48,7 @@ function sceneCorals(state: State, me: string | null) {
     .sort((a, b) => a.tag - b.tag);
   return [...(mine ? [mine] : []), ...party, ...others]
     .slice(0, 120)
-    .map((s) => ({ tag: s.tag, seed: s.coralSeed, growth: coralGrowth(pointsOf(state, s.id)) }));
+    .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) }));
 }
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
@@ -72,7 +73,34 @@ function Tabs({ path }: { path: string }) {
   );
 }
 
-export function GuestApp({ path }: { path: string }) {
+/** Your coral grew: bubbles stream up past it and the growth pops out. */
+function Burst({ plus }: { plus: number }) {
+  const bubbles = useMemo(
+    () =>
+      Array.from({ length: 22 }, (_, i) => ({
+        left: 8 + ((i * 37) % 84),
+        size: 6 + ((i * 13) % 16),
+        delay: (i % 7) * 0.09 + (i % 3) * 0.05,
+        dur: 1.6 + ((i * 7) % 10) / 10,
+        drift: ((i * 29) % 40) - 20,
+      })),
+    [],
+  );
+  return (
+    <div className="g-burst" aria-hidden="true">
+      {bubbles.map((b, i) => (
+        <span
+          key={i}
+          className="g-bubble"
+          style={{ left: `${b.left}%`, width: b.size, height: b.size, animationDelay: `${b.delay}s`, animationDuration: `${b.dur}s`, ["--drift" as string]: `${b.drift}px` }}
+        />
+      ))}
+      <span className="g-plus">+{plus}</span>
+    </div>
+  );
+}
+
+export function GuestApp({ path, scan }: { path: string; scan?: string }) {
   const { state, me } = useResort();
   const now = useNow(10_000);
   const night = useNight();
@@ -97,11 +125,11 @@ export function GuestApp({ path }: { path: string }) {
   // the stage: one shot at a time, sometimes taken over by a moment
   const [shot, setShot] = useState<ReefShot>({ kind: "shot", name: "above" });
   const [moment, setMoment] = useState<ReefShot | null>(null);
-  const [caption, setCaption] = useState<{ title: string; line?: string; id: number } | null>(null);
-  const say = useCallback((title: string, line?: string) => setCaption({ title, line, id: Date.now() }), []);
+  const [caption, setCaption] = useState<{ title: string; line?: string; plus?: number; id: number } | null>(null);
+  const say = useCallback((title: string, line?: string, plus?: number) => setCaption({ title, line, plus, id: Date.now() }), []);
   useEffect(() => {
     if (!caption) return;
-    const t = window.setTimeout(() => setCaption(null), 3800);
+    const t = window.setTimeout(() => setCaption(null), caption.plus ? 4200 : 3800);
     return () => window.clearTimeout(t);
   }, [caption]);
   const api = useMemo<StageApi>(() => ({ setShot, say }), [say]);
@@ -119,11 +147,13 @@ export function GuestApp({ path }: { path: string }) {
     const before = seen.current;
     seen.current = new Map(mineLogs.map((l) => [l.id, l.status]));
     if (!before || !stay?.coralName || intro !== "done") return;
-    const grew = mineLogs.filter((l) => l.status === "grown" && before.get(l.id) && before.get(l.id) !== "grown");
+    // approved, or scanned (a new log that's grown already)
+    const grew = mineLogs.filter((l) => l.status === "grown" && before.get(l.id) !== "grown");
     if (!grew.length) return;
-    const was = stageOf(points - grew.reduce((t, l) => t + l.growth, 0));
+    const plus = grew.reduce((t, l) => t + l.growth, 0);
+    const was = stageOf(points - plus);
     const is = stageOf(points);
-    say(`${stay.coralName} grew`, is.index > was.index ? is.name : is.next ? `${is.next.left} more to ${is.next.name}` : undefined);
+    say(is.index > was.index ? `${stay.coralName} is ${is.name.toLowerCase()}!` : `${stay.coralName} grew!`, is.next ? `${is.next.left} more to ${is.next.name}` : undefined, plus);
     if (path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [mineLogs.map((l) => l.status).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -140,6 +170,16 @@ export function GuestApp({ path }: { path: string }) {
     return () => window.clearTimeout(t);
   }, [life]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // a water station's code, opened from the phone's camera
+  const scanned = useRef(false);
+  useEffect(() => {
+    if (!scan || !stay || scanned.current) return;
+    scanned.current = true;
+    const r = scanStation(scan);
+    navigate("/", { replace: true });
+    if (!r.ok) say(scanMessage(r));
+  }, [scan, stay]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onCoral = useCallback(
     (tag: number) => {
       const who = state.stays.find((s) => s.tag === tag);
@@ -151,7 +191,8 @@ export function GuestApp({ path }: { path: string }) {
 
   let screen = null;
   if (stay) {
-    if (intro === "dive") screen = <Dive key="dive" onDone={() => go("name")} />;
+    if (intro === "dive") screen = <Dive key="dive" onDone={() => go("how")} />;
+    else if (intro === "how") screen = <HowItWorks key="how" stay={stay} onDone={() => go("name")} />;
     else if (intro === "name") screen = <NameCoral key="name" stay={stay} onDone={() => go("pace")} />;
     else if (intro === "pace") screen = <PickPace key="pace" stay={stay} onDone={() => go("done")} />;
     else if (path === "/reef") screen = <Reef key="reef" stay={stay} />;
@@ -172,8 +213,9 @@ export function GuestApp({ path }: { path: string }) {
           )}
           <div className="g-stage-shade" />
         </div>
+        {caption?.plus && <Burst key={`b${caption.id}`} plus={caption.plus} />}
         {caption && (
-          <div className="g-caption" key={caption.id} role="status">
+          <div className={`g-caption${caption.plus ? " is-grew" : ""}`} key={caption.id} role="status">
             <p className="g-caption-title">{caption.title}</p>
             {caption.line && <p className="g-caption-line">{caption.line}</p>}
           </div>

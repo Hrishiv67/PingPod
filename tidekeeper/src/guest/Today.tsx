@@ -1,102 +1,131 @@
 import { useState } from "react";
-import { stageOf, type Action } from "../lib/actions.ts";
+import { stageOf, STAGES, type Action } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { cancel, imGoing, pointsOf, todayFor, type Stay, type Suggestion } from "../lib/store.ts";
 import { ACTION_PHOTO, PHOTOS } from "../lib/places.ts";
-import { Button, Icon, Sheet, type IconName } from "../components/ui.tsx";
+import { Button, Icon, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
+import { iconOf, toneStyle } from "./look.ts";
 import { ProofSheet } from "./Proof.tsx";
+import { ScanSheet } from "./Scan.tsx";
 
+const READY = STAGES[STAGES.length - 1].at;
+
+/** Your coral's name over the reef, and how far it is from going onto the reef. */
 export function CoralHead({ stay }: { stay: Stay }) {
   const { state } = useResort();
-  const stage = stageOf(pointsOf(state, stay.id));
+  const points = pointsOf(state, stay.id);
+  const stage = stageOf(points);
   return (
     <header className="g-coral-head">
-      <p className="eyebrow">{tagLabel(stay.tag)}</p>
+      <span className="g-tag">{tagLabel(stay.tag)}</span>
       <h1 className="g-coral-name">{stay.coralName}</h1>
-      <p className="g-coral-stage">
-        {stage.name}
-        {stage.next && (
-          <span className="g-coral-next">
-            {" "}
-            · {stage.next.left} more to {stage.next.name}
-          </span>
-        )}
-      </p>
+      <div className="g-grow">
+        <div className="meter" role="progressbar" aria-label="Growth" aria-valuemin={0} aria-valuemax={READY} aria-valuenow={Math.min(points, READY)}>
+          <div className="meter-fill" style={{ transform: `scaleX(${Math.min(1, points / READY)})` }} />
+        </div>
+        <p className="g-grow-line">
+          <strong>{stage.name}</strong>
+          {stage.next && (
+            <>
+              {" "}
+              · {stage.next.left} more to {stage.next.name}
+            </>
+          )}
+        </p>
+      </div>
     </header>
   );
 }
 
-const ACTION_ICON: Record<string, IconName> = { refill: "bottle", towels: "towel", sunscreen: "sun", plate: "plate", "earth-lab": "leaf" };
-
-/** A real photo where the action is a real place; a drawn icon for habits. */
+/** A real photo where the thing to do is a real place; otherwise its icon on its colour. */
 function Tile({ action }: { action: Action }) {
   const key = ACTION_PHOTO[action.id];
+  const [broken, setBroken] = useState(false);
   return (
-    <span className="g-tile" aria-hidden="true">
-      {key ? <img src={PHOTOS[key].thumb} alt="" loading="lazy" decoding="async" /> : <Icon name={ACTION_ICON[action.id] ?? "coral"} size={24} />}
+    <span className={`t-tile${key && !broken ? " has-photo" : ""}`} aria-hidden="true">
+      {key && !broken ? (
+        <img src={PHOTOS[key].thumb} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      ) : (
+        <Icon name={iconOf(action)} size={28} />
+      )}
     </span>
   );
 }
 
-function Row({ s, primary, onProof }: { s: Suggestion; primary: boolean; onProof: (a: Action) => void }) {
-  const { action: a, log, note } = s;
+type Open = (a: Action) => void;
+
+function Card({ s, onPhoto, onScan }: { s: Suggestion; onPhoto: Open; onScan: Open }) {
+  const { action: a, log } = s;
   let act;
   switch (log?.status) {
     case "grown":
       act = (
-        <span className="g-row-state is-grown">
+        <span className="t-state is-grown">
           <Icon name="check" size={18} /> Grew
         </span>
       );
       break;
     case "sent":
-      act = <span className="g-row-state is-wait">Checking</span>;
+      act = <span className="t-state is-wait">Checking</span>;
       break;
     case "going":
       act = (
-        <span className="g-row-state is-wait">
-          Going
-          <button type="button" className="icon-btn g-row-x" onClick={() => cancel(log.id)} aria-label={`Not going to ${a.title}`}>
-            <Icon name="close" size={18} />
+        <span className="t-state is-wait">
+          {a.session ? "Going" : "Checking"}
+          <button type="button" className="t-x" onClick={() => cancel(log.id)} aria-label={`Take back ${a.title}`}>
+            <Icon name="close" size={16} />
           </button>
         </span>
       );
       break;
     case "retake":
-      act = <Button onClick={() => onProof(a)}>Retake</Button>;
+      act = (
+        <Button kind="tone" onClick={() => onPhoto(a)}>
+          <Icon name="camera" size={18} /> Retake
+        </Button>
+      );
       break;
     default:
       act =
         a.proof === "photo" ? (
-          <Button kind={primary ? "primary" : "secondary"} onClick={() => onProof(a)}>
-            <Icon name="camera" size={18} /> I did this
+          <Button kind="tone" onClick={() => onPhoto(a)}>
+            <Icon name="camera" size={18} /> Snap
+          </Button>
+        ) : a.proof === "scan" ? (
+          <Button kind="tone" onClick={() => onScan(a)}>
+            <Icon name="qr" size={18} /> Scan
           </Button>
         ) : (
-          <Button kind={primary ? "primary" : "secondary"} onClick={() => imGoing(a.id)}>
-            I'm going
+          <Button kind="tone" onClick={() => imGoing(a.id)}>
+            {a.session ? "I'm in" : "Done"}
           </Button>
         );
   }
-  const line = log?.status === "retake" ? log.reason : note;
+  const line = log?.status === "retake" ? log.reason : a.session ? s.note : log?.status === "going" ? `${a.by} checks` : a.how;
+  const done = log?.status === "grown";
   return (
-    <li className={`g-row${log?.status === "grown" ? " is-done" : ""}`}>
+    <li className={`t-card${done ? " is-done" : ""}`} style={toneStyle(a)}>
       <Tile action={a} />
-      <div className="g-row-text">
-        <p className="g-row-title">{a.title}</p>
-        {line && <p className={`g-row-note${log?.status === "retake" ? " is-retake" : ""}`}>{line}</p>}
+      <div className="t-text">
+        <p className="t-title">{a.title}</p>
+        <p className={`t-line${log?.status === "retake" ? " is-retake" : ""}`}>
+          <span className="t-plus" aria-label={`grows it ${a.growth}`}>
+            +{a.growth}
+          </span>
+          {line}
+        </p>
       </div>
-      <div className="g-row-act">{act}</div>
+      <div className="t-act">{act}</div>
     </li>
   );
 }
 
-export function Rows({ list, onProof, primaryFirst = true }: { list: Suggestion[]; onProof: (a: Action) => void; primaryFirst?: boolean }) {
-  const first = primaryFirst ? list.findIndex((s) => !s.log) : -1;
+export function Cards({ list, onPhoto, onScan }: { list: Suggestion[]; onPhoto: Open; onScan: Open }) {
   return (
-    <ul className="g-rows">
-      {list.map((s, i) => (
-        <Row key={s.action.id} s={s} primary={i === first} onProof={onProof} />
+    <ul className="t-cards">
+      {list.map((s) => (
+        <Card key={s.action.id} s={s} onPhoto={onPhoto} onScan={onScan} />
       ))}
     </ul>
   );
@@ -107,33 +136,38 @@ export function Today({ stay }: { stay: Stay }) {
   const { state } = useResort();
   const now = useNow();
   const { today, more } = todayFor(state, stay, now);
-  const [proof, setProof] = useState<Action | null>(null);
+  const [photo, setPhoto] = useState<Action | null>(null);
+  const [scan, setScan] = useState(false);
   const [showMore, setShowMore] = useState(false);
-  const proofLog = proof ? [...today, ...more].find((s) => s.action.id === proof.id)?.log : undefined;
+  const photoLog = photo ? [...today, ...more].find((s) => s.action.id === photo.id)?.log : undefined;
+  const done = today.filter((s) => s.log?.status === "grown").length;
+  const fromMore = (open: () => void) => {
+    setShowMore(false);
+    open();
+  };
 
   return (
     <main className="g-screen g-today">
       <CoralHead stay={stay} />
       <section className="g-paper" aria-labelledby="today-h">
-        <h2 id="today-h" className="g-label">
-          Today
-        </h2>
-        <Rows list={today} onProof={setProof} />
-        <button type="button" className="link g-more" onClick={() => setShowMore(true)}>
-          More
-        </button>
+        <div className="t-head">
+          <h2 id="today-h" className="t-h">
+            Today
+          </h2>
+          <span className="t-count">
+            {done} of {today.length} done
+          </span>
+        </div>
+        <Cards list={today} onPhoto={setPhoto} onScan={() => setScan(true)} />
+        <Button kind="secondary" wide className="t-more" onClick={() => setShowMore(true)}>
+          More things to do
+        </Button>
       </section>
-      <Sheet open={showMore} onClose={() => setShowMore(false)} title="More" tall>
-        <Rows
-          list={more}
-          primaryFirst={false}
-          onProof={(a) => {
-            setShowMore(false);
-            setProof(a);
-          }}
-        />
+      <Sheet open={showMore} onClose={() => setShowMore(false)} title="More things to do" tall>
+        <Cards list={more} onPhoto={(a) => fromMore(() => setPhoto(a))} onScan={() => fromMore(() => setScan(true))} />
       </Sheet>
-      <ProofSheet action={proof} log={proofLog} onClose={() => setProof(null)} />
+      <ProofSheet action={photo} log={photoLog} onClose={() => setPhoto(null)} />
+      <ScanSheet open={scan} onClose={() => setScan(false)} />
     </main>
   );
 }

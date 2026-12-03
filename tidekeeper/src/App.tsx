@@ -27,16 +27,18 @@ function NotFound() {
 export function App() {
   const path = usePath();
 
-  const surface = path === "/" || path === "/reef" || path === "/stay" ? "guest" : path.split("/")[1] || "guest";
+  // /s/POOL is a water station's QR code: it counts the refill and opens Today
+  const station = path.match(/^\/s\/([A-Za-z]{2,12})$/);
+  const surface = path === "/" || path === "/reef" || path === "/stay" || station ? "guest" : path.split("/")[1] || "guest";
 
   // Guests and the lobby follow the resort's night (they set the theme themselves).
-  // Staff tools, the after-stay page and the print card stay in day.
+  // Staff tools, the after-stay page and the print card stay in day colours.
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.surface = surface;
     if (surface !== "guest" && surface !== "lobby" && surface !== "styleguide") {
       root.classList.remove("night");
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#f7f4ef");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#071a33");
     }
   }, [surface]);
 
@@ -44,6 +46,7 @@ export function App() {
   const coral = path.match(/^\/(?:coral|reef)\/(\d{1,5})$/);
   let view;
   if (path === "/" || path === "/reef" || path === "/stay") view = <GuestApp path={path} />;
+  else if (station) view = <GuestApp path="/" scan={station[1]} />;
   else if (path === "/lobby") view = <Lobby />;
   else if (path === "/staff") view = <Staff />;
   else if (path === "/card") view = <RoomCard />;

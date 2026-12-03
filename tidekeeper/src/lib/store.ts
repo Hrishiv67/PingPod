@@ -3,7 +3,7 @@
 // lands on the other screens through the `storage` event. A live build swaps this file
 // for a database with the same function names.
 
-import { ACTION_BY_ID, ACTIONS, CORAL_NAMES, fitsPace, unlocksFor, UNLOCKS, type Action, type Pace } from "./actions.ts";
+import { ACTION_BY_ID, ACTIONS, CORAL_NAMES, fitsPace, stationByCode, unlocksFor, UNLOCKS, type Action, type Pace } from "./actions.ts";
 import { atHour, dayKey, isNestingSeason, nightAmount, resortClock, sessionHour, sessionLabel } from "./clock.ts";
 import { clearPhotos, deletePhoto } from "./photos.ts";
 
@@ -21,6 +21,8 @@ export interface Stay {
   checkedOut: number | null;
   coralName: string | null;
   coralSeed: number;
+  /** the colour the guest picked for their coral (an index into the guest app's palette; 0 is natural) */
+  coralColor: number;
   /** a real person using this demo (their own proofs approve themselves when auto-approve is on) */
   live?: boolean;
 }
@@ -54,6 +56,8 @@ export interface Log {
   hostId?: string;
   resolvedAt?: number;
   reason?: string;
+  /** scans: the water station's code */
+  station?: string;
 }
 
 export interface Settings {
@@ -81,8 +85,8 @@ export interface State {
   returns: { coralVisits: number; returnStays: number };
 }
 
-const KEY = "tidekeeper-demo-v2";
-const ME_KEY = "tidekeeper-me-v2";
+const KEY = "tidekeeper-demo-v3";
+const ME_KEY = "tidekeeper-me-v3";
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MIN = 60_000;
@@ -166,7 +170,7 @@ export function seed(now: number): State {
       const joined = n++ % 4 !== 3;
       const stay: Stay = {
         id: uid(), tag, first, last, room, partyId: party.id, pace: p.pace, arrived, departs, checkedOut: null,
-        coralName: joined ? CORAL_NAMES[(n * 7) % CORAL_NAMES.length] : null, coralSeed: tag * 37,
+        coralName: joined ? CORAL_NAMES[(n * 7) % CORAL_NAMES.length] : null, coralSeed: tag * 37, coralColor: Math.floor(r() * 7),
       };
       stays.push(stay);
       if (!joined) continue;
@@ -206,7 +210,7 @@ export function seed(now: number): State {
     parties.push(party);
     const past: Stay = {
       id: uid(), tag: PAST_GUEST.tag, first: PAST_GUEST.first, last: PAST_GUEST.last, room: "Ocean Suite 4", partyId: party.id, pace: "all",
-      arrived: left - 5 * DAY, departs: left, checkedOut: left, coralName: PAST_GUEST.coral, coralSeed: PAST_GUEST.tag * 37,
+      arrived: left - 5 * DAY, departs: left, checkedOut: left, coralName: PAST_GUEST.coral, coralSeed: PAST_GUEST.tag * 37, coralColor: 1,
     };
     stays.push(past);
     ["nursery", "refill", "beach-clean", "towels", "sculptures", "refill", "mangroves", "plate"].forEach((id, i) => {
@@ -219,7 +223,7 @@ export function seed(now: number): State {
   // Something in the reef team's queue on camera: three photos to check, two sessions to confirm.
   const guests = stays.filter((s) => s.pace !== "easy" && s.coralName);
   const want = [
-    { a: "refill", s: 0, ago: 6 }, { a: "plate", s: 3, ago: 14 }, { a: "sunscreen", s: 5, ago: 23 },
+    { a: "market", s: 0, ago: 6 }, { a: "plate", s: 3, ago: 14 }, { a: "sunscreen", s: 5, ago: 23 },
     { a: "nursery", s: 1, ago: 31 }, { a: "earth-lab", s: 6, ago: 40 },
   ];
   for (const w of want) {
@@ -230,6 +234,7 @@ export function seed(now: number): State {
       .concat(guests.slice(0, w.s))
       .find((st) => !logs.some((l) => l.stayId === st.id && l.actionId === a.id && (a.once || dayKey(l.at) === dayKey(now))));
     if (!stay) continue;
+    if (a.proof === "scan") continue;
     const pending = a.proof === "photo" ? "sent" : "going";
     logs.push({ id: uid(), stayId: stay.id, actionId: a.id, at: now - w.ago * MIN, status: pending, growth: a.growth, photoId: a.proof === "photo" ? `sample:${a.id}` : undefined });
   }
@@ -356,10 +361,10 @@ export function startStay(): Stay {
   let tag = DEMO_GUEST.tag;
   while (used.has(tag) || used.has(tag + 1)) tag += 2;
   const base = { last: DEMO_GUEST.last, room: "Beach Villa 12", partyId: party.id, arrived: now - 2 * HOUR, departs: now + 3 * DAY, checkedOut: null, live: true };
-  const mine: Stay = { id: uid(), tag, first: DEMO_GUEST.first, pace: "easy", coralName: null, coralSeed: tag * 37, ...base };
-  const companion: Stay = { id: uid(), tag: tag + 1, first: DEMO_GUEST.companion, pace: "some", coralName: DEMO_GUEST.companionCoral, coralSeed: (tag + 1) * 37, ...base };
+  const mine: Stay = { id: uid(), tag, first: DEMO_GUEST.first, pace: "easy", coralName: null, coralSeed: tag * 37, coralColor: 1, ...base };
+  const companion: Stay = { id: uid(), tag: tag + 1, first: DEMO_GUEST.companion, pace: "some", coralName: DEMO_GUEST.companionCoral, coralSeed: (tag + 1) * 37, coralColor: 5, ...base };
   const refill = ACTION_BY_ID.refill;
-  const theirs: Log = { id: uid(), stayId: companion.id, actionId: refill.id, at: now - 70 * MIN, status: "grown", growth: refill.growth, photoId: "sample:refill", hostId: HOSTS[0].id, resolvedAt: now - 60 * MIN };
+  const theirs: Log = { id: uid(), stayId: companion.id, actionId: refill.id, at: now - 70 * MIN, status: "grown", growth: refill.growth, station: "POOL", resolvedAt: now - 60 * MIN };
   me = mine.id;
   try {
     localStorage.setItem(ME_KEY, mine.id);
@@ -370,7 +375,7 @@ export function startStay(): Stay {
   return mine;
 }
 
-export function updateMyStay(patch: Partial<Pick<Stay, "pace" | "coralName" | "first">>) {
+export function updateMyStay(patch: Partial<Pick<Stay, "pace" | "coralName" | "first" | "coralColor">>) {
   fresh();
   if (!me) return;
   const clean = { ...patch };
@@ -402,7 +407,7 @@ export function sendProof(actionId: string, photoId: string): Log | null {
   return log;
 }
 
-/** "I'm going" to an experience; a Reef Host confirms it at the session. */
+/** "I'm going" to an outing (its host confirms it there), or towels kept (housekeeping does). */
 export function imGoing(actionId: string): Log | null {
   fresh();
   const action = ACTION_BY_ID[actionId];
@@ -413,6 +418,25 @@ export function imGoing(actionId: string): Log | null {
   const log: Log = { id: uid(), stayId: me, actionId, at: now, status: "going", growth: action.growth };
   commit({ ...state, logs: [...state.logs, log] });
   return log;
+}
+
+export type ScanResult = { ok: true; log: Log; station: string } | { ok: false; why: "unknown" | "done" | "no-guest" };
+
+/**
+ * A water station's code, scanned with the phone's camera (its QR opens /s/POOL) or typed
+ * in. Being there is the proof, so the coral grows straight away. Once a day.
+ */
+export function scanStation(code: string): ScanResult {
+  fresh();
+  const station = stationByCode(code);
+  if (!station) return { ok: false, why: "unknown" };
+  if (!me) return { ok: false, why: "no-guest" };
+  const action = ACTIONS.find((a) => a.proof === "scan")!;
+  const now = resortNow();
+  if (todays(me, action.id, now)) return { ok: false, why: "done" };
+  const log: Log = { id: uid(), stayId: me, actionId: action.id, at: now, status: "grown", growth: action.growth, resolvedAt: now, station: station.code };
+  commit({ ...state, logs: [...state.logs, log] });
+  return { ok: true, log, station: station.name };
 }
 
 /** Take back something not yet confirmed. */
@@ -537,7 +561,7 @@ export function simulateOne(random: () => number = Math.random): Log | null {
     const options = ACTIONS.filter((a) => fitsPace(a, stay.pace) && (!a.nesting || nesting));
     const a = options[Math.floor(random() * options.length)];
     if (state.logs.some((l) => l.stayId === stay.id && l.actionId === a.id && (a.once || dayKey(l.at) === dayKey(now)))) continue;
-    const checked = random() < 0.7;
+    const checked = a.proof === "scan" || random() < 0.7;
     const log: Log = {
       id: uid(), stayId: stay.id, actionId: a.id, at: now, growth: a.growth,
       status: checked ? "grown" : a.proof === "photo" ? "sent" : "going",
@@ -611,7 +635,7 @@ export function impact(s: State, now: number) {
     participation: participation(s, now),
     refills: s.season.refills + g.filter((l) => l.actionId === "refill").length,
     towels: s.season.towels + g.filter((l) => l.actionId === "towels").length,
-    sessions: g.filter((l) => ACTION_BY_ID[l.actionId]?.proof === "host").length,
+    sessions: g.filter((l) => ACTION_BY_ID[l.actionId]?.session).length,
   };
 }
 
@@ -624,9 +648,9 @@ export interface Suggestion {
 }
 
 const PRIORITY: Record<Pace, string[]> = {
-  easy: ["lights-out", "refill", "towels", "sunscreen", "plate", "market"],
-  some: ["lights-out", "nursery", "refill", "sunscreen", "earth-lab", "towels", "sculptures", "plate", "market"],
-  all: ["lights-out", "beach-clean", "nursery", "mangroves", "sculptures", "earth-lab", "refill", "sunscreen", "towels", "plate", "market"],
+  easy: ["refill", "towels", "sunscreen", "plate", "market"],
+  some: ["nursery", "refill", "turtles", "sunscreen", "earth-lab", "towels", "sculptures", "plate", "market"],
+  all: ["beach-clean", "nursery", "mangroves", "turtles", "sculptures", "earth-lab", "refill", "sunscreen", "towels", "plate", "market"],
 };
 
 /** Today's three for a guest, by pace and time of day, then everything else they could do. */

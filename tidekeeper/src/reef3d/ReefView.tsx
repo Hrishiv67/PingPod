@@ -74,6 +74,7 @@ export default function ReefView(props: ReefViewProps) {
       const n = engine.world.nursery;
       if (n) {
         for (const c of p.corals) {
+          n.setTint(c.tag, c.tint ?? 0);
           const s = shown.current.get(c.tag) ?? c.growth;
           if (Math.abs(s - c.growth) > 1e-4) {
             const next = p.still ? c.growth : damp(s, c.growth, 1.6, dt);

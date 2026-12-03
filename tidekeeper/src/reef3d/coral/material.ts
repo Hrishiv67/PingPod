@@ -11,6 +11,20 @@ import { SWAY_GLSL } from "../nursery.ts";
 
 export const MAX_CORALS = 128;
 
+/**
+ * Colours a guest can give their coral, as [tissue, growing tip] pairs. Index 0 is
+ * staghorn's own tan; the rest are the reef colours of the guest app.
+ */
+export const CORAL_TINTS: [string, string][] = [
+  ["#a8743a", "#ebdcbc"],
+  ["#d0336b", "#ffc2d8"],
+  ["#d9581f", "#ffd2ae"],
+  ["#cf9212", "#fff0b0"],
+  ["#5a9e27", "#e4ffc0"],
+  ["#14a0ad", "#c6fbff"],
+  ["#6a49cc", "#e2d8ff"],
+];
+
 export interface CoralLook {
   base: string;
   tip: string;
@@ -19,9 +33,13 @@ export interface CoralLook {
   pits?: number;
 }
 
-export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boolean } = {}) {
+export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boolean; tint?: boolean } = {}) {
   const grow = Array.from({ length: MAX_CORALS / 4 }, () => new THREE.Vector4(1, 1, 1, 1));
+  const tints = Array.from({ length: MAX_CORALS / 4 }, () => new THREE.Vector4(0, 0, 0, 0));
+  const pal = CORAL_TINTS.flat().map((c) => new THREE.Color(c));
   const uniforms = {
+    uTint: { value: tints },
+    uPal: { value: pal },
     uGrow: { value: grow },
     uBase: { value: new THREE.Color(look.base) },
     uTipC: { value: new THREE.Color(look.tip) },
@@ -30,7 +48,7 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
     uMine: { value: -1 },
   };
   const mat = patch(new THREE.MeshStandardMaterial({ roughness: look.roughness ?? 0.82, metalness: 0, envMapIntensity: 0.5 }), {
-    key: `coral-${key}${opts.sway ? "-sway" : ""}`,
+    key: `coral-${key}${opts.sway ? "-sway" : ""}${opts.tint ? "-tint" : ""}`,
     uniforms,
     vertexHead: /* glsl */ `
       attribute vec3 aBase;
@@ -40,8 +58,10 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
       attribute vec4 aPrev;
       attribute vec3 aCenter;
       uniform vec4 uGrow[${MAX_CORALS / 4}];
+      ${opts.tint ? `uniform vec4 uTint[${MAX_CORALS / 4}];` : ""}
       varying float vTip;
       varying float vId;
+      varying float vTint;
       ${opts.sway ? `attribute vec4 aSway;\n${SWAY_GLSL}` : ""}`,
     vertex: /* glsl */ `
       int tkId = int(aId + 0.5);
@@ -65,6 +85,7 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
       float tkFresh = aSpan.y > 0.0 ? 1.0 - smoothstep(0.0, 0.12, tkG - aSpan.y) : 0.0;
       vTip = max(aTip, tkFresh * 0.85) * tkS;
       vId = aId;
+      ${opts.tint ? "vec4 tkT4 = uTint[tkId / 4]; vTint = tkC == 0 ? tkT4.x : tkC == 1 ? tkT4.y : tkC == 2 ? tkT4.z : tkT4.w;" : "vTint = 0.0;"}
       ${opts.sway ? "transformed += tkTreeSway(transformed, aSway);" : ""}
       {
         // a touch: the fragment jiggles on its line, settling over a second or so
@@ -78,8 +99,10 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
       uniform float uBump;
       uniform float uPits;
       uniform float uMine;
+      uniform vec3 uPal[${CORAL_TINTS.length * 2}];
       varying float vTip;
       varying float vId;
+      varying float vTint;
       // how far the polyps stand out here: a little by day, fully at night, pulled in
       // for a few seconds where touched
       float tkRetract() {
@@ -91,10 +114,13 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
       float tkNear = smoothstep(4.0, 0.6, distance(vWPos, cameraPosition));
       float tkPit = mix(0.5, tkNoise(vWPos * uPits), 0.4 + 0.6 * tkNear);
       float tkP = tkPolyps();
-      diffuseColor.rgb = mix(uBase, uTipC, smoothstep(0.0, 1.0, vTip));
+      int tkI = ${opts.tint ? `clamp(int(vTint + 0.5), 0, ${CORAL_TINTS.length - 1})` : "0"};
+      vec3 tkBase = ${opts.tint ? "uPal[tkI * 2]" : "uBase"};
+      vec3 tkTip = ${opts.tint ? "uPal[tkI * 2 + 1]" : "uTipC"};
+      diffuseColor.rgb = mix(tkBase, tkTip, smoothstep(0.0, 1.0, vTip));
       diffuseColor.rgb *= 0.86 + 0.24 * tkPit;
       // open polyps: a soft pale fringe over the surface; pulled in, the tissue darkens
-      diffuseColor.rgb = mix(diffuseColor.rgb, uTipC * 1.05, 0.34 * tkP * smoothstep(0.4, 0.9, tkNoise(vWPos * uPits * 1.7)));
+      diffuseColor.rgb = mix(diffuseColor.rgb, tkTip * 1.05, 0.34 * tkP * smoothstep(0.4, 0.9, tkNoise(vWPos * uPits * 1.7)));
       diffuseColor.rgb *= 1.0 - 0.2 * tkRetract();`,
     fragNormal: /* glsl */ `
       {
@@ -109,6 +135,13 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
       }`,
   });
   return { mat, uniforms };
+}
+
+/** Set one coral's colour (an index into CORAL_TINTS). */
+export function setTint(uniforms: { uTint: { value: THREE.Vector4[] } }, id: number, t: number) {
+  const v = uniforms.uTint.value[id >> 2];
+  const c = id & 3;
+  if (c === 0) v.x = t; else if (c === 1) v.y = t; else if (c === 2) v.z = t; else v.w = t;
 }
 
 /** Set one coral's growth (0..1) in a material's uniform array. */

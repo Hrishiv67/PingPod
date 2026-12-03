@@ -16,6 +16,7 @@ import {
   queue,
   resortNow,
   runAutoApprove,
+  scanStation,
   seaLife,
   seed,
   sendProof,
@@ -103,9 +104,10 @@ test("a guest starts a stay, names their coral and picks a pace", () => {
 test("a photo proof is checked, then the coral grows (auto-approve after 5 s)", () => {
   const me = startStay();
   const before = pointsOf(getSnapshot().state, me.id);
-  const log = sendProof("refill", "p-1")!;
+  assert.equal(sendProof("refill", "p-0"), null, "refills are scanned, not photographed");
+  const log = sendProof("plate", "p-1")!;
   assert.equal(log.status, "sent");
-  assert.equal(sendProof("refill", "p-2")?.id, log.id, "one refill a day");
+  assert.equal(sendProof("plate", "p-2")?.id, log.id, "one plate a day");
   assert.deepEqual(dueForAutoApprove(getSnapshot().state, resortNow() + 4_000), []);
   assert.deepEqual(dueForAutoApprove(getSnapshot().state, resortNow() + 5_000), [log.id]);
   later(5_500);
@@ -118,7 +120,7 @@ test("a photo proof is checked, then the coral grows (auto-approve after 5 s)", 
 test("with auto-approve off, the photo waits for the reef team, who can ask for a retake", () => {
   setSettings({ autoApprove: false });
   const me = startStay();
-  const log = sendProof("towels", "p-3")!;
+  const log = sendProof("market", "p-3")!;
   later(60_000);
   assert.equal(runAutoApprove(), 0);
   assert.ok(queue(getSnapshot().state).photos.some((l) => l.id === log.id));
@@ -126,7 +128,7 @@ test("with auto-approve off, the photo waits for the reef team, who can ask for 
   let now = getSnapshot().state.logs.find((l) => l.id === log.id)!;
   assert.equal(now.status, "retake");
   assert.equal(now.reason, "Too dark");
-  const again = sendProof("towels", "p-4")!;
+  const again = sendProof("market", "p-4")!;
   assert.equal(again.id, log.id, "a retake updates the same proof");
   assert.equal(again.status, "sent");
   assert.equal(again.reason, undefined);
@@ -136,6 +138,27 @@ test("with auto-approve off, the photo waits for the reef team, who can ask for 
   assert.equal(now.photoId, "p-4");
   assert.ok(pointsOf(getSnapshot().state, me.id) >= 2);
   setSettings({ autoApprove: true });
+});
+
+test("scanning a water station grows the coral straight away, once a day", () => {
+  const me = startStay();
+  const before = pointsOf(getSnapshot().state, me.id);
+  assert.deepEqual(scanStation("NOPE"), { ok: false, why: "unknown" });
+  const first = scanStation(" pool ");
+  assert.ok(first.ok);
+  assert.equal(first.ok && first.log.status, "grown");
+  assert.equal(first.ok && first.log.station, "POOL");
+  assert.equal(pointsOf(getSnapshot().state, me.id), before + 1);
+  assert.deepEqual(scanStation("SPA"), { ok: false, why: "done" });
+});
+
+test("towels wait for housekeeping like an outing waits for its host", () => {
+  const me = startStay();
+  const keep = imGoing("towels")!;
+  assert.equal(keep.status, "going");
+  assert.ok(queue(getSnapshot().state).sessions.some((l) => l.id === keep.id));
+  approve(keep.id, "h-kerry");
+  assert.ok(pointsOf(getSnapshot().state, me.id) >= 1);
 });
 
 test("experiences wait for a Reef Host, grow twice as much, and can be called off", () => {
@@ -163,9 +186,9 @@ test("Today shows three things for the guest's pace; once-a-stay outings aren't 
   const all = [...tomorrow.today, ...tomorrow.more].map((x) => x.action.id);
   assert.ok(!all.includes("nursery"), "the nursery snorkel was done");
   assert.ok(all.includes("refill"), "habits come back each day");
-  assert.ok(!all.includes("lights-out") || isNestingSeason(now) || state.settings.nesting);
+  assert.ok(!all.includes("turtles") || isNestingSeason(now) || state.settings.nesting);
   const easy = todayFor(state, { ...stay, pace: "easy" }, now + 86_400_000);
-  assert.ok(easy.today.every((x) => x.action.proof === "photo"), "an easy pace starts with habits");
+  assert.ok(easy.today.every((x) => !x.action.session), "an easy pace starts with habits");
 });
 
 test("the demo can bring the next sea life back", () => {

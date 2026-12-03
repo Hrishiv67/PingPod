@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { emptyTubes, staghorn, toGeometry, tubes } from "./coral/branching.ts";
-import { coralMaterial, MAX_CORALS, setGrowth } from "./coral/material.ts";
+import { coralMaterial, MAX_CORALS, setGrowth, setTint } from "./coral/material.ts";
 import { makeLines, makeTag, nurserySlots, type Slot } from "./nursery.ts";
 import { rng } from "./motion.ts";
 
@@ -13,6 +13,8 @@ export interface GuestCoral {
   tag: number;
   seed: number;
   growth: number; // 0..1
+  /** the colour its guest picked (CORAL_TINTS index) */
+  tint?: number;
 }
 
 export const STAGHORN_LOOK = { base: "#a8743a", tip: "#ebdcbc", bump: 1, pits: 230, roughness: 0.78 };
@@ -39,8 +41,11 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
   });
   const geo = toGeometry(out);
   geo.setAttribute("aSway", new THREE.Float32BufferAttribute(sway, 4));
-  const { mat, uniforms } = coralMaterial(STAGHORN_LOOK, "staghorn", { sway: true });
-  list.forEach((c, i) => setGrowth(uniforms, i, c.growth));
+  const { mat, uniforms } = coralMaterial(STAGHORN_LOOK, "staghorn", { sway: true, tint: true });
+  list.forEach((c, i) => {
+    setGrowth(uniforms, i, c.growth);
+    setTint(uniforms, i, c.tint ?? 0);
+  });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = "nursery-corals";
   const group = new THREE.Group();
@@ -57,6 +62,10 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
     setGrowth: (tag: number, g: number) => {
       const i = index.get(tag);
       if (i !== undefined) setGrowth(uniforms, i, g);
+    },
+    setTint: (tag: number, t: number) => {
+      const i = index.get(tag);
+      if (i !== undefined) setTint(uniforms, i, t);
     },
     /** the coral hanging nearest a point, if one is within half a metre */
     nearest: (p: THREE.Vector3) => {

@@ -34,7 +34,7 @@ import { tagLabel } from "../guest/stage.ts";
 
 type Tab = "queue" | "impact" | "people" | "program" | "demo";
 const HOST_KEY = "tidekeeper-host-v2";
-const INTRO_KEY = "tidekeeper-intro-v2";
+const INTRO_KEY = "tidekeeper-intro-v3";
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const DAY = 86_400_000;
 

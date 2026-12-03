@@ -33,8 +33,8 @@ export const U = {
 /** Day: clear Caribbean water, turquoise overhead, blue sideways. Night: moonlit. */
 export const THEMES = {
   day: {
-    up: "#7fe3ee", side: "#0f7f9c", down: "#063a5a",
-    horizon: "#f3c79a", zenith: "#5e9fd0", fog: 0.048, caustics: 1.5,
+    up: "#8ff3f0", side: "#13a5b9", down: "#07597a",
+    horizon: "#f6c98f", zenith: "#56a8e0", fog: 0.04, caustics: 1.7,
   },
   night: {
     up: "#2a4f73", side: "#071a2e", down: "#02060d",
@@ -134,11 +134,14 @@ ${shader.fragmentShader}`
     // seen from above, sunlight has also lost its reds on the way down to it
     // (and some is lost going in and coming back out through the surface)
     float tkDown = uUnder > 0.5 ? 0.0 : max(uSurfaceY - vWPos.y, 0.0);
-    outgoingLight *= exp(-vec3(0.11, 0.04, 0.03) * (tkWet + tkDown * 1.3)) * mix(1.0, 0.55, step(0.0, tkDown - 1e-3));
-    vec3 tkHaze = uUnder > 0.5 ? tkViewColor(tkV) : vec3(0.02, 0.5, 0.58) * (1.0 - 0.8 * uNight);
+    outgoingLight *= exp(-vec3(0.06, 0.025, 0.025) * (tkWet + tkDown * 1.3)) * mix(1.0, 0.55, step(0.0, tkDown - 1e-3));
+    vec3 tkHaze = uUnder > 0.5 ? tkViewColor(tkV) : vec3(0.02, 0.58, 0.64) * (1.0 - 0.8 * uNight);
     // clear Caribbean water: looking down through a few metres of it barely hazes anything
     outgoingLight = mix(outgoingLight, tkHaze, 1.0 - exp(-uFogDensity * tkWet * mix(0.35, 1.0, uUnder)));
     outgoingLight = mix(outgoingLight, tkSky(tkV), 1.0 - exp(-0.0045 * (tkDist - tkWet)));
+    // a little extra colour by day: a sunny reef, not a grey one
+    float tkL = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+    outgoingLight = max(mix(vec3(tkL), outgoingLight, mix(1.22, 1.0, uNight)), 0.0);
   }
   #include <opaque_fragment>`,
       );

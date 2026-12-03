@@ -3,11 +3,12 @@ import type { Action } from "../lib/actions.ts";
 import { keepPhoto, shrinkPhoto } from "../lib/photos.ts";
 import { sendProof, type Log } from "../lib/store.ts";
 import { Button, Icon, Sheet } from "../components/ui.tsx";
+import { toneStyle } from "./look.ts";
 
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-/** Snap a photo of the habit, check it, send it to the reef team. */
+/** Snap a photo (only for things nobody else could see), check it, send it to the reef team. */
 export function ProofSheet({ action, log, onClose }: { action: Action | null; log?: Log; onClose: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -50,12 +51,14 @@ export function ProofSheet({ action, log, onClose }: { action: Action | null; lo
 
   return (
     <Sheet open={!!action} onClose={onClose} title={action?.title}>
-      <div className="g-proof">
+      <div className="g-proof" style={action ? toneStyle(action) : undefined}>
         {photo ? (
           <img className="g-proof-photo" src={photo} alt="Your photo" />
         ) : (
           <button type="button" className="g-proof-frame" onClick={open} disabled={busy}>
-            <Icon name="camera" size={32} />
+            <span className="g-proof-icon">
+              <Icon name="camera" size={34} />
+            </span>
             <span>{action?.snap}</span>
           </button>
         )}
@@ -68,16 +71,16 @@ export function ProofSheet({ action, log, onClose }: { action: Action | null; lo
         <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={(e) => pick(e.target.files?.[0])} />
         {photo ? (
           <div className="g-proof-acts">
-            <Button wide onClick={send}>
-              Send
+            <Button kind="tone" wide onClick={send}>
+              Send to the reef team
             </Button>
             <Button kind="quiet" wide onClick={open}>
               Take another
             </Button>
           </div>
         ) : (
-          <Button wide onClick={open} disabled={busy}>
-            {busy ? "Opening…" : "Take photo"}
+          <Button kind="tone" wide onClick={open} disabled={busy}>
+            <Icon name="camera" size={18} /> {busy ? "Opening…" : "Take photo"}
           </Button>
         )}
       </div>

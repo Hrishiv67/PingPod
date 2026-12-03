@@ -86,11 +86,11 @@ export function CoralPage({ tag }: { tag: number }) {
   const grownCount = stayLogs(state, stay.id).filter((l) => l.status === "grown").length;
   // yours first (the best-lit slot), then the guests in the nursery now
   const corals = [
-    { tag: stay.tag, seed: stay.coralSeed, growth: coralGrowth(c.points) },
+    { tag: stay.tag, seed: stay.coralSeed, tint: stay.coralColor ?? 0, growth: coralGrowth(c.points) },
     ...state.stays
       .filter((s) => s.id !== stay.id && !s.checkedOut && s.coralName)
       .slice(0, 100)
-      .map((s) => ({ tag: s.tag, seed: s.coralSeed, growth: coralGrowth(pointsOf(state, s.id)) })),
+      .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) })),
   ];
   const shot: ReefShot = c.planted ? { kind: "shot", name: "outplant" } : { kind: "coral", tag: stay.tag };
 

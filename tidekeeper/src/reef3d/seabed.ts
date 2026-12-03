@@ -67,7 +67,7 @@ function rockGeometry(seed: number, detail: number) {
   const pos = g.attributes.position;
   const col = new Float32Array(pos.count * 3);
   const c = new THREE.Color();
-  const stone = new THREE.Color("#756b55"), turf = new THREE.Color("#5b6230"), pink = new THREE.Color("#a86f82"), dark = new THREE.Color("#2f2b22");
+  const stone = new THREE.Color("#8a7c60"), turf = new THREE.Color("#6e7c32"), pink = new THREE.Color("#d0709c"), dark = new THREE.Color("#33302a");
   const v = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
@@ -137,7 +137,7 @@ export function makeRocks(spots: RockSpot[], detail = 12, seed = 21, given?: THR
 export function makeSeagrass(area: { x: [number, number]; z: [number, number] }, count: number, seed = 5) {
   const r = rng(seed);
   const blade = new THREE.PlaneGeometry(0.014, 1, 1, 5).translate(0, 0.5, 0);
-  const mat = patch(new THREE.MeshStandardMaterial({ color: "#5f8a3a", side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.4 }), {
+  const mat = patch(new THREE.MeshStandardMaterial({ color: "#5fae3c", side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.4 }), {
     key: "grass",
     caustics: 0.9,
     vertex: /* glsl */ `

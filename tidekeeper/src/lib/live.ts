@@ -25,7 +25,7 @@ export function useNight(): number {
   const dark = n > 0.5;
   useEffect(() => {
     document.documentElement.classList.toggle("night", dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1622" : "#f7f4ef");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#120c14" : "#071a33");
   }, [dark]);
   return n;
 }

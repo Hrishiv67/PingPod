@@ -52,7 +52,7 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
 
   const sun = new THREE.DirectionalLight("#fff1d6", 2.6);
   sun.position.copy(U.uSunDir.value).multiplyScalar(20);
-  const sky = new THREE.HemisphereLight("#a6eef5", "#4d6a5c", 1.25);
+  const sky = new THREE.HemisphereLight("#a6f4f5", "#5a8a7a", 1.3);
   scene.add(sun, sky);
 
   scene.add(makeBackdrop());

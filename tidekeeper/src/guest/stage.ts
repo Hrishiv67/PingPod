@@ -5,7 +5,7 @@ import type { ReefShot } from "../reef3d/ReefView.tsx";
 export interface StageApi {
   setShot: (shot: ReefShot) => void;
   /** a short caption over the reef */
-  say: (title: string, line?: string) => void;
+  say: (title: string, line?: string, plus?: number) => void;
 }
 
 export const StageContext = createContext<StageApi>({ setShot: () => {}, say: () => {} });

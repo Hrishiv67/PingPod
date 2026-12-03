@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { rng, range, type Rand } from "./motion.ts";
 import { groundY as groundYAt, makeRocks, rockParts, type RockSpot } from "./seabed.ts";
 import { staghorn } from "./coral/branching.ts";
+import { CORAL_TINTS } from "./coral/material.ts";
 import { barrelSponge, brainCorals, colonyMesh, elkhorn, seaFans, seaRod, spongeMesh, starCorals, tubeSponges, type Colony } from "./coral/library.ts";
 
 export const OUTPLANT: RockSpot = { x: -4.7, z: -4.7, w: 1.25, h: 0.55, d: 1.0, sink: 0.25 };
@@ -39,9 +40,11 @@ export const ROCKS: RockSpot[] = [
 
 type Kind = "brain" | "star" | "fan" | "rod" | "tube" | "elkhorn";
 
-const FAN_COLOURS = ["#a04f9c", "#b05aa4", "#8e4893", "#a8609f", "#c4a24f"];
-const TUBE_COLOURS = ["#94609a", "#cfa443", "#a888b0", "#86507e"];
-const ROD_LOOKS: [string, string][] = [["#7d4f74", "#b394a6"], ["#7a5a3e", "#bba27c"], ["#6e4a63", "#a68aa0"]];
+// Caribbean colour: purple sea fans and rods, yellow and violet tube sponges, orange
+// elephant-ear, golden elkhorn
+const FAN_COLOURS = ["#b44fc0", "#d05ab0", "#9a4ad0", "#e06aa8", "#e8b23a"];
+const TUBE_COLOURS = ["#a64fd0", "#ffb52e", "#c77ad6", "#ff7a3d", "#e0d23a"];
+const ROD_LOOKS: [string, string][] = [["#9b3f86", "#e59bc7"], ["#c27a2a", "#f3c27c"], ["#7b3fb5", "#cfa8f0"]];
 
 function pick(r: Rand, kinds: [Kind, number][]): Kind {
   const total = kinds.reduce((a, [, w]) => a + w, 0);
@@ -115,7 +118,7 @@ export function createReef(small: boolean, seed = 4242) {
       } else if (kind === "tube") {
         sponges.push(...tubeSponges(Math.floor(r() * 1e6), TUBE_COLOURS[Math.floor(r() * TUBE_COLOURS.length)], at.compose(p, q, new THREE.Vector3(1, 1, 1)), size));
       } else {
-        colonies.push({ branches: elkhorn(Math.floor(r() * 1e6), size), at: at.compose(p, q, new THREE.Vector3(1, 1, 1)), base: "#b5853f", tip: "#e3cc95", sway: 0, radial: small ? 6 : 8, flat: 0.34, tipLength: 0.12 });
+        colonies.push({ branches: elkhorn(Math.floor(r() * 1e6), size), at: at.compose(p, q, new THREE.Vector3(1, 1, 1)), base: "#c98a2e", tip: "#f6dc94", sway: 0, radial: small ? 6 : 8, flat: 0.34, tipLength: 0.12 });
       }
     }
     // giant barrel sponges sit on the sand at the foot of the big outcrops
@@ -139,7 +142,9 @@ export function createReef(small: boolean, seed = 4242) {
     if (!s || s.n.y < 0.6 || outplanted.some((o) => Math.hypot(o.x - x, o.z - z) < 0.32)) continue;
     outplanted.push(s.p);
     const at = new THREE.Matrix4().compose(s.p.clone().setY(s.p.y - 0.01), new THREE.Quaternion().setFromAxisAngle(up, r() * 6), new THREE.Vector3(1, 1, 1));
-    colonies.push({ branches: staghorn(Math.floor(r() * 1e6), 1.7, false), at, base: "#a8743a", tip: "#ebdcbc", sway: 0, radial: small ? 4 : 5, tipLength: 0.025 });
+    // past guests' corals, in the colours they picked
+    const [base, tip] = CORAL_TINTS[Math.floor(r() * CORAL_TINTS.length)];
+    colonies.push({ branches: staghorn(Math.floor(r() * 1e6), 1.7, false), at, base, tip, sway: 0, radial: small ? 4 : 5, tipLength: 0.025 });
   }
 
   const brain = brainCorals(brains.length, small);
