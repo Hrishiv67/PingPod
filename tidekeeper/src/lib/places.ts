@@ -82,3 +82,10 @@ export const ACTION_PHOTO: Partial<Record<string, PhotoKey>> = {
   market: "market",
   turtles: "nesting",
 };
+
+/** The demo's sample proof photos (public/proofs), as a guest might snap them. */
+export const PROOF_CREDITS = [
+  { what: "Sunscreen label", credit: "Medicalfools", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Sunbum_sunscreen_spf_30.jpg" },
+  { what: "Empty plate", credit: "SWT666", license: "CC BY 4.0", page: "https://commons.wikimedia.org/wiki/File:Empty_plate_with_fork.jpg" },
+  { what: "Grenada nutmeg", credit: "O. Mustafin", license: "CC0", page: "https://commons.wikimedia.org/wiki/File:NutmegsGrenada14.jpg" },
+];

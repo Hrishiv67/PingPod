@@ -1,10 +1,10 @@
 import { useState } from "react";
 import "../styles/staff.css";
-import { ACTION_BY_ID, PACES, RETAKE_REASONS, UNLOCKS } from "../lib/actions.ts";
+import { ACTION_BY_ID, PACES, RETAKE_REASONS, STATIONS, UNLOCKS } from "../lib/actions.ts";
 import { ago, dayKey, formatDay, formatTime, sessionLabel } from "../lib/clock.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { photoSrc } from "../lib/photos.ts";
-import { PHOTOS } from "../lib/places.ts";
+import { PHOTOS, PROOF_CREDITS } from "../lib/places.ts";
 import {
   approve,
   askRetake,
@@ -24,7 +24,7 @@ import {
   type State,
   type Stay,
 } from "../lib/store.ts";
-import { useTitle } from "../lib/hooks.ts";
+import { useQr, useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
 import { Button, Disclosure, Icon, Photo, Wordmark } from "../components/ui.tsx";
 import { tagLabel } from "../guest/stage.ts";
@@ -309,7 +309,7 @@ function SessionRow({
         <p className="qrow-action">{action.title}</p>
         <p className="qrow-meta">
           {action.session ? `${sessionLabel(action.session)} · ` : ""}
-          {action.where}
+          {action.where ?? action.by}
         </p>
       </div>
       <div className="qrow-who">
@@ -631,6 +631,14 @@ function Program() {
               · {p.credit}, {p.license}
             </li>
           ))}
+          {PROOF_CREDITS.map((p) => (
+            <li key={p.page}>
+              <a href={p.page} target="_blank" rel="noreferrer">
+                {p.what}
+              </a>{" "}
+              (sample proof) · {p.credit}, {p.license}
+            </li>
+          ))}
         </ul>
         <p className="fine">The reef, the corals and the sea life in the app are drawn live in the browser.</p>
       </section>
@@ -639,6 +647,21 @@ function Program() {
 }
 
 // ------------------------------------------------------------------ demo controls
+
+/** A water station's sticker: its code, and the word under it for when a camera can't read it. */
+function StationCode({ code, name }: { code: string; name: string }) {
+  const url = `${window.location.origin}/s/${code}`;
+  const qr = useQr(url, 360);
+  return (
+    <li className="station">
+      {qr ? <img src={qr} alt={`QR code for the water station at ${name}`} /> : <span className="station-blank" />}
+      <span className="station-word">{code}</span>
+      <a href={url} className="station-name">
+        {name.replace(/^the /, "")}
+      </a>
+    </li>
+  );
+}
 
 function Demo({ state, now }: { state: State; now: number }) {
   const [confirming, setConfirming] = useState(false);
@@ -695,7 +718,7 @@ function Demo({ state, now }: { state: State; now: number }) {
         <label className="toggle">
           <span className="toggle-text">
             Nesting season
-            <small>Shows "Lights out for nesting turtles" whatever the month.</small>
+            <small>Shows "Turtle watch with Ocean Spirits" whatever the month.</small>
           </span>
           <input type="checkbox" checked={s.nesting} onChange={(e) => setSettings({ nesting: e.target.checked })} />
         </label>
@@ -707,6 +730,18 @@ function Demo({ state, now }: { state: State; now: number }) {
             Add a guest action
           </Button>
         </div>
+      </section>
+
+      <section className="staff-block" aria-labelledby="stations-h">
+        <h2 id="stations-h" className="section-head">
+          Water stations
+        </h2>
+        <p className="fine">Print these for the stations. A guest scans one with the phone camera after a refill.</p>
+        <ul className="stations">
+          {STATIONS.map((s) => (
+            <StationCode key={s.code} code={s.code} name={s.name} />
+          ))}
+        </ul>
       </section>
 
       <section className="staff-block" aria-labelledby="views-h">

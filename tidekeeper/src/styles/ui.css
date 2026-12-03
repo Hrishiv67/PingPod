@@ -548,7 +548,16 @@
 }
 
 .toggle input:checked {
-  background: var(--ink);
+  background: var(--cyan);
+}
+
+.toggle input:checked::after {
+  background: var(--on-bright);
+}
+
+.toggle input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
 }
 
 .toggle input:checked::after {

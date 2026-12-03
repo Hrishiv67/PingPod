@@ -622,3 +622,45 @@
 .staff-block-first {
   margin-top: 0;
 }
+
+/* ---------------------------------------------------------- water station stickers */
+
+.stations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 16px;
+  max-width: 46rem;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.station {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 14px 12px;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--on-bright);
+}
+
+.station img,
+.station-blank {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.station-word {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.18em;
+}
+
+.station-name {
+  font-size: var(--t-small);
+  color: #44576f;
+}
