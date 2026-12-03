@@ -2,7 +2,8 @@ import { useState } from "react";
 import { stageOf, type Action } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { cancel, imGoing, pointsOf, todayFor, type Stay, type Suggestion } from "../lib/store.ts";
-import { Button, Icon, Sheet } from "../components/ui.tsx";
+import { ACTION_PHOTO, PHOTOS } from "../lib/places.ts";
+import { Button, Icon, Sheet, type IconName } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
 import { ProofSheet } from "./Proof.tsx";
 
@@ -23,6 +24,18 @@ export function CoralHead({ stay }: { stay: Stay }) {
         )}
       </p>
     </header>
+  );
+}
+
+const ACTION_ICON: Record<string, IconName> = { refill: "bottle", towels: "towel", sunscreen: "sun", plate: "plate", "earth-lab": "leaf" };
+
+/** A real photo where the action is a real place; a drawn icon for habits. */
+function Tile({ action }: { action: Action }) {
+  const key = ACTION_PHOTO[action.id];
+  return (
+    <span className="g-tile" aria-hidden="true">
+      {key ? <img src={PHOTOS[key].thumb} alt="" loading="lazy" decoding="async" /> : <Icon name={ACTION_ICON[action.id] ?? "coral"} size={24} />}
+    </span>
   );
 }
 
@@ -68,6 +81,7 @@ function Row({ s, primary, onProof }: { s: Suggestion; primary: boolean; onProof
   const line = log?.status === "retake" ? log.reason : note;
   return (
     <li className={`g-row${log?.status === "grown" ? " is-done" : ""}`}>
+      <Tile action={a} />
       <div className="g-row-text">
         <p className="g-row-title">{a.title}</p>
         {line && <p className={`g-row-note${log?.status === "retake" ? " is-retake" : ""}`}>{line}</p>}

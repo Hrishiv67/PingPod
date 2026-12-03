@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { PHOTOS, RESORT, type PhotoKey } from "../lib/data.ts";
+import { RESORT } from "../lib/actions.ts";
+import { PHOTOS, type PhotoKey } from "../lib/places.ts";
 
 // ------------------------------------------------------------------ icons
 // A small drawn set at one weight (1.5px), sized for where they sit.
@@ -22,7 +23,12 @@ export type IconName =
   | "plus"
   | "print"
   | "coral"
-  | "camera";
+  | "camera"
+  | "bottle"
+  | "towel"
+  | "sun"
+  | "plate"
+  | "leaf";
 
 const PATHS: Record<IconName, ReactNode> = {
   // Sun on the horizon line
@@ -96,6 +102,38 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 7.6v.2" />
     </>
   ),
+  bottle: (
+    <>
+      <path d="M10 3.5h4M10.5 3.5v3L9 8.5V20.5h6V8.5l-1.5-2v-3" />
+      <path d="M9 12.5h6" />
+    </>
+  ),
+  towel: (
+    <>
+      <path d="M3.5 6h17" />
+      <path d="M6.5 6v13h11V6" />
+      <path d="M6.5 15.5h11" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="3.6" />
+      <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6" />
+    </>
+  ),
+  plate: (
+    <>
+      <circle cx="14" cy="12.5" r="6.5" />
+      <circle cx="14" cy="12.5" r="3.4" />
+      <path d="M3.5 4.5v4a1.5 1.5 0 0 0 3 0v-4M5 10v9.5" />
+    </>
+  ),
+  leaf: (
+    <>
+      <path d="M5 19.5C5 11 10 5.5 19.5 4.5 19 13.5 13.5 19.5 5 19.5z" />
+      <path d="M5 19.5l7.5-7.5" />
+    </>
+  ),
   "tide-up": <path d="M12 19V6M6.5 11.5L12 6l5.5 5.5" />,
   "tide-down": <path d="M12 5v13M6.5 12.5L12 18l5.5-5.5" />,
   external: (
@@ -146,13 +184,15 @@ export function Eyebrow({ children, as: Tag = "p" }: { children: ReactNode; as?:
 
 // ------------------------------------------------------------------ brand
 
-/** Brand lockup: the resort line in display caps, the program under it. */
-export function Wordmark({ program = true, invert }: { program?: boolean; invert?: boolean }) {
+/** Brand lockup: Six Senses, the resort under it, and who the screen is for. */
+export function Wordmark({ role, invert }: { role?: string; invert?: boolean }) {
   return (
     <div className={`wordmark${invert ? " wordmark-invert" : ""}`}>
       <span className="wordmark-brand">{RESORT.brand}</span>
-      <span className="wordmark-place">{RESORT.property}</span>
-      {program && <span className="wordmark-program">Tidekeeper</span>}
+      <span className="wordmark-place">
+        {RESORT.property} · {RESORT.place}
+      </span>
+      {role && <span className="wordmark-program">{role}</span>}
     </div>
   );
 }

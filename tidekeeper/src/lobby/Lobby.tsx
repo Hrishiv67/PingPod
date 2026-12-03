@@ -1,135 +1,178 @@
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import "../styles/lobby.css";
-import { DONE_LINE, RESORT } from "../lib/data.ts";
-import { counted, seasonSqft, simulateOne, sumSqft, weekLogs } from "../lib/demo.ts";
-import { formatSqft, progress, sqftInWords } from "../lib/impact.ts";
-import { ago, formatDate, formatDay, formatTime, nextLow, tideLevel, tideRising } from "../lib/tide.ts";
-import { useNightTheme, useNow, useStore } from "../lib/useStore.ts";
+import { coralGrowth, UNLOCKS } from "../lib/actions.ts";
+import { ago, formatDay, formatTime } from "../lib/clock.ts";
+import { useNight, useNow, useResort } from "../lib/live.ts";
+import { feed, pointsOf, seaLife, simulateOne } from "../lib/store.ts";
 import { useQr, useTitle, useWakeLock } from "../lib/hooks.ts";
-import { CountUp, Photo, Wordmark } from "../components/ui.tsx";
-import { ReefMap } from "../components/ReefMap.tsx";
-import { useMarks } from "../v1/parts.tsx";
-import { Meter } from "../v1/ReefTab.tsx";
+import { Icon, Wordmark } from "../components/ui.tsx";
+import { sceneMode } from "../reef3d/support.ts";
+import type { ReefShot } from "../reef3d/ReefView.tsx";
 
-// The lobby wall screen. Nobody touches it: the reef fills in as guests act,
-// the tide rises and falls with the real clock, and a QR code invites the next guest.
+// The lobby screen. Nobody touches it: the camera drifts round the reef, cuts to a coral
+// the moment its guest's proof is approved, and goes to meet sea life as it comes back.
 
-const shellNo = (n: number) => String(n).padStart(4, "0");
+const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
+const HOLD = 15_000;
 
 export function Lobby() {
-  const { state } = useStore();
+  const { state } = useResort();
   const now = useNow(15_000);
-  const night = useNightTheme();
+  const night = useNight();
+  const mode = useMemo(sceneMode, []);
   useWakeLock();
-  const rising = tideRising(now);
-  useTitle("Lobby · Tidekeeper · Six Senses South Carolina Islands");
-
-  const marks = useMarks(state, null);
-  const newest = marks.length ? marks[marks.length - 1].id : undefined;
-  const week = sumSqft(weekLogs(state, now));
-  const season = seasonSqft(state);
-  const goal = state.season.weekGoalSqft;
+  useTitle("Lobby · Six Senses La Sagesse");
   const qr = useQr(`${window.location.origin}/`);
 
-  // Other guests, somewhere on the island. Staff can switch this off under Demo.
+  const corals = useMemo(
+    () =>
+      state.stays
+        .filter((s) => !s.checkedOut && s.coralName)
+        .sort((a, b) => a.tag - b.tag)
+        .slice(0, 120)
+        .map((s) => ({ tag: s.tag, seed: s.coralSeed, growth: coralGrowth(pointsOf(state, s.id)) })),
+    [state],
+  );
+  const { reached, next } = seaLife(state, now);
+  const latest = feed(state, 3);
+
+  // other guests, somewhere on the island (staff can switch this off under Demo)
   useEffect(() => {
     if (!state.settings.simulate) return;
     let timer = 0;
-    const next = () => {
+    const go = () => {
       timer = window.setTimeout(() => {
         simulateOne();
-        next();
-      }, 8_000 + Math.random() * 6_000);
+        go();
+      }, 7_000 + Math.random() * 5_000);
     };
-    next();
+    go();
     return () => window.clearTimeout(timer);
   }, [state.settings.simulate]);
 
-  const feed = useMemo(() => {
-    const byId = new Map(state.stays.map((s) => [s.id, s]));
-    return counted(state)
-      .slice()
-      .sort((a, b) => (b.resolvedAt ?? b.at) - (a.resolvedAt ?? a.at))
-      .slice(0, 4)
-      .map((l) => ({ log: l, stay: byId.get(l.stayId) }));
-  }, [state]);
+  // the drift: wide reef, the trees, one guest's coral, whatever's back this week
+  const [shot, setShot] = useState<ReefShot>({ kind: "shot", name: "reef" });
+  const [moment, setMoment] = useState<{ shot: ReefShot; title: string; line?: string; id: number } | null>(null);
+  const tags = useRef<number[]>([]);
+  tags.current = corals.filter((c) => c.growth > 0.3).map((c) => c.tag);
+  const life = useRef(reached);
+  life.current = reached;
+  useEffect(() => {
+    let i = 0;
+    const id = window.setInterval(() => {
+      i++;
+      const pool: ReefShot[] = [{ kind: "shot", name: "reef" }, { kind: "shot", name: "nursery" }];
+      const t = tags.current[Math.floor(Math.random() * tags.current.length)];
+      if (t !== undefined) pool.push({ kind: "coral", tag: t });
+      if (life.current > 0) pool.push({ kind: "follow", step: UNLOCKS[Math.floor(Math.random() * life.current)].step });
+      setShot(pool[i % pool.length]);
+    }, HOLD);
+    return () => window.clearInterval(id);
+  }, []);
 
-  const pct = Math.round(progress(week, goal) * 100);
+  // a coral just grew: cut to it
+  const newest = latest[0]?.log.id;
+  const seen = useRef<string | undefined>(newest);
+  useEffect(() => {
+    if (!newest || newest === seen.current) return;
+    seen.current = newest;
+    const { stay, action } = latest[0];
+    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done}`, id: Date.now() });
+  }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // sea life came back: go and meet it
+  const lastLife = useRef(reached);
+  useEffect(() => {
+    const before = lastLife.current;
+    lastLife.current = reached;
+    if (reached <= before) return;
+    const u = UNLOCKS[reached - 1];
+    setMoment({
+      shot: { kind: "follow", step: u.step },
+      title: u.step === "spawning" ? "The corals are spawning" : `${u.name} is back`,
+      line: "Brought back by this week's guests",
+      id: Date.now(),
+    });
+  }, [reached]);
+
+  useEffect(() => {
+    if (!moment) return;
+    const t = window.setTimeout(() => setMoment(null), moment.shot.kind === "follow" ? 12_000 : 7_000);
+    return () => window.clearTimeout(t);
+  }, [moment]);
 
   return (
     <main className="lobby">
-      <Photo name="pier" className="lobby-photo" eager />
+      <div className="lobby-stage">
+        {mode === "poster" ? (
+          <div className="g-poster" />
+        ) : (
+          <Suspense fallback={<div className="g-poster" />}>
+            <ReefView corals={corals} mine={null} life={reached} night={night} shot={moment?.shot ?? shot} still={mode === "still"} />
+          </Suspense>
+        )}
+        <div className="lobby-shade" />
+      </div>
 
-      <section className="lobby-main">
-        <header className="lobby-head">
-          <Wordmark />
-          <div className="lobby-clock">
-            <p className="lobby-time num">{formatTime(now)}</p>
-            <p>
-              {formatDay(now)}, {formatDate(now)}
-            </p>
-            <p>
-              Tide {rising ? "coming in" : "going out"} · low water {formatTime(nextLow(now))}
-            </p>
-            {night && <p className="lobby-night">Turtle night · lights out until 6 am</p>}
-          </div>
-        </header>
+      <header className="lobby-head">
+        <Wordmark invert />
+        <p className="lobby-clock">
+          <span className="lobby-time num">{formatTime(now)}</span>
+          <span>{formatDay(now)}</span>
+        </p>
+      </header>
 
-        <div className="lobby-body">
-          <figure className="lobby-chart">
-            <ReefMap marks={marks} baseMarks={state.season.baseMarks} tide={tideLevel(now)} newestId={newest} />
-            <figcaption>
-              <span>{RESORT.reefName}</span>
-              <span className="num">{(state.season.baseMarks + marks.length).toLocaleString("en-US")} marks, one for every thing a guest has done</span>
-            </figcaption>
-          </figure>
-
-          <aside className="lobby-figures">
-            <p className="eyebrow">This week, everyone together</p>
-            <p className="lobby-big">
-              <CountUp value={week} format={formatSqft} duration={1200} />
-              <span>sq ft of reef</span>
-            </p>
-            <Meter value={week} goal={goal} label="This week's shared goal" />
-            <p className="lobby-note">
-              {pct >= 100 ? "This week's shared goal is reached. Everything from here is extra." : `${pct}% of this week's shared goal of ${formatSqft(goal)} sq ft.`}
-            </p>
-            <div className="lobby-season">
-              <p className="eyebrow">This season</p>
-              <p className="lobby-mid num">
-                {formatSqft(season)} <span>of {formatSqft(state.season.goalSqft)} sq ft</span>
-              </p>
-              <p className="lobby-note">So far, {sqftInWords(season)} of living shoreline.</p>
-            </div>
-          </aside>
+      {moment && (
+        <div className="lobby-moment" key={moment.id} role="status">
+          <p className="lobby-moment-title">{moment.title}</p>
+          {moment.line && <p className="lobby-moment-line">{moment.line}</p>}
         </div>
+      )}
 
-        <footer className="lobby-foot">
-          <div className="lobby-feed-wrap">
-            <p className="eyebrow">Just now on the reef</p>
-            {feed.length === 0 && <p className="lobby-empty">The first mark of the day is still to come.</p>}
-            <ol className="lobby-feed" aria-live="polite">
-              {feed.map(({ log, stay }) => (
-                <li key={log.id}>
-                  <span className="lobby-who">
-                    {stay?.first ?? "A guest"}
-                    {stay && <span className="num"> · No. {shellNo(stay.shell)}</span>}
-                  </span>
-                  <span className="lobby-what">{DONE_LINE[log.actionId] ?? "added to the reef"}</span>
-                  <span className="lobby-when">{ago(log.resolvedAt ?? log.at, now)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="lobby-join">
-            {qr ? <img src={qr} alt="QR code: open Tidekeeper on your phone" /> : <span className="lobby-qr-blank" />}
-            <div>
-              <p className="lobby-join-title">Add your mark</p>
-              <p>Point your phone camera at the code. No app to download, no account.</p>
-            </div>
-          </div>
-        </footer>
-      </section>
+      <footer className="lobby-foot">
+        <section className="lobby-life" aria-labelledby="lobby-life-h">
+          <h2 id="lobby-life-h" className="lobby-label">
+            Back this week
+          </h2>
+          <ol className="lobby-track">
+            {UNLOCKS.map((u, i) => (
+              <li key={u.step} className={i < reached ? "is-back" : i === reached ? "is-next" : ""}>
+                <span className="lobby-dot" aria-hidden="true">
+                  {i < reached && <Icon name="check" size={14} />}
+                </span>
+                <span>{u.name}</span>
+              </li>
+            ))}
+          </ol>
+          {next && (
+            <p className="lobby-next">
+              <span className="num">{next.left}</span>{" "}
+              {next.name === "Coral spawning" ? "more until the corals spawn" : `more to bring back the ${next.name.toLowerCase()}`}
+            </p>
+          )}
+        </section>
+
+        <section className="lobby-feed-wrap" aria-labelledby="lobby-feed-h">
+          <h2 id="lobby-feed-h" className="lobby-label">
+            Just now
+          </h2>
+          <ol className="lobby-feed" aria-live="polite">
+            {latest.map(({ log, stay, action }) => (
+              <li key={log.id}>
+                <span className="lobby-who">{stay.coralName} grew</span>
+                <span className="lobby-what">
+                  {stay.first} {action.done} · {ago(log.resolvedAt ?? log.at, now)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="lobby-join">
+          {qr ? <img src={qr} alt="QR code to open the app on your phone" /> : <span className="lobby-qr-blank" />}
+          <p className="lobby-join-title">Grow your own coral</p>
+        </section>
+      </footer>
     </main>
   );
 }

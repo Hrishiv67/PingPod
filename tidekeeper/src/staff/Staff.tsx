@@ -1,37 +1,42 @@
 import { useState } from "react";
 import "../styles/staff.css";
-import { ACTION_BY_ID, ACTIONS, DONE_LINE, HELPS_LABEL, LEVELS, SOURCES } from "../lib/data.ts";
+import { ACTION_BY_ID, PACES, RETAKE_REASONS, UNLOCKS } from "../lib/actions.ts";
+import { ago, dayKey, formatDay, formatTime, sessionLabel } from "../lib/clock.ts";
+import { useNow, useResort } from "../lib/live.ts";
+import { photoSrc } from "../lib/photos.ts";
+import { PHOTOS } from "../lib/places.ts";
 import {
-  counted,
+  approve,
+  askRetake,
   getMe,
+  impact,
   inHouse,
-  participation,
+  jumpClock,
+  nextSeaLife,
+  notToday,
+  PAST_GUEST,
+  queue,
   resetDemo,
-  resolveLog,
-  seasonSqft,
-  setDemoSettings,
+  seaLife,
+  setSettings,
   simulateOne,
-  sumSqft,
-  weekLogs,
   type Log,
   type State,
   type Stay,
-} from "../lib/demo.ts";
-import { formatSqft, sqftFromBushels, sqftInWords } from "../lib/impact.ts";
-import { ago, dayKey, formatDay, formatTime, nextLow, resortClock } from "../lib/tide.ts";
-import { useNow, useStore } from "../lib/useStore.ts";
+} from "../lib/store.ts";
 import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
-import { Button, Disclosure, Icon, Wordmark } from "../components/ui.tsx";
+import { Button, Disclosure, Icon, Photo, Wordmark } from "../components/ui.tsx";
+import { tagLabel } from "../guest/stage.ts";
 
-// For Tide Hosts and managers. One job up front (confirm the hands-on sessions),
-// then the numbers a general manager would ask for, then who it is good for.
+// For the reef team: an iPad at the dive shop, or a laptop in the GM's office.
+// One job up front (check the photos, confirm the sessions), then the numbers.
 
-type Tab = "queue" | "impact" | "people" | "demo";
-const HOST_KEY = "tidekeeper-host-v1";
-const shellNo = (n: number) => String(n).padStart(4, "0");
+type Tab = "queue" | "impact" | "people" | "program" | "demo";
+const HOST_KEY = "tidekeeper-host-v2";
+const INTRO_KEY = "tidekeeper-intro-v2";
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const bu = (n: number) => `${Math.round(n * 10) / 10}`;
+const DAY = 86_400_000;
 
 function readHost(state: State): string {
   try {
@@ -40,31 +45,30 @@ function readHost(state: State): string {
   } catch {
     // ignore
   }
-  return state.hosts[1]?.id ?? state.hosts[0].id;
+  return state.hosts[0].id;
 }
 
 export function Staff() {
-  const { state } = useStore();
+  const { state } = useResort();
   const now = useNow(10_000);
-  useTitle("Tide Host · Tidekeeper");
+  useTitle("Reef team · Six Senses La Sagesse");
   const [tab, setTab] = useState<Tab>("queue");
   const [hostId, setHostId] = useState(() => readHost(state));
-  const waiting = state.logs.filter((l) => l.status === "waiting").sort((a, b) => a.at - b.at);
+  const { photos, sessions } = queue(state);
+  const waiting = photos.length + sessions.length;
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "queue", label: waiting.length ? `To confirm (${waiting.length})` : "To confirm" },
+    { id: "queue", label: waiting ? `To check (${waiting})` : "To check" },
     { id: "impact", label: "Impact" },
     { id: "people", label: "Who it helps" },
+    { id: "program", label: "Program" },
     { id: "demo", label: "Demo" },
   ];
 
   return (
     <div className="staff">
       <header className="staff-head">
-        <div className="staff-brand">
-          <Wordmark />
-          <p className="staff-role">Tide Host</p>
-        </div>
+        <Wordmark role="Reef team" />
         <label className="staff-host">
           <span className="eyebrow">Signed in as</span>
           <select
@@ -102,9 +106,10 @@ export function Staff() {
       </nav>
 
       <main className="staff-main" key={tab}>
-        {tab === "queue" && <Queue state={state} now={now} hostId={hostId} waiting={waiting} />}
+        {tab === "queue" && <Queue state={state} now={now} hostId={hostId} photos={photos} sessions={sessions} />}
         {tab === "impact" && <Impact state={state} now={now} />}
         {tab === "people" && <People state={state} now={now} />}
+        {tab === "program" && <Program />}
         {tab === "demo" && <Demo state={state} now={now} />}
       </main>
 
@@ -117,64 +122,76 @@ export function Staff() {
 
 // ------------------------------------------------------------------ queue
 
-function Queue({ state, now, hostId, waiting }: { state: State; now: number; hostId: string; waiting: Log[] }) {
+function Queue({ state, now, hostId, photos, sessions }: { state: State; now: number; hostId: string; photos: Log[]; sessions: Log[] }) {
   const [status, setStatus] = useState("");
   const byId = new Map(state.stays.map((s) => [s.id, s]));
-  const today = state.logs
+  const hostName = (id?: string) => state.hosts.find((h) => h.id === id)?.name.split(" ")[0] ?? "The reef team";
+  const checked = state.logs
     .filter((l) => l.resolvedAt && dayKey(l.resolvedAt) === dayKey(now))
     .sort((a, b) => (b.resolvedAt ?? 0) - (a.resolvedAt ?? 0))
-    .slice(0, 6);
-  const hostName = (id?: string) => state.hosts.find((h) => h.id === id)?.name.split(" ")[0] ?? "A host";
+    .slice(0, 8);
 
   return (
     <>
-      <section aria-labelledby="queue-h">
-        <div className="staff-section-head">
-          <h1 id="queue-h" className="staff-title">
-            Waiting for you
-          </h1>
-          <p className="staff-lede">
-            Guests who said they are coming to a session. Confirm when they are there; it puts their mark on the reef. Next low water{" "}
-            <span className="num nowrap">{formatTime(nextLow(now))}</span>.
-          </p>
-        </div>
-        <p className="staff-status" role="status">
-          {status}
-        </p>
-        {waiting.length === 0 ? (
-          <p className="empty">Nothing waiting. Guests appear here when they tap "I'm going" on a hands-on session.</p>
-        ) : (
+      <h1 className="staff-title sr-only">To check</h1>
+      <p className="staff-status" role="status">
+        {status}
+      </p>
+
+      {photos.length === 0 && sessions.length === 0 && <p className="empty">Nothing to check.</p>}
+
+      {photos.length > 0 && (
+        <section aria-labelledby="photos-h">
+          <h2 id="photos-h" className="section-head">
+            Photos
+          </h2>
+          <ul className="pq">
+            {photos.map((l, i) => {
+              const stay = byId.get(l.stayId);
+              return stay ? <PhotoCard key={l.id} log={l} stay={stay} now={now} primary={i === 0} hostId={hostId} onDone={setStatus} /> : null;
+            })}
+          </ul>
+        </section>
+      )}
+
+      {sessions.length > 0 && (
+        <section aria-labelledby="sessions-h" className="staff-block">
+          <h2 id="sessions-h" className="section-head">
+            Sessions
+          </h2>
           <ul className="queue">
-            {waiting.map((l, i) => {
+            {sessions.map((l, i) => {
               const stay = byId.get(l.stayId);
               return stay ? (
-                <QueueRow key={l.id} log={l} stay={stay} now={now} primary={i === 0} hostId={hostId} onResolved={setStatus} />
+                <SessionRow key={l.id} log={l} stay={stay} now={now} primary={photos.length === 0 && i === 0} hostId={hostId} onDone={setStatus} />
               ) : null;
             })}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section aria-labelledby="done-h" className="staff-block">
-        <h2 id="done-h" className="section-head">
-          Confirmed today
+      <section aria-labelledby="checked-h" className="staff-block">
+        <h2 id="checked-h" className="section-head">
+          Checked today
         </h2>
-        {today.length === 0 ? (
+        {checked.length === 0 ? (
           <p className="empty">None yet today.</p>
         ) : (
           <ul className="staff-list">
-            {today.map((l) => {
+            {checked.map((l) => {
               const s = byId.get(l.stayId);
+              const a = ACTION_BY_ID[l.actionId];
+              const what =
+                l.status === "grown" ? a?.done : l.status === "retake" ? `retake: ${l.reason?.toLowerCase()}` : `not today: ${a?.title.toLowerCase()}`;
               return (
                 <li key={l.id}>
                   <span>
                     <strong>
                       {s?.first} {s?.last}
                     </strong>{" "}
-                    {l.status === "counted" ? DONE_LINE[l.actionId] : `could not make ${ACTION_BY_ID[l.actionId]?.title.toLowerCase()}`}
+                    {what}
                   </span>
                   <span className="staff-list-meta">
-                    {l.status === "counted" ? `+${formatSqft(sqftFromBushels(l.bushels))} sq ft · ` : ""}
                     {hostName(l.hostId)}, {ago(l.resolvedAt ?? l.at, now)}
                   </span>
                 </li>
@@ -187,75 +204,135 @@ function Queue({ state, now, hostId, waiting }: { state: State; now: number; hos
   );
 }
 
-function QueueRow({
+function Who({ stay, at, now, name = true }: { stay: Stay; at: number; now: number; name?: boolean }) {
+  return (
+    <p className="qrow-meta">
+      {name && `${stay.first} ${stay.last} · `}
+      {stay.coralName ?? "Coral not named"}, {tagLabel(stay.tag)} · {ago(at, now)}
+    </p>
+  );
+}
+
+/** A guest's proof photo, or a quiet blank if it isn't on this device. */
+function ProofImage({ src, alt }: { src: string | null; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  return src && !failed ? <img src={src} alt={alt} onError={() => setFailed(true)} /> : <span>Photo not on this device</span>;
+}
+
+function PhotoCard({
   log,
   stay,
   now,
   primary,
   hostId,
-  onResolved,
+  onDone,
 }: {
   log: Log;
   stay: Stay;
   now: number;
   primary: boolean;
   hostId: string;
-  onResolved: (msg: string) => void;
+  onDone: (msg: string) => void;
+}) {
+  const [retake, setRetake] = useState(false);
+  const action = ACTION_BY_ID[log.actionId];
+  const src = photoSrc(log.photoId);
+  if (!action) return null;
+  return (
+    <li className="pq-card">
+      <div className="pq-photo">
+        <ProofImage src={src} alt={`${stay.first}'s photo for ${action.title.toLowerCase()}`} />
+      </div>
+      <div className="pq-body">
+        <p className="pq-what">{action.title}</p>
+        <Who stay={stay} at={log.at} now={now} />
+        <p className="pq-snap">{action.snap}</p>
+        {retake ? (
+          <div className="pq-reasons" role="group" aria-label="Why it needs a retake">
+            {RETAKE_REASONS.map((r) => (
+              <Button
+                key={r}
+                kind="secondary"
+                onClick={() => {
+                  askRetake(log.id, hostId, r);
+                  onDone(`Asked ${stay.first} for a retake: ${r.toLowerCase()}.`);
+                }}
+              >
+                {r}
+              </Button>
+            ))}
+            <Button kind="quiet" onClick={() => setRetake(false)}>
+              Back
+            </Button>
+          </div>
+        ) : (
+          <div className="pq-act">
+            <Button
+              kind={primary ? "primary" : "secondary"}
+              onClick={() => {
+                approve(log.id, hostId);
+                onDone(`${stay.coralName ?? `${stay.first}'s coral`} grew.`);
+              }}
+            >
+              <Icon name="check" size={18} /> Approve
+            </Button>
+            <Button kind="quiet" onClick={() => setRetake(true)}>
+              Retake
+            </Button>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function SessionRow({
+  log,
+  stay,
+  now,
+  primary,
+  hostId,
+  onDone,
+}: {
+  log: Log;
+  stay: Stay;
+  now: number;
+  primary: boolean;
+  hostId: string;
+  onDone: (msg: string) => void;
 }) {
   const action = ACTION_BY_ID[log.actionId];
-  const weighs = action?.id === "shell-bagging";
-  const [bushels, setBushels] = useState(log.bushels);
   if (!action) return null;
-  const sqft = sqftFromBushels(weighs ? bushels : log.bushels);
-
   return (
     <li className="qrow">
+      <div className="qrow-what">
+        <p className="qrow-action">{action.title}</p>
+        <p className="qrow-meta">
+          {action.session ? `${sessionLabel(action.session)} · ` : ""}
+          {action.where}
+        </p>
+      </div>
       <div className="qrow-who">
         <p className="qrow-name">
           {stay.first} {stay.last}
         </p>
-        <p className="qrow-meta">
-          Shell No. {shellNo(stay.shell)} · {stay.room} · said yes {ago(log.at, now)}
-        </p>
+        <Who stay={stay} at={log.at} now={now} name={false} />
       </div>
-      <div className="qrow-what">
-        <p className="qrow-action">{action.title}</p>
-        <p className="qrow-meta">{action.where}</p>
-      </div>
-      {weighs ? (
-        <div className="stepper" role="group" aria-label={`Bushels ${stay.first} bagged`}>
-          <button type="button" aria-label="Half a bushel less" disabled={bushels <= 0.5} onClick={() => setBushels((b) => Math.max(0.5, b - 0.5))}>
-            <Icon name="minus" size={20} />
-          </button>
-          <output aria-live="polite">
-            <span>
-              <span className="num">{bu(bushels)}</span> bu
-            </span>
-            <small className="num">{formatSqft(sqft)} sq ft</small>
-          </output>
-          <button type="button" aria-label="Half a bushel more" disabled={bushels >= 6} onClick={() => setBushels((b) => Math.min(6, b + 0.5))}>
-            <Icon name="plus" size={20} />
-          </button>
-        </div>
-      ) : (
-        <p className="qrow-sqft num">+{formatSqft(sqft)} sq ft</p>
-      )}
       <div className="qrow-act">
         <Button
           kind={primary ? "primary" : "secondary"}
           onClick={() => {
-            resolveLog(log.id, true, hostId, weighs ? bushels : undefined);
-            onResolved(`Confirmed for ${stay.first} ${stay.last}: +${formatSqft(sqft)} sq ft on the reef.`);
+            approve(log.id, hostId);
+            onDone(`${stay.coralName ?? `${stay.first}'s coral`} grew.`);
           }}
         >
-          <Icon name="check" size={18} />
-          Confirm
+          <Icon name="check" size={18} /> Confirm
         </Button>
         <Button
           kind="quiet"
           onClick={() => {
-            resolveLog(log.id, false, hostId);
-            onResolved(`Marked "not today" for ${stay.first} ${stay.last}. Nothing was counted.`);
+            notToday(log.id, hostId);
+            onDone(`Not today for ${stay.first} ${stay.last}.`);
           }}
         >
           Not today
@@ -268,191 +345,105 @@ function QueueRow({
 // ------------------------------------------------------------------ impact
 
 function Impact({ state, now }: { state: State; now: number }) {
+  const n = impact(state, now);
+  const { reached, next } = seaLife(state, now);
   const here = inHouse(state, now);
-  const part = participation(state, now);
-  const week = weekLogs(state, now);
-  const weekSqft = sumSqft(week);
-  const weekBushels = week.reduce((t, l) => t + l.bushels, 0);
-  const season = seasonSqft(state);
-  const byAction = ACTIONS.map((a) => {
-    const ls = week.filter((l) => l.actionId === a.id);
-    const b = ls.reduce((t, l) => t + l.bushels, 0);
-    return { a, n: ls.length, b };
-  }).sort((x, y) => y.b - x.b);
-  const active = here.filter((s) => state.logs.some((l) => l.stayId === s.id && l.status !== "not-today")).length;
 
   return (
     <>
-      <div className="staff-section-head">
-        <h1 className="staff-title">Impact this week</h1>
-        <p className="staff-lede">
-          Everything is counted in square feet of oyster reef, built from the resort's own recycled shell through SCORE. Rates are proposed pilot
-          rates.
-        </p>
-      </div>
+      <h1 className="staff-title">Impact</h1>
 
       <dl className="kpis">
         <div>
+          <dt>Corals growing</dt>
+          <dd className="num">{n.growing}</dd>
+          <p>One for each guest in house.</p>
+        </div>
+        <div>
+          <dt>Ready for the reef</dt>
+          <dd className="num">{n.ready}</dd>
+          <p>Waiting to be planted.</p>
+        </div>
+        <div>
+          <dt>Planted this season</dt>
+          <dd className="num">{n.planted}</dd>
+          <p>On the reef in the bay.</p>
+        </div>
+        <div>
           <dt>Guests taking part</dt>
-          <dd className="num">{pct(part)}</dd>
-          <p>
-            {active} of {here.length} guests in house have done at least one thing.
-          </p>
-        </div>
-        <div>
-          <dt>Reef this week</dt>
-          <dd className="num">
-            {formatSqft(weekSqft)} <span>sq ft</span>
-          </dd>
-          <p>
-            {bu(weekBushels)} bushels of shell, {sqftInWords(weekSqft)}.
-          </p>
-        </div>
-        <div>
-          <dt>Reef this season</dt>
-          <dd className="num">
-            {formatSqft(season)} <span>sq ft</span>
-          </dd>
-          <p>Toward {formatSqft(state.season.goalSqft)} sq ft at the spring SCORE build.</p>
-        </div>
-        <div>
-          <dt>Things done this week</dt>
-          <dd className="num">{week.length}</dd>
-          <p>Hands-on sessions are counted only after a Tide Host confirms them.</p>
+          <dd className="num">{pct(n.participation)}</dd>
+          <p>Of {here.length} in house.</p>
         </div>
       </dl>
 
-      <section className="staff-block" aria-labelledby="by-h">
-        <h2 id="by-h" className="section-head">
-          By action, last 7 days
-        </h2>
-        <div className="table-scroll">
-          <table className="rates staff-table">
-            <thead>
-              <tr>
-                <th scope="col">Action</th>
-                <th scope="col">Helps</th>
-                <th scope="col" className="r">
-                  Times
-                </th>
-                <th scope="col" className="r">
-                  Shell
-                </th>
-                <th scope="col" className="r">
-                  Reef
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {byAction.map(({ a, n, b }) => (
-                <tr key={a.id}>
-                  <td>{a.title}</td>
-                  <td>{HELPS_LABEL[a.helps]}</td>
-                  <td className="r num">{n}</td>
-                  <td className="r num">{bu(b)} bu</td>
-                  <td className="r num">{formatSqft(sqftFromBushels(b))} sq ft</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <dl className="kpis kpis-quiet">
+        <div>
+          <dt>Checked actions</dt>
+          <dd className="num">{n.week}</dd>
+          <p>This week.</p>
         </div>
-      </section>
+        <div>
+          <dt>Outings led</dt>
+          <dd className="num">{n.sessions}</dd>
+          <p>This week.</p>
+        </div>
+        <div>
+          <dt>Bottles refilled</dt>
+          <dd className="num">{n.refills.toLocaleString("en-US")}</dd>
+          <p>This season.</p>
+        </div>
+        <div>
+          <dt>Towel washes saved</dt>
+          <dd className="num">{n.towels.toLocaleString("en-US")}</dd>
+          <p>This season.</p>
+        </div>
+      </dl>
 
-      <section className="staff-block" aria-labelledby="targets-h">
-        <h2 id="targets-h" className="section-head">
-          Pilot targets for the first season
+      <section className="staff-block" aria-labelledby="life-h">
+        <h2 id="life-h" className="section-head">
+          Sea life back this week
         </h2>
-        <div className="table-scroll">
-          <table className="rates staff-table">
-            <thead>
-              <tr>
-                <th scope="col">Measure</th>
-                <th scope="col">Proposed target</th>
-                <th scope="col" className="r">
-                  Now
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Guests who do at least one thing</td>
-                <td>1 in 3</td>
-                <td className="r num">{pct(part)}</td>
-              </tr>
-              <tr>
-                <td>Reef built from guest actions</td>
-                <td>{formatSqft(state.season.goalSqft)} sq ft by the spring build</td>
-                <td className="r num">{formatSqft(season)} sq ft</td>
-              </tr>
-              <tr>
-                <td>Guests who open their reef page after they leave</td>
-                <td>Tracked from launch</td>
-                <td className="r num">{state.returns.reefVisits}</td>
-              </tr>
-              <tr>
-                <td>Direct rebookings through the return walk</td>
-                <td>Tracked from launch</td>
-                <td className="r num">{state.returns.perksClaimed}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p className="fine staff-note">Targets are proposals for a first season, not results.</p>
+        <ol className="life-track">
+          {UNLOCKS.map((u, i) => (
+            <li key={u.step} className={i < reached ? "is-back" : i === reached ? "is-next" : ""}>
+              <span className="life-dot" aria-hidden="true">
+                {i < reached && <Icon name="check" size={14} />}
+              </span>
+              <span className="life-name">{u.name}</span>
+              <span className="life-at num">{i === reached && next ? `${next.left} to go` : u.at}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="staff-block" aria-labelledby="run-h">
         <h2 id="run-h" className="section-head">
-          What it takes to run
+          What it takes
         </h2>
         <ul className="staff-plain">
-          <li>A web page, not an app. Guests scan the card in their room; nothing to download, no account.</li>
-          <li>One screen in the lobby, and room cards printed in-house.</li>
-          <li>Tide Hosts are the Earth Lab and recreation team. Confirming a session is one tap.</li>
-          <li>The shell is the resort's own, from the oyster bar and roasts, recycled through SCORE.</li>
-          <li>The reef is built at SCORE's spring low-tide builds, with guests and staff.</li>
-        </ul>
-      </section>
-
-      <section className="staff-block" aria-labelledby="src-h">
-        <h2 id="src-h" className="section-head">
-          Sources
-        </h2>
-        <ul className="sources">
-          {SOURCES.map((s) => (
-            <li key={s.id}>
-              <p>{s.fact}</p>
-              <a href={s.url} target="_blank" rel="noreferrer">
-                {s.source}
-                <Icon name="external" size={14} />
-              </a>
-            </li>
-          ))}
+          <li>A web page. Guests scan the card in their room.</li>
+          <li>Habit photos are checked here in one tap. Outings are confirmed by the host who leads them.</li>
+          <li>One staghorn fragment per guest, on coral trees in La Sagesse bay, kept by the marine team.</li>
+          <li>One screen in the lobby.</li>
         </ul>
       </section>
     </>
   );
 }
 
-// ------------------------------------------------------------------ stakeholders
+// ------------------------------------------------------------------ who it helps
 
 function People({ state, now }: { state: State; now: number }) {
   const here = inHouse(state, now);
-  const week = weekLogs(state, now);
+  const weekAgo = now - 7 * DAY;
+  const week = state.logs.filter((l) => l.status === "grown" && (l.resolvedAt ?? l.at) > weekAgo);
   const count = (id: string) => week.filter((l) => l.actionId === id).length;
-  const bushelsWeek = week.reduce((t, l) => t + l.bushels, 0);
-  const participants = new Set(week.map((l) => l.stayId));
-  const perGuest = participants.size ? sumSqft(week) / participants.size : 0;
-  const weekAgo = now - 7 * 86_400_000;
-  const confirmations = (hostId: string) =>
-    state.logs.filter((l) => l.hostId === hostId && l.status === "counted" && (l.resolvedAt ?? 0) > weekAgo).length;
-  const tideCards = (state.returns.tideCards ?? 0) + state.stays.filter((s) => s.checkedOut).length;
+  const byHost = (hostId: string) => week.filter((l) => l.hostId === hostId).length;
+  const n = impact(state, now);
 
   return (
     <>
-      <div className="staff-section-head">
-        <h1 className="staff-title">Who it helps</h1>
-        <p className="staff-lede">The same week, seen from each side: guests, the team, the community around the resort, and Six Senses.</p>
-      </div>
+      <h1 className="staff-title">Who it helps</h1>
 
       <div className="groups">
         <section className="group" aria-labelledby="g-guests">
@@ -464,23 +455,19 @@ function People({ state, now }: { state: State; now: number }) {
               <dt>In house now</dt>
               <dd className="num">{here.length}</dd>
             </div>
-            {LEVELS.map((lv) => (
-              <div key={lv.id}>
-                <dt>Chose "{lv.title}"</dt>
-                <dd className="num">{here.filter((s) => s.level === lv.id).length}</dd>
+            {PACES.map((p) => (
+              <div key={p.id}>
+                <dt>Chose {p.title}</dt>
+                <dd className="num">{here.filter((s) => s.pace === p.id).length}</dd>
               </div>
             ))}
-            <div>
-              <dt>Reef per guest who took part</dt>
-              <dd className="num">{formatSqft(perGuest)} sq ft</dd>
-            </div>
           </dl>
-          <p className="group-note">Every guest picks their own pace. Nobody is ranked; parties share a total.</p>
+          <p className="group-note">A coral of their own, and a reason to look forward to every day of the stay.</p>
         </section>
 
         <section className="group" aria-labelledby="g-team">
           <h2 id="g-team" className="section-head">
-            The team
+            Reef team
           </h2>
           <dl className="facts">
             {state.hosts.map((h) => (
@@ -489,36 +476,36 @@ function People({ state, now }: { state: State; now: number }) {
                   {h.name}
                   <small>{h.post}</small>
                 </dt>
-                <dd className="num">{confirmations(h.id)}</dd>
+                <dd className="num">{byHost(h.id)}</dd>
               </div>
             ))}
           </dl>
-          <p className="group-note">Sessions confirmed in the last 7 days. Hosts lead the work guests remember: the dock, the beach, the lab.</p>
+          <p className="group-note">Checked this week. Hosts lead the outings guests remember.</p>
         </section>
 
-        <section className="group" aria-labelledby="g-community">
-          <h2 id="g-community" className="section-head">
-            The community
+        <section className="group" aria-labelledby="g-grenada">
+          <h2 id="g-grenada" className="section-head">
+            Grenada
           </h2>
           <dl className="facts">
             <div>
-              <dt>Visits to the Gullah Geechee market</dt>
-              <dd className="num">{count("gullah-market")}</dd>
+              <dt>Corals planted this season</dt>
+              <dd className="num">{n.planted}</dd>
             </div>
             <div>
-              <dt>Shell committed to SCORE</dt>
-              <dd className="num">{bu(bushelsWeek)} bu</dd>
+              <dt>Mangrove plantings</dt>
+              <dd className="num">{count("mangroves")}</dd>
             </div>
             <div>
-              <dt>Morning beach sweeps joined</dt>
-              <dd className="num">{count("beach-sweep")}</dd>
+              <dt>Beach clean-ups joined</dt>
+              <dd className="num">{count("beach-clean")}</dd>
             </div>
             <div>
-              <dt>Earth Lab sessions</dt>
-              <dd className="num">{count("earth-lab")}</dd>
+              <dt>Purchases from Grenadian makers</dt>
+              <dd className="num">{count("market")}</dd>
             </div>
           </dl>
-          <p className="group-note">The reef protects the marsh edge that local fishing and Daufuskie families depend on.</p>
+          <p className="group-note">Healthier reefs for the island's fishers and dive shops, and spending that stays local.</p>
         </section>
 
         <section className="group" aria-labelledby="g-brand">
@@ -527,71 +514,162 @@ function People({ state, now }: { state: State; now: number }) {
           </h2>
           <dl className="facts">
             <div>
-              <dt>Tide cards taken home</dt>
-              <dd className="num">{tideCards}</dd>
+              <dt>Coral pages opened after a stay</dt>
+              <dd className="num">{state.returns.coralVisits}</dd>
             </div>
             <div>
-              <dt>Reef page visits after a stay</dt>
-              <dd className="num">{state.returns.reefVisits}</dd>
-            </div>
-            <div>
-              <dt>Return walks saved (direct booking)</dt>
-              <dd className="num">{state.returns.perksClaimed}</dd>
+              <dt>Return stays booked direct</dt>
+              <dd className="num">{state.returns.returnStays}</dd>
             </div>
           </dl>
-          <p className="group-note">A reason to come back that belongs to this place, and a booking that comes direct.</p>
+          <p className="group-note">Guests follow their coral home, and come back to dive and see it.</p>
         </section>
       </div>
     </>
   );
 }
 
-// ------------------------------------------------------------------ demo controls
+// ------------------------------------------------------------------ program
 
-function nextResortTime(now: number, hour: number, minute = 0): number {
-  const top = Math.floor(now / 3_600_000) * 3_600_000;
-  for (let i = 0; i < 50; i++) {
-    const t = top + i * 3_600_000 + minute * 60_000;
-    if (t > now && resortClock(t).hour === hour) return t;
-  }
-  return now;
+const SOURCES = {
+  iucn: "https://iucn.org/press-release/202411/over-40-coral-species-face-extinction-iucn-red-list",
+  noaa: "https://www.fisheries.noaa.gov/species/staghorn-coral",
+  iwlearn: "https://news.iwlearn.net/propagating-hope-for-caribbean-coral-reef-restoration",
+  padi: "https://www.padi.com/au/en/blog/reef-restoration-grenada-orai",
+  opening: "https://www.sixsenses.com/en/corporate/media-center/press-releases/2024/six-senses-la-sagesse-opening/",
+  announcement: "https://www.sixsenses.com/en/corporate/media-center/press-releases/2017-2020/six-senses-la-sagesse-announcement/",
+  laamu: "https://www.sixsenses.com/en/resorts/laamu/journal/caring-for-coral-babies",
+  turtles: "https://puregrenada.com/ocean-spirits",
+};
+
+function Src({ href, children }: { href: string; children: string }) {
+  return (
+    <a className="src" href={href} target="_blank" rel="noreferrer">
+      {children}
+      <Icon name="external" size={13} />
+    </a>
+  );
 }
+
+function Program() {
+  return (
+    <>
+      <div className="program-head">
+        <div>
+          <h1 className="staff-title">The program</h1>
+          <p className="staff-lede">
+            Every guest grows a real staghorn fragment on a coral tree in La Sagesse bay. Their habits and outings, checked by the reef team, grow
+            it. When it's ready, the marine team plants it on the reef.
+          </p>
+        </div>
+        <Photo name="nursery" className="program-photo" />
+      </div>
+
+      <div className="groups">
+        <section aria-labelledby="why-coral-h">
+          <h2 id="why-coral-h" className="section-head">
+            Why staghorn
+          </h2>
+          <ul className="facts-list">
+            <li>
+              Staghorn and elkhorn coral are Critically Endangered in the Caribbean. <Src href={SOURCES.iucn}>IUCN, 2024</Src>
+            </li>
+            <li>
+              Staghorn has lost about 97% of its population since the 1980s, mostly to white band disease. <Src href={SOURCES.noaa}>NOAA Fisheries</Src>
+            </li>
+            <li>
+              Grenada's national nursery has grown 163 fragments at about 15 cm a year. <Src href={SOURCES.iwlearn}>IW:LEARN</Src>
+            </li>
+            <li>
+              Dive shops on the island already keep coral restoration trees. <Src href={SOURCES.padi}>PADI</Src>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="why-here-h">
+          <h2 id="why-here-h" className="section-head">
+            Why La Sagesse
+          </h2>
+          <ul className="facts-list">
+            <li>
+              Six Senses' first Caribbean resort, opened in 2024, with an Earth Lab. <Src href={SOURCES.opening}>Six Senses</Src>
+            </li>
+            <li>
+              Planned around mangrove enhancement and restoration. <Src href={SOURCES.announcement}>Six Senses</Src>
+            </li>
+            <li>
+              Six Senses Laamu already raises coral with its guests. <Src href={SOURCES.laamu}>Six Senses Laamu</Src>
+            </li>
+            <li>
+              Leatherbacks nest on Grenada's beaches from spring into July. <Src href={SOURCES.turtles}>Ocean Spirits</Src>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <section className="staff-block" aria-labelledby="partners-h">
+        <h2 id="partners-h" className="section-head">
+          Proposed partners
+        </h2>
+        <ul className="staff-plain">
+          <li>Grenada Coral Reef Foundation and the Fisheries Division, for fragments, permits and planting sites</li>
+          <li>Ocean Spirits, for the nesting season</li>
+          <li>Makers at St George's market</li>
+        </ul>
+      </section>
+
+      <section className="staff-block" aria-labelledby="credits-h">
+        <h2 id="credits-h" className="section-head">
+          Photographs
+        </h2>
+        <ul className="credits">
+          {Object.values(PHOTOS).map((p) => (
+            <li key={p.src}>
+              <a href={p.page} target="_blank" rel="noreferrer">
+                {p.place}
+              </a>{" "}
+              · {p.credit}, {p.license}
+            </li>
+          ))}
+        </ul>
+        <p className="fine">The reef, the corals and the sea life in the app are drawn live in the browser.</p>
+      </section>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ demo controls
 
 function Demo({ state, now }: { state: State; now: number }) {
   const [confirming, setConfirming] = useState(false);
   const me = getMe();
   const myStay = me ? state.stays.find((s) => s.id === me) : undefined;
-  const real = Date.now();
-  const jump = (target: number) => setDemoSettings({ clockOffsetMs: target - real });
-  const guestCount = counted(state).length;
+  const { next } = seaLife(state, now);
+  const s = state.settings;
 
   return (
     <>
-      <div className="staff-section-head">
-        <h1 className="staff-title">Demo controls</h1>
-        <p className="staff-lede">For filming and presenting. Everything here changes the demo for every tab open in this browser.</p>
-      </div>
+      <h1 className="staff-title">Demo</h1>
 
-      <section className="staff-block" aria-labelledby="clock-h">
+      <section className="staff-block staff-block-first" aria-labelledby="clock-h">
         <h2 id="clock-h" className="section-head">
           Resort clock
         </h2>
         <p className="demo-clock">
           {formatDay(now)}, <span className="num">{formatTime(now)}</span>
-          {state.settings.clockOffsetMs !== 0 && <span className="fine"> (moved from real time)</span>}
         </p>
         <div className="demo-buttons">
-          <Button kind="secondary" onClick={() => setDemoSettings({ clockOffsetMs: 0 })} disabled={state.settings.clockOffsetMs === 0}>
+          <Button kind="secondary" onClick={() => jumpClock("now")} disabled={s.clockOffsetMs === 0}>
             Real time
           </Button>
-          <Button kind="secondary" onClick={() => jump(nextResortTime(real, 7, 15))}>
-            Morning, 7:15 am
+          <Button kind="secondary" onClick={() => jumpClock("day")}>
+            Morning
           </Button>
-          <Button kind="secondary" onClick={() => jump(nextLow(real) - 20 * 60_000)}>
-            Before low tide
+          <Button kind="secondary" onClick={() => jumpClock("sunset")}>
+            Sunset
           </Button>
-          <Button kind="secondary" onClick={() => jump(nextResortTime(real, 20, 30))}>
-            Evening, 8:30 pm
+          <Button kind="secondary" onClick={() => jumpClock("night")}>
+            Night
           </Button>
         </div>
       </section>
@@ -602,45 +680,58 @@ function Demo({ state, now }: { state: State; now: number }) {
         </h2>
         <label className="toggle">
           <span className="toggle-text">
-            Preview a turtle night
-            <small>Lights Out mode on the guest app and lobby, as from May to October after 10 pm.</small>
+            Approve my own photos
+            <small>A guest's photo is approved after 5 seconds, so one person can film the coral growing.</small>
           </span>
-          <input type="checkbox" checked={state.settings.forceTurtleNight} onChange={(e) => setDemoSettings({ forceTurtleNight: e.target.checked })} />
+          <input type="checkbox" checked={s.autoApprove} onChange={(e) => setSettings({ autoApprove: e.target.checked })} />
         </label>
         <label className="toggle">
           <span className="toggle-text">
-            Other guests on the lobby screen
-            <small>While the lobby is open, another guest does something every 8 to 14 seconds.</small>
+            Other guests
+            <small>While the lobby is open, another guest does something every few seconds.</small>
           </span>
-          <input type="checkbox" checked={state.settings.simulate} onChange={(e) => setDemoSettings({ simulate: e.target.checked })} />
+          <input type="checkbox" checked={s.simulate} onChange={(e) => setSettings({ simulate: e.target.checked })} />
+        </label>
+        <label className="toggle">
+          <span className="toggle-text">
+            Nesting season
+            <small>Shows "Lights out for nesting turtles" whatever the month.</small>
+          </span>
+          <input type="checkbox" checked={s.nesting} onChange={(e) => setSettings({ nesting: e.target.checked })} />
         </label>
         <div className="demo-buttons">
+          <Button kind="secondary" onClick={() => nextSeaLife()} disabled={!next}>
+            {next ? `Bring back the ${next.name.toLowerCase()}` : "All sea life is back"}
+          </Button>
           <Button kind="secondary" onClick={() => simulateOne()}>
-            Add one guest action now
+            Add a guest action
           </Button>
         </div>
-        <p className="fine">{guestCount} counted actions in the demo.</p>
       </section>
 
       <section className="staff-block" aria-labelledby="views-h">
         <h2 id="views-h" className="section-head">
-          Views
+          Screens
         </h2>
         <ul className="staff-plain staff-links">
           <li>
-            <Link to="/">Guest app</Link> on a phone
+            <Link to="/">Guest app</Link>, on a phone
           </li>
           <li>
-            <Link to="/lobby">Lobby screen</Link> on a TV or iPad, landscape
+            <Link to="/lobby">Lobby</Link>, on a TV, landscape
           </li>
           <li>
-            <Link to="/card">Room card</Link> to print
+            <Link to="/card">Room card</Link>, to print
           </li>
-          {myStay && (
+          {myStay?.coralName && (
             <li>
-              <Link to={`/reef/${myStay.shell}`}>Reef page for Shell No. {shellNo(myStay.shell)}</Link>, after the stay
+              <Link to={`/coral/${myStay.tag}`}>{myStay.coralName}, after the stay</Link>, and{" "}
+              <Link to={`/coral/${myStay.tag}?later=6`}>six months on</Link>
             </li>
           )}
+          <li>
+            <Link to={`/coral/${PAST_GUEST.tag}`}>{PAST_GUEST.coral}</Link>, a coral already on the reef
+          </li>
           <li>
             <Link to="/styleguide">Styleguide</Link>
           </li>
@@ -651,36 +742,34 @@ function Demo({ state, now }: { state: State; now: number }) {
         <h2 id="reset-h" className="section-head">
           Start over
         </h2>
-        {confirming ? (
-          <div className="demo-buttons">
-            <Button
-              kind="secondary"
-              onClick={() => {
-                resetDemo();
-                try {
-                  localStorage.removeItem("tidekeeper-intro-v1");
-                } catch {
-                  // ignore
-                }
-                setConfirming(false);
-              }}
-            >
-              Yes, reset everything
-            </Button>
-            <Button kind="quiet" onClick={() => setConfirming(false)}>
-              Keep it
-            </Button>
-          </div>
-        ) : (
-          <>
-            <p className="fine">Clears the guest stay on this browser and reseeds a fresh week of activity.</p>
-            <div className="demo-buttons">
-              <Button kind="secondary" onClick={() => setConfirming(true)}>
-                Reset the demo
+        <p className="fine">Clears the guest stay on this browser and starts a fresh week.</p>
+        <div className="demo-buttons">
+          {confirming ? (
+            <>
+              <Button
+                kind="secondary"
+                onClick={() => {
+                  resetDemo();
+                  try {
+                    localStorage.removeItem(INTRO_KEY);
+                  } catch {
+                    // ignore
+                  }
+                  setConfirming(false);
+                }}
+              >
+                Yes, reset
               </Button>
-            </div>
-          </>
-        )}
+              <Button kind="quiet" onClick={() => setConfirming(false)}>
+                Keep it
+              </Button>
+            </>
+          ) : (
+            <Button kind="secondary" onClick={() => setConfirming(true)}>
+              Reset the demo
+            </Button>
+          )}
+        </div>
       </section>
     </>
   );

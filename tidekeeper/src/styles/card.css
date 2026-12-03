@@ -27,66 +27,76 @@
   width: 105mm;
   height: 148mm;
   max-width: 100%;
-  padding: 8mm 8mm 6mm;
   display: flex;
   flex-direction: column;
-  gap: 4mm;
   background: #fbf9f5;
   color: #1f1d1b;
   border: 1px solid var(--rule);
   overflow: hidden;
 }
 
+.roomcard-art {
+  position: relative;
+  flex: none;
+  height: 70mm;
+  background: #0d5468;
+}
+
+.roomcard-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.roomcard-art .wordmark {
+  position: absolute;
+  top: 6mm;
+  left: 7mm;
+}
+
 .roomcard .wordmark-brand {
-  font-size: 4.6mm;
+  font-size: 4.2mm;
 }
 
-.roomcard .wordmark-place,
-.roomcard .wordmark-program {
-  font-size: 2.6mm;
+.roomcard .wordmark-place {
+  font-size: 2.4mm;
 }
 
-.roomcard-photo {
-  height: 30mm;
-  margin: 1mm -8mm 0;
+.roomcard-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 25mm;
+  grid-template-rows: auto 1fr;
+  gap: 3mm 5mm;
+  padding: 6mm 7mm 4mm;
 }
 
 .roomcard-title {
-  font-size: 6.2mm;
-  line-height: 1.15;
+  grid-column: 1 / -1;
+  font-size: 7mm;
+  line-height: 1.1;
 }
 
 .roomcard-line {
-  font-size: 3.15mm;
+  font-size: 3.1mm;
   line-height: 1.45;
-}
-
-.roomcard-scan {
-  display: flex;
-  align-items: center;
-  gap: 4mm;
-  margin-top: auto;
 }
 
 .roomcard-scan img,
 .roomcard-qr-blank {
-  flex: none;
   display: block;
-  width: 27mm;
-  height: 27mm;
+  width: 25mm;
+  height: 25mm;
   background: #fff;
-}
-
-.roomcard-scan p {
-  font-size: 3.15mm;
-  line-height: 1.45;
 }
 
 .roomcard-foot {
   display: flex;
   justify-content: space-between;
   gap: 4mm;
-  padding-top: 3mm;
+  margin: 0 7mm;
+  padding: 3mm 0 5mm;
   border-top: 1px solid rgba(31, 29, 27, 0.2);
   font-family: var(--font-label);
   font-weight: 500;

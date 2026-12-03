@@ -1,21 +1,29 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import "../styles/styleguide.css";
-import { LEVELS, type Level } from "../lib/data.ts";
+import { PACES, STAGES, type Pace } from "../lib/actions.ts";
 import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
+import { PHOTOS } from "../lib/places.ts";
 import { Button, Icon, Photo, Wordmark, type IconName } from "../components/ui.tsx";
-import { ReefMap, type Mark } from "../components/ReefMap.tsx";
-import { Meter } from "../v1/ReefTab.tsx";
+import { sceneMode } from "../reef3d/support.ts";
+import type { ReefShot } from "../reef3d/ReefView.tsx";
+import type { ShotName } from "../reef3d/camera.ts";
 
-// The rules, written down, with every component in every state.
+// The rules, written down, with the pieces in their states.
+
+const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
 
 const SWATCHES = [
-  { name: "Paper", v: "--paper", hex: "#F7F4EF", use: "Page" },
-  { name: "Paper 2", v: "--paper-2", hex: "#EFE9E0", use: "Water on the chart, quiet panels" },
-  { name: "Paper 3", v: "--paper-3", hex: "#E4DCCF", use: "Marsh on the chart" },
-  { name: "Ink", v: "--ink", hex: "#1F1D1B", use: "Text, marks, selected states" },
-  { name: "Grey", v: "--ink-2", hex: "#5D5E5E", use: "Brand grey. Secondary copy only" },
-  { name: "Plum", v: "--plum", hex: "#6D2158", use: "Brand plum. The one action per screen, and your mark" },
+  { name: "Paper", v: "--paper", hex: "#F7F4EF", use: "Sheets over the reef" },
+  { name: "Ink", v: "--ink", hex: "#1F1D1B", use: "Text, selected states" },
+  { name: "Grey", v: "--ink-2", hex: "#5D5E5E", use: "Brand grey. Secondary lines only" },
+  { name: "Plum", v: "--plum", hex: "#6D2158", use: "Brand plum. The one action per screen" },
+];
+
+const WATER = [
+  { name: "Shallows", hex: "#92D8DC" },
+  { name: "Bay", hex: "#3AA6B3" },
+  { name: "Deep", hex: "#0B4A5D" },
 ];
 
 const NIGHT = [
@@ -24,64 +32,54 @@ const NIGHT = [
   { name: "Amber action", hex: "#D99A4E" },
 ];
 
-const ICONS: IconName[] = ["today", "reef", "stay", "check", "close", "back", "chevron", "share", "info", "tide-up", "tide-down", "external", "print"];
+const ICONS: IconName[] = ["today", "coral", "stay", "camera", "bottle", "towel", "sun", "plate", "leaf", "check", "close", "external"];
 
 const RULES = [
-  "One plum thing per screen: the action. Plum is never decoration.",
-  "Real Lowcountry photographs, credited. No illustration, no emoji.",
-  "Radius 2px. Circles only for things that are round: reef marks, radios, the toggle.",
-  "No shadows except the bottom sheet. Hairline rules group things, not boxes.",
-  "Body copy is full ink at 17px or more. Grey is for secondary lines only.",
-  "Every number is in one unit, square feet of reef, with a picture in words and a source.",
-  "Interface motion is 0.2–0.45s, eased out, no bounce, nothing loops. Three cinematic moments only: the arrival, a mark joining the reef, the lobby.",
-  "Every animation has a reduced-motion version. Every list has an empty state. Every control has a disabled state.",
-  "Turtle nights are their own design: amber on near-black, the light a nesting turtle cannot see.",
+  "The reef is drawn live in the browser. Photographs only show real places, and are credited.",
+  "One plum thing per screen: the action.",
+  "Paper sheets sit over the reef. Radius 2px; circles only for round things.",
+  "No shadows except the bottom sheet. Hairlines group things.",
+  "Every word has a job. Buttons say the action. One short line per screen at most.",
+  "Nothing grows unchecked: habits are proved with a photo, outings are confirmed by a Reef Host.",
+  "The scene moves; the chrome doesn't. Interface motion is 0.2–0.45 s with no bounce. Reduced motion gets a still reef.",
+  "Night is resort time in Grenada: moonlight on the reef, amber on near-black on the page, the light a nesting turtle can't see.",
 ];
 
 const DONT = [
-  "Inter, Geist or a semibold-everything type scale",
-  "Gradients, glows, aurora backgrounds, neon, the default emerald green",
-  "Three icon cards in a row; cards inside cards; colored left borders",
-  "Status dots that mean nothing; animated loaders and spinners",
-  "Dashed 'blueprint' graphics, fake telemetry, cartoon illustration",
-  "'Unlock', 'Elevate', 'Seamless'; invented round statistics; placeholder names",
-  "Leaderboards. Parties share a total; nobody is ranked",
+  "Inter, or a semibold-everything type scale",
+  "Gradients or glows on buttons, cards or chrome",
+  "Cards inside cards, coloured left borders, icon cards in rows of three",
+  "Leaderboards, points, streaks, invented statistics",
+  "Emoji, cartoon fish, stock reef photos",
+  "Slogans, reassurances, 'unlock', 'elevate', 'seamless'",
 ];
 
-function sampleMarks(n: number): Mark[] {
-  return Array.from({ length: n }, (_, i) => ({
-    id: `s${i}`,
-    sqft: [0.3, 0.7, 1, 1.7, 3.3][i % 5],
-    tone: i === n - 1 ? "mine" : i % 9 === 0 ? "pod" : "guest",
-  }));
-}
+const SHOTS: ShotName[] = ["reef", "nursery", "outplant", "above"];
 
 export function Styleguide() {
-  useTitle("Styleguide · Tidekeeper");
-  const [level, setLevel] = useState<Level>("some");
-  const [tide, setTide] = useState(0.35);
+  useTitle("Styleguide · Six Senses La Sagesse");
+  const [pace, setPace] = useState<Pace>("some");
   const [night, setNight] = useState(false);
-  const marks = useMemo(() => sampleMarks(140), []);
+  const [shot, setShot] = useState<ShotName>("reef");
+  const mode = useMemo(sceneMode, []);
+  const corals = useMemo(() => Array.from({ length: 60 }, (_, i) => ({ tag: 400 + i, seed: 1000 + i * 37, growth: 0.15 + ((i * 0.618) % 1) * 0.85 })), []);
+  const reefShot: ReefShot = { kind: "shot", name: shot };
 
   return (
     <div className={`sg${night ? " night" : ""}`}>
       <header className="sg-head">
-        <Wordmark />
-        <div>
-          <p className="eyebrow">Tidekeeper</p>
-          <h1 className="sg-title">Styleguide</h1>
-          <p className="sg-lede">
-            Six Senses, measured: the brand's plum and grey, Canto and Avenir Next set with open stand-ins (Marcellus, Nunito Sans, Barlow
-            Condensed) behind three variables, so a licensed kit is a three-line swap.
-          </p>
-        </div>
+        <Wordmark role="Styleguide" />
+        <p className="sg-lede">
+          Six Senses' own type: Canto for headings, from Adobe Fonts, and Avenir Next for text and labels, which every iPhone and Mac has. Plum is the
+          one action.
+        </p>
         <div className="sg-controls">
           <label className="toggle">
-            <span className="toggle-text">Turtle night</span>
+            <span className="toggle-text">Night</span>
             <input type="checkbox" checked={night} onChange={(e) => setNight(e.target.checked)} />
           </label>
           <Link to="/staff" className="link">
-            Staff
+            Reef team
           </Link>
         </div>
       </header>
@@ -93,6 +91,30 @@ export function Styleguide() {
             <li key={r}>{r}</li>
           ))}
         </ol>
+      </section>
+
+      <section className="sg-section">
+        <h2 className="section-head">The reef</h2>
+        <div className="sg-reef">
+          {mode === "poster" ? (
+            <div className="g-poster" />
+          ) : (
+            <Suspense fallback={<div className="g-poster" />}>
+              <ReefView corals={corals} mine={400} life={3} night={night ? 1 : 0} shot={reefShot} still={mode === "still"} />
+            </Suspense>
+          )}
+        </div>
+        <div className="sg-row">
+          {SHOTS.map((s) => (
+            <Button key={s} kind={shot === s ? "primary" : "secondary"} onClick={() => setShot(s)}>
+              {s}
+            </Button>
+          ))}
+        </div>
+        <p className="fine">
+          three.js, all procedural: staghorn grown from a seed, elkhorn, brain and star coral, sea fans, fish schools, a hawksbill and an eagle ray.
+          One canvas serves the whole page and pauses when it's out of sight.
+        </p>
       </section>
 
       <section className="sg-section">
@@ -109,7 +131,7 @@ export function Styleguide() {
           ))}
         </div>
         <div className="sg-swatches sg-swatches-night">
-          {NIGHT.map((s) => (
+          {[...WATER, ...NIGHT].map((s) => (
             <div key={s.name} className="sg-swatch">
               <span style={{ background: s.hex }} />
               <p>
@@ -124,146 +146,112 @@ export function Styleguide() {
         <h2 className="section-head">Type</h2>
         <div className="sg-type">
           <div>
-            <p className="eyebrow">Display · Marcellus for Canto</p>
-            <p className="sg-display">Leave the coast a little stronger.</p>
+            <p className="eyebrow">Display · Canto</p>
+            <p className="sg-display">This one's yours.</p>
           </div>
           <div>
-            <p className="eyebrow">Heading · 33px</p>
-            <h3 className="screen-title">Good morning, Avery.</h3>
+            <p className="eyebrow">Heading · Canto, 33px</p>
+            <h3 className="g-title">Name your coral</h3>
           </div>
           <div>
-            <p className="eyebrow">Lead · 21px</p>
-            <p className="lead">Everything you choose to do here adds to a real oyster reef.</p>
+            <p className="eyebrow">Body · Avenir Next, 17px</p>
+            <p>Growing in the nursery at La Sagesse. Ready for the reef in about 3 months.</p>
           </div>
           <div>
-            <p className="eyebrow">Body · Nunito Sans for Avenir Next, 17px</p>
-            <p>Hang the card on your door and housekeeping skips the wash today.</p>
-          </div>
-          <div>
-            <p className="eyebrow">Label · Barlow Condensed for Avenir Next Condensed</p>
-            <p className="section-head sg-label">Wildlife habitat · +3.3 sq ft</p>
+            <p className="eyebrow">Label · Avenir Next Condensed</p>
+            <p className="g-label">This week</p>
           </div>
         </div>
-      </section>
-
-      <section className="sg-section">
-        <h2 className="section-head">Buttons</h2>
-        <div className="sg-row">
-          <Button>I did this</Button>
-          <Button kind="secondary">I'm going</Button>
-          <Button kind="quiet">
-            How we count <Icon name="info" size={18} />
-          </Button>
-          <Button disabled>Disabled</Button>
-          <Button kind="secondary" disabled>
-            Disabled
-          </Button>
-        </div>
-        <p className="fine">Primary is plum, and there is one per screen. Pressed: 1.5% smaller, darker plum. Focus: a 2px plum outline.</p>
-      </section>
-
-      <section className="sg-section">
-        <h2 className="section-head">Action rows</h2>
-        <ul className="arows">
-          <li className="arow">
-            <div className="arow-text">
-              <h3 className="arow-title">Keep your towels and sheets</h3>
-              <p className="arow-line">Hang the card on your door and housekeeping skips the wash today.</p>
-              <p className="arow-meta">Water and energy · +1 sq ft</p>
-            </div>
-            <div className="arow-act">
-              <Button>I did this</Button>
-            </div>
-          </li>
-          <li className="arow">
-            <div className="arow-text">
-              <h3 className="arow-title">Make something at Earth Lab</h3>
-              <p className="arow-line">Forty-five minutes: soap from kitchen oil, compost, or lip balm.</p>
-              <p className="arow-meta">Food waste · +1.7 sq ft · Earth Lab, daily at 11 am</p>
-            </div>
-            <div className="arow-act">
-              <Button kind="secondary">I'm going</Button>
-            </div>
-          </li>
-          <li className="arow arow-waiting">
-            <div className="arow-text">
-              <h3 className="arow-title">Bag shell for the reef</h3>
-              <p className="arow-line">Fill mesh bags with the resort's oyster shell.</p>
-              <p className="arow-meta">Wildlife habitat · about +3.3 sq ft</p>
-            </div>
-            <div className="arow-act">
-              <div className="arow-wait">
-                <p>Your Tide Host confirms this at the session.</p>
-                <button type="button" className="link">
-                  I can't make it
-                </button>
-              </div>
-            </div>
-          </li>
-          <li className="arow arow-counted">
-            <div className="arow-text">
-              <h3 className="arow-title">Refill your glass bottle</h3>
-              <p className="arow-line">There is a filtered water station on every floor and at the pool.</p>
-              <p className="arow-meta">Plastic · +0.3 sq ft</p>
-            </div>
-            <div className="arow-act">
-              <p className="arow-done">
-                <Icon name="check" size={20} />
-                <span>Counted</span>
-              </p>
-            </div>
-          </li>
-        </ul>
       </section>
 
       <section className="sg-section sg-two">
         <div>
-          <h2 className="section-head">Choices</h2>
-          <fieldset className="choices">
-            <legend className="sr-only">Pace</legend>
-            {LEVELS.map((l) => (
-              <label key={l.id} className={`choice${level === l.id ? " is-on" : ""}`}>
-                <input type="radio" name="sg-level" checked={level === l.id} onChange={() => setLevel(l.id)} />
-                <span className="choice-dot" aria-hidden="true" />
-                <span className="choice-text">
-                  <span className="choice-title">{l.title}</span>
-                  <span className="choice-line">{l.line}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        </div>
-        <div>
-          <h2 className="section-head">Segmented</h2>
-          <div className="segmented sg-gap" role="radiogroup" aria-label="Pace">
-            {LEVELS.map((l) => (
-              <button key={l.id} type="button" role="radio" aria-checked={level === l.id} className={`seg${level === l.id ? " is-on" : ""}`} onClick={() => setLevel(l.id)}>
-                {l.title}
+          <h2 className="section-head">Buttons</h2>
+          <div className="sg-row">
+            <Button>
+              <Icon name="camera" size={18} /> I did this
+            </Button>
+            <Button kind="secondary">I'm going</Button>
+            <Button kind="quiet">Take another</Button>
+            <Button disabled>Disabled</Button>
+          </div>
+          <p className="fine">One plum button per screen. Pressed: slightly smaller, darker plum. Focus: a 2px outline.</p>
+
+          <h2 className="section-head sg-gap-top">Pace</h2>
+          <div className="g-seg sg-gap" role="radiogroup" aria-label="Pace">
+            {PACES.map((p) => (
+              <button key={p.id} type="button" role="radio" aria-checked={pace === p.id} className={pace === p.id ? "is-on" : ""} onClick={() => setPace(p.id)}>
+                {p.title}
               </button>
             ))}
           </div>
-          <h2 className="section-head sg-gap-top">Meter</h2>
-          <div className="sg-gap">
-            <Meter value={212} goal={320} label="Example" />
-          </div>
-          <h2 className="section-head sg-gap-top">Empty state</h2>
-          <p className="empty">Nothing yet. Your first mark goes on the reef from the Today tab.</p>
-        </div>
-      </section>
 
-      <section className="sg-section">
-        <h2 className="section-head">The reef chart</h2>
-        <figure className="sg-chart">
-          <ReefMap marks={marks} baseMarks={420} tide={tide} newestId={marks[marks.length - 1].id} />
-        </figure>
-        <label className="sg-range">
-          <span className="eyebrow">Tide {Math.round(tide * 100)}%</span>
-          <input type="range" min={0} max={1} step={0.01} value={tide} onChange={(e) => setTide(Number(e.target.value))} />
-        </label>
-        <p className="fine">
-          Drawn like a survey chart: solid hairlines, a scale bar, the real coordinates. One mark for every thing a guest did, laid from the middle of
-          the bed outward. Water covers the bed as the tide comes in.
-        </p>
+          <h2 className="section-head sg-gap-top">Stages</h2>
+          <ol className="g-stages sg-gap" aria-label="Stages">
+            {STAGES.map((s, i) => (
+              <li key={s.name} className={i < 2 ? "is-past" : i === 2 ? "is-now" : ""}>
+                <span className="g-stage-dot" aria-hidden="true" />
+                <span className="g-stage-name">{s.name}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="sg-paper">
+          <h2 className="section-head">Today's rows</h2>
+          <ul className="g-rows">
+            <li className="g-row">
+              <span className="g-tile" aria-hidden="true">
+                <Icon name="bottle" size={24} />
+              </span>
+              <div className="g-row-text">
+                <p className="g-row-title">Refill your bottle</p>
+              </div>
+              <div className="g-row-act">
+                <Button>
+                  <Icon name="camera" size={18} /> I did this
+                </Button>
+              </div>
+            </li>
+            <li className="g-row">
+              <span className="g-tile" aria-hidden="true">
+                <img src={PHOTOS.molinere.thumb} alt="" />
+              </span>
+              <div className="g-row-text">
+                <p className="g-row-title">Snorkel the sculpture park</p>
+                <p className="g-row-note">10 am · Molinere Bay, by boat</p>
+              </div>
+              <div className="g-row-act">
+                <span className="g-row-state is-wait">Going</span>
+              </div>
+            </li>
+            <li className="g-row">
+              <span className="g-tile" aria-hidden="true">
+                <Icon name="sun" size={24} />
+              </span>
+              <div className="g-row-text">
+                <p className="g-row-title">Wear reef-safe sunscreen</p>
+                <p className="g-row-note is-retake">Too blurry</p>
+              </div>
+              <div className="g-row-act">
+                <Button kind="secondary">Retake</Button>
+              </div>
+            </li>
+            <li className="g-row is-done">
+              <span className="g-tile" aria-hidden="true">
+                <Icon name="towel" size={24} />
+              </span>
+              <div className="g-row-text">
+                <p className="g-row-title">Keep your towels</p>
+              </div>
+              <div className="g-row-act">
+                <span className="g-row-state is-grown">
+                  <Icon name="check" size={18} /> Grew
+                </span>
+              </div>
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section className="sg-section sg-two">
@@ -277,17 +265,17 @@ export function Styleguide() {
               </span>
             ))}
           </div>
-          <p className="fine">Drawn as one set at 1.5px. Never in coloured circles.</p>
+          <p className="fine">One set, 1.5px lines. Never in coloured circles.</p>
         </div>
         <div>
           <h2 className="section-head">Photography</h2>
-          <Photo name="reef" className="sg-photo" />
-          <p className="fine">Real places on this coast, slightly warmed. Credited in the corner.</p>
+          <Photo name="molinere" className="sg-photo" />
+          <p className="fine">Real places in Grenada, graded warm, credited in the corner. Used on outings, the after-stay page and the program page.</p>
         </div>
       </section>
 
       <section className="sg-section">
-        <h2 className="section-head">We do not</h2>
+        <h2 className="section-head">We don't use</h2>
         <ul className="sg-rules sg-dont">
           {DONT.map((r) => (
             <li key={r}>{r}</li>

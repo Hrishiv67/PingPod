@@ -646,3 +646,9 @@
 .lab-panel input { width: 100%; }
 .lab-shots { display: flex; flex-wrap: wrap; gap: 4px; }
 .lab-shots button { font: inherit; padding: 2px 6px; }
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

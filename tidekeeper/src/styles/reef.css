@@ -365,6 +365,29 @@ h1.g-dive-end {
   min-width: 0;
 }
 
+.g-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  overflow: hidden;
+}
+
+.g-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--photo-grade);
+}
+
+.g-row.is-done .g-tile {
+  opacity: 0.55;
+}
+
 .g-row-title {
   font-weight: 600;
   line-height: 1.3;
@@ -754,4 +777,51 @@ h1.g-dive-end {
   .g-caption {
     animation-duration: 3.8s !important;
   }
+}
+
+/* ------------------------------------------------------------------ after the stay (/coral/0417) */
+
+.a-page .g-screen {
+  padding-bottom: 0;
+}
+
+.a-page .g-paper {
+  min-height: 46svh;
+}
+
+.a-line {
+  font-size: var(--t-lead);
+  line-height: 1.4;
+}
+
+.a-stay {
+  margin-top: 10px;
+}
+
+.a-return {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.a-return-photo {
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius);
+}
+
+.a-return-photo img {
+  filter: var(--photo-grade);
+}
+
+.a-return-title {
+  margin: 6px 0 0;
+  font-size: var(--t-h3);
+}
+
+.a-foot {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
 }

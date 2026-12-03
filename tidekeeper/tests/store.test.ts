@@ -5,6 +5,7 @@ import { isNestingSeason, nightAmount, sessionLabel } from "../src/lib/clock.ts"
 import { clearPhotos, fitWithin, keepPhoto, MAX_BYTES, MAX_PHOTOS, photoCount, photoSrc } from "../src/lib/photos.ts";
 import {
   approve,
+  participation,
   askRetake,
   cancel,
   dueForAutoApprove,
@@ -32,7 +33,14 @@ const later = (ms: number) => setSettings({ clockOffsetMs: getSnapshot().state.s
 test("the seed is a believable week with a queue for the reef team", () => {
   const s = seed(TWO_PM_GRENADA);
   assert.ok(s.stays.length >= 30);
-  assert.ok(s.stays.every((st) => st.coralName && st.tag > 0));
+  assert.ok(s.stays.every((st) => st.tag > 0));
+  // most guests have joined, not all: nobody who hasn't named a coral has done anything
+  const named = s.stays.filter((st) => st.coralName).length / s.stays.length;
+  assert.ok(named > 0.6 && named < 0.9, `share joined ${named}`);
+  const unnamed = new Set(s.stays.filter((st) => !st.coralName).map((st) => st.id));
+  assert.ok(s.logs.every((l) => !unnamed.has(l.stayId)));
+  const part = participation(s, TWO_PM_GRENADA);
+  assert.ok(part > 0.5 && part < 0.9, `participation ${part}`);
   assert.equal(new Set(s.stays.map((st) => st.tag)).size, s.stays.length, "tags are unique");
   assert.ok(s.logs.every((l) => l.at <= s.seededAt));
   const q = queue(s);

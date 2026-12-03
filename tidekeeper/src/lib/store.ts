@@ -135,6 +135,9 @@ const HOSTS: Host[] = [
 
 export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 417, companion: "Jordan", companionCoral: "Sorrel" };
 
+/** A guest who stayed in July, so /coral/0212 shows a coral that's already on the reef. */
+export const PAST_GUEST = { first: "Marisol", last: "Reyes", tag: 212, coral: "Marley", monthsAgo: 5 };
+
 /** Where the seeded week stands: tang and parrotfish are back, the hawksbill is close. */
 const SEEDED_WEEK = UNLOCKS[2].at - 16;
 
@@ -159,11 +162,14 @@ export function seed(now: number): State {
       tag += 1 + Math.floor(r() * 2);
       // keep No. 0417 and 0418 for the demo guest and their companion
       if (tag === DEMO_GUEST.tag || tag === DEMO_GUEST.tag + 1) tag = DEMO_GUEST.tag + 2;
+      // about one guest in four hasn't scanned the card yet: no coral, nothing done
+      const joined = n++ % 4 !== 3;
       const stay: Stay = {
         id: uid(), tag, first, last, room, partyId: party.id, pace: p.pace, arrived, departs, checkedOut: null,
-        coralName: CORAL_NAMES[(n++ * 7) % CORAL_NAMES.length], coralSeed: tag * 37,
+        coralName: joined ? CORAL_NAMES[(n * 7) % CORAL_NAMES.length] : null, coralSeed: tag * 37,
       };
       stays.push(stay);
+      if (!joined) continue;
       const options = ACTIONS.filter((a) => fitsPace(a, p.pace) && (!a.nesting || nesting));
       const doneOnce = new Set<string>();
       for (let d = arrivedDaysAgo; d >= 0; d--) {
@@ -193,8 +199,25 @@ export function seed(now: number): State {
     }
   }
 
+  // A guest from earlier in the year: their coral has been planted on the reef since.
+  {
+    const left = now - PAST_GUEST.monthsAgo * 30.44 * DAY;
+    const party: Party = { id: uid(), name: `${PAST_GUEST.first} ${PAST_GUEST.last}` };
+    parties.push(party);
+    const past: Stay = {
+      id: uid(), tag: PAST_GUEST.tag, first: PAST_GUEST.first, last: PAST_GUEST.last, room: "Ocean Suite 4", partyId: party.id, pace: "all",
+      arrived: left - 5 * DAY, departs: left, checkedOut: left, coralName: PAST_GUEST.coral, coralSeed: PAST_GUEST.tag * 37,
+    };
+    stays.push(past);
+    ["nursery", "refill", "beach-clean", "towels", "sculptures", "refill", "mangroves", "plate"].forEach((id, i) => {
+      const a = ACTION_BY_ID[id];
+      const at = left - (4.5 - i * 0.55) * DAY;
+      logs.push({ id: uid(), stayId: past.id, actionId: id, at, status: "grown", growth: a.growth, hostId: HOSTS[i % 2].id, resolvedAt: at + 30 * MIN });
+    });
+  }
+
   // Something in the reef team's queue on camera: three photos to check, two sessions to confirm.
-  const guests = stays.filter((s) => s.pace !== "easy");
+  const guests = stays.filter((s) => s.pace !== "easy" && s.coralName);
   const want = [
     { a: "refill", s: 0, ago: 6 }, { a: "plate", s: 3, ago: 14 }, { a: "sunscreen", s: 5, ago: 23 },
     { a: "nursery", s: 1, ago: 31 }, { a: "earth-lab", s: 6, ago: 40 },

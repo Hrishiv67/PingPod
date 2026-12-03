@@ -6,7 +6,7 @@ import { GuestApp } from "./guest/GuestApp.tsx";
 // load on their own so a guest's phone downloads only what it needs.
 const Lobby = lazy(() => import("./lobby/Lobby.tsx").then((m) => ({ default: m.Lobby })));
 const Staff = lazy(() => import("./staff/Staff.tsx").then((m) => ({ default: m.Staff })));
-const ReefNow = lazy(() => import("./reef/ReefNow.tsx").then((m) => ({ default: m.ReefNow })));
+const CoralPage = lazy(() => import("./after/CoralPage.tsx").then((m) => ({ default: m.CoralPage })));
 const RoomCard = lazy(() => import("./card/RoomCard.tsx").then((m) => ({ default: m.RoomCard })));
 const Styleguide = lazy(() => import("./styleguide/Styleguide.tsx").then((m) => ({ default: m.Styleguide })));
 // Dev-only 3D bench; the import is dropped from production builds.
@@ -15,9 +15,8 @@ const Lab = import.meta.env.DEV ? lazy(() => import("./lab/Lab.tsx").then((m) =>
 function NotFound() {
   return (
     <main className="notfound">
-      <p className="eyebrow">Six Senses · South Carolina Islands</p>
-      <h1 className="screen-title">This page is not here</h1>
-      <p>The link may be from an older card.</p>
+      <p className="eyebrow">Six Senses · La Sagesse</p>
+      <h1 className="g-title">This page isn't here</h1>
       <Link to="/" className="btn btn-primary">
         Go to Today
       </Link>
@@ -30,8 +29,8 @@ export function App() {
 
   const surface = path === "/" || path === "/reef" || path === "/stay" ? "guest" : path.split("/")[1] || "guest";
 
-  // Guests and the lobby follow turtle nights (they set the theme themselves).
-  // Staff tools, the post-stay page and the print card stay in day.
+  // Guests and the lobby follow the resort's night (they set the theme themselves).
+  // Staff tools, the after-stay page and the print card stay in day.
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.surface = surface;
@@ -41,14 +40,15 @@ export function App() {
     }
   }, [surface]);
 
-  const shell = path.match(/^\/reef\/(\d{1,5})$/);
+  // /reef/0417 is the old card's link; it now opens the coral page
+  const coral = path.match(/^\/(?:coral|reef)\/(\d{1,5})$/);
   let view;
   if (path === "/" || path === "/reef" || path === "/stay") view = <GuestApp path={path} />;
   else if (path === "/lobby") view = <Lobby />;
   else if (path === "/staff") view = <Staff />;
   else if (path === "/card") view = <RoomCard />;
   else if (path === "/styleguide") view = <Styleguide />;
-  else if (shell) view = <ReefNow shell={Number(shell[1])} />;
+  else if (coral) view = <CoralPage tag={Number(coral[1])} />;
   else if (path === "/lab" && Lab) view = <Lab />;
   else view = <NotFound />;
 

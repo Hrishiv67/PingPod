@@ -2,7 +2,6 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/tokens.css";
 import "./styles/ui.css";
-import "./styles/guest.css";
 import "./styles/reef.css";
 import { App } from "./App.tsx";
 
