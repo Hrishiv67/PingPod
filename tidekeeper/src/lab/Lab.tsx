@@ -20,6 +20,8 @@ const SHOTS: Record<string, { pos: [number, number, number]; target: [number, nu
   reef: { pos: [1.2, 1.7, -4.6], target: [2.8, 0.8, -9.4], fov: 50 },
   outplant: { pos: [-3.5, 1.0, -2.9], target: [-4.7, 0.35, -4.7], fov: 45 },
   fans: { pos: [-6.5, 1.4, -6.0], target: [-9.0, 1.0, -8.2], fov: 50 },
+  bait: { pos: [3.6, 2.7, 1.2], target: [6.8, 3.0, -2.6], fov: 45 },
+  chromis: { pos: [1.2, 2.3, -6.2], target: [2.6, 2.0, -9.0], fov: 45 },
 };
 
 function demoCorals(n: number): GuestCoral[] {
@@ -37,6 +39,7 @@ export function Lab() {
   const [growth, setGrowth] = useState(0.6);
   const [night, setNight] = useState(0);
   const [count, setCount] = useState(120);
+  const [level, setLevel] = useState(0);
   const [info, setInfo] = useState("");
   const ctl = useRef<OrbitControls | null>(null);
 
@@ -76,9 +79,44 @@ export function Lab() {
       },
       render: () => engine.renderOnce(),
       info: () => engine.info(),
+      // set straight away as well as through state: scripts shoot before React gets round to it
+      level: (n: number) => {
+        engine.world.life.setLevel(n, engine.time, true);
+        setLevel(n);
+      },
+      follow: (step: "tang" | "parrot" | "turtle" | "ray" | "spawning", dist = 2.4) => {
+        const p = engine.world.life.focusOf(step, new THREE.Vector3());
+        // flat creatures are framed from above, fish from the side
+        const up = step === "ray" || step === "turtle" ? 0.9 : 0.25;
+        engine.camera.position.copy(p).add(new THREE.Vector3(dist * 0.55, dist * up, dist * 0.55));
+        controls.target.copy(p);
+        controls.update();
+        engine.renderOnce();
+      },
+      // step the fish forward without real time passing (for screenshots)
+      advance: (seconds: number, step = 1 / 30) => {
+        const t0 = engine.fixedTime ?? engine.time;
+        for (let s = 0; s < seconds; s += step) {
+          engine.fixedTime = t0 + s;
+          engine.world.update(t0 + s, step);
+        }
+        engine.fixedTime = t0 + seconds;
+        engine.renderOnce();
+      },
     };
+    // tap the water: fish nearby dart away
+    const tap = (e: PointerEvent) => {
+      if (!e.shiftKey) return;
+      const rect = engine.canvas.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(ndc, engine.camera);
+      engine.world.life.scatter(ray.ray.at(5, new THREE.Vector3()), 2.5);
+    };
+    engine.canvas.addEventListener("pointerdown", tap);
     return () => {
       off();
+      engine.canvas.removeEventListener("pointerdown", tap);
       clearInterval(t);
       controls.dispose();
       engine.detach();
@@ -105,6 +143,12 @@ export function Lab() {
 
   useEffect(() => {
     const engine = getEngine();
+    engine.world.life.setLevel(level, engine.time, true);
+    engine.renderOnce();
+  }, [level]);
+
+  useEffect(() => {
+    const engine = getEngine();
     engine.world.setNight(night);
     engine.renderOnce();
   }, [night]);
@@ -120,6 +164,10 @@ export function Lab() {
         <label>
           Night {night.toFixed(2)}
           <input type="range" min={0} max={1} step={0.01} value={night} onChange={(e) => setNight(+e.target.value)} />
+        </label>
+        <label>
+          Life {level}
+          <input type="range" min={0} max={5} step={1} value={level} onChange={(e) => setLevel(+e.target.value)} />
         </label>
         <label>
           Corals {count}

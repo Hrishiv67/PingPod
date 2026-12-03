@@ -116,7 +116,7 @@ export class Engine {
 
   private step(dt: number) {
     const t = this.fixedTime ?? this.simTime;
-    this.world.update(t);
+    this.world.update(t, this.fixedTime === null ? dt * this.timeScale : 0);
     for (const fn of this.frameFns) fn(dt, t);
     this.renderer.render(this.world.scene, this.camera);
   }

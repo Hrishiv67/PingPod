@@ -7,7 +7,8 @@ import { makeCausticTexture, setTheme, U } from "./materials.ts";
 import { makeBackdrop, makeShafts, makeSnow, makeSurface } from "./water.ts";
 import { makeSand, makeSeagrass } from "./seabed.ts";
 import { createReef } from "./reef.ts";
-import { makeTrees } from "./nursery.ts";
+import { makeTrees, nurserySlots } from "./nursery.ts";
+import { createLife } from "./life/index.ts";
 import { makeNurseryCorals, type GuestCoral, type NurseryCorals } from "./guestCorals.ts";
 
 /** Underwater light baked into an environment map: bright from above, blue all round. */
@@ -59,6 +60,9 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
   scene.add(makeSeagrass({ x: [-14, -3.5], z: [-1, 9] }, o.small ? 1600 : 3200));
   scene.add(makeTrees());
 
+  const life = createLife(o.small, [...nurserySlots().map((s) => s.hang), ...reef.outplanted]);
+  scene.add(life.group);
+
   let nursery: NurseryCorals | null = null;
   const setCorals = (corals: GuestCoral[]) => {
     if (nursery) {
@@ -82,13 +86,15 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
   return {
     scene,
     reef,
+    life,
     get nursery() {
       return nursery;
     },
     setCorals,
     setNight,
-    update(t: number) {
+    update(t: number, dt = 0) {
       U.uTime.value = t;
+      life.update(dt, t);
     },
   };
 }
