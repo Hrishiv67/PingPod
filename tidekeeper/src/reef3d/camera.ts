@@ -24,7 +24,7 @@ export const SHOTS = {
   /** the coral trees */
   nursery: key([0.4, 1.75, 5.4], [0.2, 1.6, -1.4], 42, TOP),
   /** the whole reef, for the lobby and the Reef tab */
-  reef: key([4.4, 3.5, 6.2], [-0.6, 0.7, -8.0], 48, TOP, { cam: [3.0, 2.5, 1.6], tgt: [-0.8, 0.9, -8.6], fov: 62 }),
+  reef: key([4.4, 3.5, 6.2], [-0.6, 0.7, -8.0], 48, TOP, { cam: [6.6, 2.7, -2.4], tgt: [-0.6, 0.9, -8.6], fov: 60 }),
   /** where corals go back onto the reef at checkout */
   outplant: key([-3.4, 1.15, -2.7], [-4.7, 0.4, -4.7], 44, TOP, { cam: [-3.0, 1.5, -4.0], tgt: [-4.8, 0.4, -4.9], fov: 46 }),
 } satisfies Record<string, CameraKey>;
