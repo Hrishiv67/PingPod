@@ -17,6 +17,10 @@ export const U = {
   uSurfaceY: { value: SURFACE_Y },
   uFogDensity: { value: 0.06 },
   uSunDir: { value: new THREE.Vector3(0.42, 1, 0.28).normalize() },
+  /** where the sun (or the moon, at night) sits in the sky: low over the bay, late afternoon */
+  uSkySun: { value: new THREE.Vector3(-0.55, 0.13, -0.83).normalize() },
+  /** the last touch on a coral: point, time */
+  uTouch: { value: new THREE.Vector4(0, -100, 0, -100) },
   uWaterUp: { value: new THREE.Color() },
   uWaterSide: { value: new THREE.Color() },
   uWaterDown: { value: new THREE.Color() },
@@ -124,9 +128,17 @@ ${shader.fragmentShader}`
     outgoingLight += diffuseColor.rgb * tkCaustic(vWPos) * uCausticStrength * ${caustics.toFixed(3)} * tkFacing * tkShallow * tkBelow;` : ""}
     float tkDist = distance(vWPos, cameraPosition);
     vec3 tkV = normalize(vWPos - cameraPosition);
-    outgoingLight *= exp(-vec3(0.11, 0.04, 0.03) * tkDist * uUnder);
-    float tkDens = mix(0.0045, uFogDensity, uUnder);
-    outgoingLight = mix(outgoingLight, tkViewColor(tkV), 1.0 - exp(-tkDens * tkDist));
+    // how much of the way to the eye runs through water: all of it from below; from
+    // above, only the part under the surface
+    float tkWet = uUnder > 0.5 ? tkDist : tkDist * clamp((uSurfaceY - vWPos.y) / max(cameraPosition.y - vWPos.y, 1e-3), 0.0, 1.0);
+    // seen from above, sunlight has also lost its reds on the way down to it
+    // (and some is lost going in and coming back out through the surface)
+    float tkDown = uUnder > 0.5 ? 0.0 : max(uSurfaceY - vWPos.y, 0.0);
+    outgoingLight *= exp(-vec3(0.11, 0.04, 0.03) * (tkWet + tkDown * 1.3)) * mix(1.0, 0.55, step(0.0, tkDown - 1e-3));
+    vec3 tkHaze = uUnder > 0.5 ? tkViewColor(tkV) : vec3(0.02, 0.5, 0.58) * (1.0 - 0.8 * uNight);
+    // clear Caribbean water: looking down through a few metres of it barely hazes anything
+    outgoingLight = mix(outgoingLight, tkHaze, 1.0 - exp(-uFogDensity * tkWet * mix(0.35, 1.0, uUnder)));
+    outgoingLight = mix(outgoingLight, tkSky(tkV), 1.0 - exp(-0.0045 * (tkDist - tkWet)));
   }
   #include <opaque_fragment>`,
       );

@@ -57,6 +57,18 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
       const i = index.get(tag);
       if (i !== undefined) setGrowth(uniforms, i, g);
     },
+    /** the coral hanging nearest a point, if one is within half a metre */
+    nearest: (p: THREE.Vector3) => {
+      let best: number | null = null, bd = 0.5;
+      for (const [tag, slot] of bySlot) {
+        const d = slot.hang.distanceTo(p);
+        if (d < bd) {
+          bd = d;
+          best = tag;
+        }
+      }
+      return best;
+    },
     setMine: (tag: number | null) => {
       uniforms.uMine.value = tag === null ? -1 : index.get(tag) ?? -1;
     },

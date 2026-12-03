@@ -1,6 +1,7 @@
 /**
- * Everything in La Sagesse bay, assembled once: water, light, the seabed, the reef,
- * the nursery and its corals. The engine owns one World and points a camera at it.
+ * Everything in La Sagesse bay, assembled once: water, light, the seabed, the reef, the
+ * nursery and its corals, and everything that swims. The engine
+ * owns one World and points a camera at it.
  */
 import * as THREE from "three";
 import { makeCausticTexture, setTheme, U } from "./materials.ts";
@@ -10,6 +11,10 @@ import { createReef } from "./reef.ts";
 import { makeTrees, nurserySlots } from "./nursery.ts";
 import { createLife } from "./life/index.ts";
 import { makeNurseryCorals, type GuestCoral, type NurseryCorals } from "./guestCorals.ts";
+import { makeBubbles, makeSparks } from "./fx.ts";
+
+const DAY_SUN = new THREE.Vector3(0.55, 0.13, 0.83).normalize();
+const MOON = new THREE.Vector3(0.3, 0.38, 0.88).normalize();
 
 /** Underwater light baked into an environment map: bright from above, blue all round. */
 function waterEnvironment(renderer: THREE.WebGLRenderer) {
@@ -59,6 +64,9 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
   scene.add(reef.group);
   scene.add(makeSeagrass({ x: [-14, -3.5], z: [-1, 9] }, o.small ? 1600 : 3200));
   scene.add(makeTrees());
+  const bubbles = makeBubbles(o.small ? 90 : 140);
+  const sparks = makeSparks(o.small ? 40 : 60);
+  scene.add(bubbles.pts, sparks.pts);
 
   const life = createLife(o.small, [...nurserySlots().map((s) => s.hang), ...reef.outplanted]);
   scene.add(life.group);
@@ -80,6 +88,7 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
     sun.color.set(n > 0.5 ? "#9fb9e8" : "#fff1d6");
     sky.intensity = THREE.MathUtils.lerp(1.25, 0.22, n);
     renderer.toneMappingExposure = THREE.MathUtils.lerp(1.0, 1.35, n);
+    U.uSkySun.value.copy(DAY_SUN).lerp(MOON, THREE.MathUtils.smoothstep(n, 0.3, 0.7)).normalize();
   };
   setNight(0);
 
@@ -92,6 +101,14 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
     },
     setCorals,
     setNight,
+    /** a finger on a coral: its polyps pull in, it jiggles */
+    touchCoral(p: THREE.Vector3, t: number) {
+      U.uTouch.value.set(p.x, p.y, p.z, t);
+    },
+    /** plankton flash here (they only show at night) */
+    spark: (p: THREE.Vector3, t: number) => sparks.spark(p, t),
+    /** bubbles past the lens, for the moment the camera goes under */
+    splash: (t: number) => bubbles.splash(t),
     update(t: number, dt = 0) {
       U.uTime.value = t;
       life.update(dt, t);

@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { createWorld, type World } from "./world.ts";
 import { U } from "./materials.ts";
+import { Director } from "./camera.ts";
 
 export type FrameFn = (dt: number, t: number) => void;
 
@@ -26,6 +27,7 @@ export class Engine {
   readonly renderer: THREE.WebGLRenderer;
   readonly camera = new THREE.PerspectiveCamera(42, 1, 0.03, 160);
   readonly world: World;
+  readonly director: Director;
   readonly small: boolean;
   private frameFns = new Set<FrameFn>();
   private host: HTMLElement | null = null;
@@ -48,6 +50,8 @@ export class Engine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.world = createWorld(this.renderer, { small: this.small });
+    this.director = new Director(this.camera, this.renderer);
+    this.director.onSplash = () => this.world.splash(this.time);
     document.addEventListener("visibilitychange", this.kick);
   }
 
@@ -117,6 +121,7 @@ export class Engine {
   private step(dt: number) {
     const t = this.fixedTime ?? this.simTime;
     this.world.update(t, this.fixedTime === null ? dt * this.timeScale : 0);
+    if (this.director.active) this.director.update(dt, t);
     for (const fn of this.frameFns) fn(dt, t);
     this.renderer.render(this.world.scene, this.camera);
   }

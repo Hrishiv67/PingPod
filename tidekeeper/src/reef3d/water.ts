@@ -4,7 +4,7 @@
  * drifting specks that make water read as water.
  */
 import * as THREE from "three";
-import { NOISE, WATER_COLOR, WORLD_UNIFORMS } from "./glsl.ts";
+import { CLOUDS, NOISE, WATER_COLOR, WORLD_UNIFORMS } from "./glsl.ts";
 import { SURFACE_Y, U } from "./materials.ts";
 import { rng, range } from "./motion.ts";
 
@@ -28,11 +28,14 @@ export function makeBackdrop() {
       }`,
     fragmentShader: /* glsl */ `
       ${WORLD_UNIFORMS}
+      ${NOISE}
       ${WATER_COLOR}
+      ${CLOUDS}
       varying vec3 vDir;
       void main() {
         vec3 V = normalize(vDir);
-        gl_FragColor = vec4(tkViewColor(V), 1.0);
+        vec3 sky = tkClouds(V, tkSky(V)) + tkStars(V);
+        gl_FragColor = vec4(mix(sky, tkUnderwater(V), uUnder), 1.0);
         ${TONE}
       }`,
   });
@@ -52,6 +55,8 @@ export function makeSurface() {
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...U },
     side: THREE.DoubleSide,
+    // from above, clear enough near the camera to see the reef underneath
+    transparent: true,
     vertexShader: /* glsl */ `
       varying vec3 vW;
       void main() {
@@ -63,6 +68,7 @@ export function makeSurface() {
       ${WORLD_UNIFORMS}
       ${NOISE}
       ${WATER_COLOR}
+      ${CLOUDS}
       varying vec3 vW;
       vec2 waveGrad(vec2 p, float t, float swell) {
         vec2 g = vec2(0.0);
@@ -91,6 +97,7 @@ export function makeSurface() {
         vec2 g = waveGrad(vW.xz, uTime, below ? 0.15 : 1.0);
         vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
         vec3 col;
+        float alpha = 1.0;
         if (below) {
           // from below. Inside a cone of about 49 degrees the whole sky is squeezed into
           // a bright rippling circle (Snell's window); outside it the surface is a mirror
@@ -111,18 +118,26 @@ export function makeSurface() {
           float f = 1.0 - exp(-uFogDensity * 0.8 * dist);
           col = mix(col, tkUnderwater(V), f);
         } else {
-          float fres = pow(1.0 - max(dot(-V, N), 0.0), 5.0);
-          // turquoise over white sand close in, deepening to blue further out
-          vec3 body = mix(vec3(0.02, 0.36, 0.38), vec3(0.0, 0.1, 0.22), smoothstep(8.0, 90.0, dist));
+          float cosi = max(dot(-V, N), 0.0);
+          float fres = 0.02 + 0.98 * pow(1.0 - cosi, 5.0);
           vec3 R = reflect(V, N);
           R.y = abs(R.y);
-          vec3 refl = tkSky(R);
-          col = mix(body, refl, 0.04 + 0.6 * fres);
-          float glint = pow(max(dot(R, normalize(vec3(uSunDir.x, 0.12, uSunDir.z))), 0.0), 220.0);
-          col += vec3(1.0, 0.78, 0.5) * glint * 6.0 * (1.0 - uNight);
-          col = mix(col, tkSky(normalize(vec3(V.x, 0.02, V.z))), 1.0 - exp(-0.006 * dist));
+          vec3 refl = tkClouds(R, tkSky(R));
+          // the bay is clear over the sand and the reef; past them, open blue water
+          float open = smoothstep(40.0, 54.0, max(abs(vW.x), abs(vW.z)));
+          vec3 body = mix(vec3(0.03, 0.42, 0.45), vec3(0.0, 0.12, 0.24), max(open, smoothstep(30.0, 110.0, dist)));
+          alpha = mix(0.08 + 0.92 * fres, 1.0, max(open, smoothstep(26.0, 60.0, dist)));
+          col = mix(body, refl, fres / max(alpha, 1e-3));
+          col = mix(col, body, (1.0 - fres) * 0.5);
+          // glitter where the waves catch the sun
+          float glint = pow(max(dot(R, uSkySun), 0.0), 260.0);
+          col += vec3(1.0, 0.76, 0.46) * glint * 5.0 * (1.0 - uNight);
+          alpha = max(alpha, clamp(glint, 0.0, 1.0));
+          float far = 1.0 - exp(-0.006 * dist);
+          col = mix(col, tkSky(normalize(vec3(V.x, 0.02, V.z))), far);
+          alpha = mix(alpha, 1.0, far);
         }
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(col, alpha);
         ${TONE}
       }`,
   });

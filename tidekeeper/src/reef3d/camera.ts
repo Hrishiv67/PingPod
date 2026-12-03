@@ -1,0 +1,210 @@
+/**
+ * The camera's director. Shots are named camera keys (composed per screen shape, the
+ * Truck Tire Pros way); the director cuts to one, glides between two, or follows a
+ * scrubbed path such as the dive. On top it adds the gentle drift of the swell and the
+ * swing of a finger dragging the view, which springs back when let go. It also tells
+ * the water whether the lens is above or below the surface.
+ */
+import * as THREE from "three";
+import { FRAMES, mixViews, POSTER_ASPECT, posterRegime, resolve, sampleKeys, type CameraKey, type Frame, type Vec3, type View } from "./shots.ts";
+import { clamp01, smootherstep } from "./motion.ts";
+import { noise3 } from "./noise.ts";
+import { SURFACE_Y, U } from "./materials.ts";
+import type { Slot } from "./nursery.ts";
+
+const CENTER: Frame = { shift: 0, lift: 0, liftTall: 0, backTall: 1 };
+/** the subject in the top part of a phone screen, with a sheet of UI underneath */
+const TOP: Frame = { shift: 0, lift: 0, liftTall: 0.2, backTall: 1.1 };
+
+const key = (cam: Vec3, tgt: Vec3, fov: number, frame: Frame = CENTER, tall?: CameraKey["tall"]): CameraKey => ({ t: 0, cam, tgt, fov, frame, tall });
+
+export const SHOTS = {
+  /** high over the bay, looking straight down through clear water at the nursery */
+  above: key([-1.0, 17, 1.4], [0.3, 1.2, -1.6], 42, CENTER, { cam: [-1.0, 19, 1.4], tgt: [0.3, 1.2, -1.6], fov: 50 }),
+  /** the coral trees */
+  nursery: key([0.4, 1.75, 5.4], [0.2, 1.6, -1.4], 42, TOP),
+  /** the whole reef, for the lobby and the Reef tab */
+  reef: key([4.5, 3.6, 10.5], [0, 1.4, -4.5], 44, TOP, { cam: [5.5, 4.2, 13.5], tgt: [0, 1.3, -4.5], fov: 56 }),
+  /** where corals go back onto the reef at checkout */
+  outplant: key([-3.4, 1.15, -2.7], [-4.7, 0.4, -4.7], 44, TOP),
+} satisfies Record<string, CameraKey>;
+export type ShotName = keyof typeof SHOTS;
+
+/**
+ * A close shot of one fragment, from outside its tree and off to one side, so the trunk
+ * falls away to the edge of the frame instead of standing right behind it.
+ */
+export function coralShot(slot: Slot, frame: Frame = TOP): CameraKey {
+  const out = new THREE.Vector3(slot.hang.x - slot.anchor.x, 0, slot.hang.z - slot.anchor.z);
+  if (out.lengthSq() < 1e-6) out.set(0, 0, 1);
+  out.normalize();
+  // turn 55 degrees off the line from the trunk, whichever way faces the open water (+z)
+  const a = out.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.95);
+  const b = out.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.95);
+  out.copy(a.z > b.z ? a : b);
+  const h = slot.hang;
+  const cam: Vec3 = [h.x + out.x * 0.72, h.y + 0.16, h.z + out.z * 0.72];
+  return key(cam, [h.x, h.y - 0.02, h.z], 32, frame, { cam: [h.x + out.x * 0.95, h.y + 0.2, h.z + out.z * 0.95], tgt: [h.x, h.y - 0.04, h.z], fov: 40 });
+}
+
+/**
+ * The dive, as one path from 0 (high above the bay) to 1 (your coral): straight down
+ * toward the water, swinging round as it drops through the surface, then level with the
+ * trees and in to the one that's yours.
+ */
+export function diveKeys(mine: CameraKey): CameraKey[] {
+  return [
+    { ...SHOTS.above, t: 0 },
+    { ...key([-5.2, 13, 3.2], [0.3, 1.2, -1.6], 42), t: 0.33, ease: "pass" },
+    { ...key([-4.8, 7.6, 4.8], [0.2, 1.5, -1.5], 44), t: 0.48, ease: "pass" },
+    { ...key([-2.6, 4.6, 6.0], [0.2, 1.6, -1.5], 44), t: 0.64, ease: "pass" },
+    { ...SHOTS.nursery, t: 0.82, ease: "pass" },
+    { ...mine, t: 1 },
+  ];
+}
+
+type Target = CameraKey | (() => CameraKey);
+
+export class Director {
+  /** how much the swell rocks the camera (0 still) */
+  sway = 1;
+  /** called once each time the lens goes down through the surface */
+  onSplash: (() => void) | null = null;
+  private clock = 0;
+  private current: View | null = null;
+  private from: View | null = null;
+  private to: Target | null = null;
+  private start = 0;
+  private dur = 0;
+  private path: CameraKey[] | null = null;
+  private p = 0;
+  private yaw = 0;
+  private pitch = 0;
+  private vYaw = 0;
+  private vPitch = 0;
+  private held = false;
+  private wasUnder = true;
+  private size = new THREE.Vector2();
+  private off = new THREE.Vector3();
+
+  constructor(private camera: THREE.PerspectiveCamera, private renderer: THREE.WebGLRenderer) {}
+
+  /** jump straight to a shot */
+  cut(to: Target) {
+    this.path = null;
+    this.to = to;
+    this.from = null;
+    this.dur = 0;
+  }
+
+  /** glide to a shot over `seconds` */
+  move(to: Target, seconds = 2.4) {
+    this.path = null;
+    this.from = this.current;
+    this.to = to;
+    this.start = this.clock;
+    this.dur = this.from ? seconds : 0;
+  }
+
+  /** follow a path of keys, placed at p (0 to 1) by the caller, e.g. from scroll */
+  scrub(path: CameraKey[], p: number) {
+    this.path = path;
+    this.p = clamp01(p);
+  }
+
+  /** a drag in progress: offsets in radians from the shot */
+  swing(yaw: number, pitch: number) {
+    this.held = true;
+    this.yaw = THREE.MathUtils.clamp(yaw, -0.55, 0.55);
+    this.pitch = THREE.MathUtils.clamp(pitch, -0.22, 0.22);
+  }
+
+  /** the finger lifted: spring back to the shot */
+  letGo() {
+    this.held = false;
+  }
+
+  /** hand the camera back (e.g. to the lab's orbit controls) */
+  release() {
+    this.path = null;
+    this.to = null;
+    this.from = null;
+    this.current = null;
+    this.camera.clearViewOffset();
+  }
+
+  get active() {
+    return !!(this.path || this.to);
+  }
+
+  get moving() {
+    return this.dur > 0 && this.clock - this.start < this.dur;
+  }
+
+  update(dt: number, t: number) {
+    this.clock += dt;
+    this.renderer.getSize(this.size);
+    const w = this.size.x, h = this.size.y;
+    if (w < 2 || h < 2) return;
+    const aspect = w / h;
+    const ref = POSTER_ASPECT[posterRegime(aspect)];
+
+    let v: View;
+    if (this.path) v = sampleKeys(this.path, this.p, ref);
+    else if (this.to) {
+      const target = resolve(typeof this.to === "function" ? this.to() : this.to, ref);
+      v = this.from && this.dur > 0 ? mixViews(this.from, target, smootherstep(clamp01((this.clock - this.start) / this.dur))) : target;
+    } else return;
+    this.current = v;
+
+    // the swing springs back (critically damped) once the finger lifts
+    if (!this.held && dt > 0) {
+      const k = 30, c = 2 * Math.sqrt(k);
+      this.vYaw += (-k * this.yaw - c * this.vYaw) * dt;
+      this.vPitch += (-k * this.pitch - c * this.vPitch) * dt;
+      this.yaw += this.vYaw * dt;
+      this.pitch += this.vPitch * dt;
+    } else if (this.held) this.vYaw = this.vPitch = 0;
+
+    const cam = this.camera;
+    const tgt = new THREE.Vector3(...v.tgt);
+    this.off.set(...v.cam).sub(tgt);
+    const dist = this.off.length();
+    if (this.yaw || this.pitch) {
+      this.off.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
+      const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), this.off).normalize();
+      this.off.applyAxisAngle(right, this.pitch);
+    }
+    cam.position.copy(tgt).add(this.off);
+    // the swell: a slow drift, more of it near the surface
+    if (this.sway > 0) {
+      const a = this.sway * Math.min(0.08, 0.012 * dist) * (1 + 1.5 * Math.max(0, 1 - Math.abs(cam.position.y - SURFACE_Y) / 2.5));
+      cam.position.x += (noise3(t * 0.13, 1.3, 0) - 0.5) * 2 * a;
+      cam.position.y += (noise3(t * 0.11, 4.1, 0) - 0.5) * 1.4 * a;
+      cam.position.z += (noise3(t * 0.12, 7.7, 0) - 0.5) * 2 * a;
+      tgt.y += (noise3(t * 0.09, 9.9, 0) - 0.5) * 0.6 * a;
+    }
+    cam.lookAt(tgt);
+
+    // compose for the poster's shape, then fill this screen the way object-fit: cover does
+    let fov = v.fov, shiftPx: number, liftPx: number;
+    if (aspect > ref) {
+      fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(v.fov) / 2) * (ref / aspect)));
+      shiftPx = v.shift * w;
+      liftPx = v.lift * (aspect / ref) * h;
+    } else {
+      shiftPx = v.shift * (ref / aspect) * w;
+      liftPx = v.lift * h;
+    }
+    cam.fov = fov;
+    cam.aspect = aspect;
+    cam.setViewOffset(w, h, -shiftPx, liftPx, w, h);
+
+    const under = cam.position.y < SURFACE_Y;
+    U.uUnder.value = under ? 1 : 0;
+    if (under && !this.wasUnder) this.onSplash?.();
+    this.wasUnder = under;
+  }
+}
+
+export { FRAMES };

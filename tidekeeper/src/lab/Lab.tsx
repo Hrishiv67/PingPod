@@ -9,6 +9,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { getEngine } from "../reef3d/engine.ts";
 import type { GuestCoral } from "../reef3d/guestCorals.ts";
 import { U } from "../reef3d/materials.ts";
+import { coralShot, diveKeys, SHOTS as CAMERA, type ShotName } from "../reef3d/camera.ts";
+import { attachTouch } from "../reef3d/interact.ts";
 
 const SHOTS: Record<string, { pos: [number, number, number]; target: [number, number, number]; fov?: number }> = {
   nursery: { pos: [0.4, 1.7, 5.2], target: [0.2, 1.6, -1.4] },
@@ -50,7 +52,27 @@ export function Lab() {
     const controls = new OrbitControls(engine.camera, engine.canvas);
     controls.enableDamping = true;
     ctl.current = controls;
+    const mineShot = () => {
+      const slot = engine.world.nursery?.slotOf(400);
+      return slot ? coralShot(slot) : CAMERA.nursery;
+    };
     const shot = (name: string) => {
+      // the app's own shots and the dive go through the director; the rest orbit freely
+      if (name.startsWith("dive-")) {
+        controls.enabled = false;
+        engine.director.scrub(diveKeys(mineShot()), +name.slice(5));
+        engine.renderOnce();
+        return;
+      }
+      if (name.startsWith("cam-")) {
+        controls.enabled = false;
+        const n = name.slice(4);
+        engine.director.cut(n === "mine" ? mineShot() : CAMERA[n as ShotName]);
+        engine.renderOnce();
+        return;
+      }
+      engine.director.release();
+      controls.enabled = true;
       const s = SHOTS[name];
       engine.camera.position.set(...s.pos);
       controls.target.set(...s.target);
@@ -61,6 +83,7 @@ export function Lab() {
     };
     shot("nursery");
     const off = engine.onFrame(() => {
+      if (engine.director.active) return;
       controls.update();
       // underwater when the camera is below the surface
       U.uUnder.value = engine.camera.position.y < 7.2 ? 1 : 0;
@@ -93,6 +116,18 @@ export function Lab() {
         controls.update();
         engine.renderOnce();
       },
+      night: (n: number) => {
+        engine.world.setNight(n);
+        setNight(n);
+        engine.renderOnce();
+      },
+      /** touch my coral, or plankton at a point, as if tapped */
+      tapCoral: () => {
+        const slot = engine.world.nursery?.slotOf(400);
+        if (slot) engine.world.touchCoral(slot.hang, engine.time);
+      },
+      spark: (x: number, y: number, z: number) => engine.world.spark(new THREE.Vector3(x, y, z), engine.time),
+      splash: () => engine.world.splash(engine.time),
       // step the fish forward without real time passing (for screenshots)
       advance: (seconds: number, step = 1 / 30) => {
         const t0 = engine.fixedTime ?? engine.time;
@@ -104,19 +139,11 @@ export function Lab() {
         engine.renderOnce();
       },
     };
-    // tap the water: fish nearby dart away
-    const tap = (e: PointerEvent) => {
-      if (!e.shiftKey) return;
-      const rect = engine.canvas.getBoundingClientRect();
-      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-      const ray = new THREE.Raycaster();
-      ray.setFromCamera(ndc, engine.camera);
-      engine.world.life.scatter(ray.ray.at(5, new THREE.Vector3()), 2.5);
-    };
-    engine.canvas.addEventListener("pointerdown", tap);
+    // taps and swings, as in the app (orbit controls still drag when the director is off)
+    const untouch = attachTouch(engine, engine.director, { canSwing: () => engine.director.active });
     return () => {
       off();
-      engine.canvas.removeEventListener("pointerdown", tap);
+      untouch();
       clearInterval(t);
       controls.dispose();
       engine.detach();

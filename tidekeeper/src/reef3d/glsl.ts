@@ -32,6 +32,8 @@ uniform float uNight;     // 0 day, 1 night
 uniform float uSurfaceY;
 uniform float uFogDensity;
 uniform vec3 uSunDir;
+uniform vec3 uSkySun;
+uniform vec4 uTouch;
 uniform vec3 uWaterUp;
 uniform vec3 uWaterSide;
 uniform vec3 uWaterDown;
@@ -64,8 +66,10 @@ vec3 tkSky(vec3 V) {
   vec3 mid = mix(uAirZenith, vec3(0.62, 0.8, 0.93), 0.5 * (1.0 - uNight));
   vec3 c = mix(uAirHorizon, mid, smoothstep(0.0, 0.2, up));
   c = mix(c, uAirZenith, smoothstep(0.12, 0.85, up));
-  float sun = max(dot(V, normalize(vec3(uSunDir.x, 0.12, uSunDir.z))), 0.0);
-  c += vec3(1.0, 0.62, 0.28) * (pow(sun, 8.0) * 0.55 + pow(sun, 120.0) * 3.0) * (1.0 - uNight);
+  float sun = max(dot(V, uSkySun), 0.0);
+  c += vec3(1.0, 0.62, 0.28) * (pow(sun, 14.0) * 0.4 + pow(sun, 160.0) * 3.0) * (1.0 - uNight);
+  // the moon, and a faint halo round it
+  c += vec3(0.75, 0.82, 1.0) * (smoothstep(0.9993, 0.9996, sun) * 2.2 + pow(sun, 40.0) * 0.12) * uNight;
   return c;
 }
 vec3 tkViewColor(vec3 V) {
@@ -108,4 +112,27 @@ vec3 tkBump(vec3 pos, vec3 nrm, float h, float scale) {
 }
 /** Turn a world-space normal into the view-space normal three.js lights with. */
 vec3 tkToView(vec3 n) { return normalize((viewMatrix * vec4(n, 0.0)).xyz); }
+`;
+
+/**
+ * Trade-wind clouds: low, flat-bottomed and warm where the low sun catches them. Only the
+ * sky dome and the water's reflection of it use this; fog uses the plain sky.
+ */
+export const CLOUDS = /* glsl */ `
+vec3 tkClouds(vec3 V, vec3 c) {
+  if (V.y <= 0.0) return c;
+  vec2 uv = V.xz / (V.y + 0.1) * vec2(0.45, 1.1);
+  float n = tkFbm(vec3(uv * 0.8 + vec2(uTime * 0.003, 0.0), 3.0));
+  float cover = smoothstep(0.5, 0.74, n) * smoothstep(0.015, 0.09, V.y) * (1.0 - smoothstep(0.35, 0.8, V.y));
+  float lit = pow(max(dot(normalize(V), uSkySun), 0.0), 2.0);
+  float base = smoothstep(0.5, 0.62, n);
+  vec3 cc = mix(vec3(0.7, 0.68, 0.76), vec3(1.0, 0.86, 0.68), 0.35 + 0.65 * lit * base);
+  cc = mix(cc, vec3(0.06, 0.08, 0.13), uNight * 0.92);
+  return mix(c, cc, cover * 0.8);
+}
+vec3 tkStars(vec3 V) {
+  vec3 q = floor(V * 260.0);
+  float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  return vec3(0.85, 0.9, 1.0) * step(0.9975, h) * smoothstep(0.05, 0.3, V.y) * uNight * (0.5 + 0.5 * sin(uTime * 2.0 + h * 90.0));
+}
 `;

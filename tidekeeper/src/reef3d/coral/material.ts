@@ -1,7 +1,9 @@
 /**
  * The living-coral surface: tan to golden-brown tissue with the pale growing tips
  * staghorn has, a fine texture of corallites (the cups each polyp sits in), and growth
- * driven per coral from one small uniform array.
+ * driven per coral from one small uniform array. Polyps stand out a little by day and
+ * fully at night; touched, they pull in and the fragment jiggles on its line, then
+ * they open again.
  */
 import * as THREE from "three";
 import { patch } from "../materials.ts";
@@ -26,7 +28,6 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
     uBump: { value: look.bump ?? 1 },
     uPits: { value: look.pits ?? 95 },
     uMine: { value: -1 },
-    uPolyp: { value: 1 },
   };
   const mat = patch(new THREE.MeshStandardMaterial({ roughness: look.roughness ?? 0.82, metalness: 0, envMapIntensity: 0.5 }), {
     key: `coral-${key}${opts.sway ? "-sway" : ""}`,
@@ -64,31 +65,44 @@ export function coralMaterial(look: CoralLook, key: string, opts: { sway?: boole
       float tkFresh = aSpan.y > 0.0 ? 1.0 - smoothstep(0.0, 0.12, tkG - aSpan.y) : 0.0;
       vTip = max(aTip, tkFresh * 0.85) * tkS;
       vId = aId;
-      ${opts.sway ? "transformed += tkTreeSway(transformed, aSway);" : ""}`,
+      ${opts.sway ? "transformed += tkTreeSway(transformed, aSway);" : ""}
+      {
+        // a touch: the fragment jiggles on its line, settling over a second or so
+        float age = uTime - uTouch.w;
+        float near = smoothstep(0.5, 0.1, distance(transformed, uTouch.xyz));
+        transformed += vec3(sin(age * 11.0), sin(age * 7.0) * 0.3, cos(age * 9.0)) * 0.012 * exp(-age * 2.4) * near * step(0.0, age);
+      }`,
     fragmentHead: /* glsl */ `
       uniform vec3 uBase;
       uniform vec3 uTipC;
       uniform float uBump;
       uniform float uPits;
       uniform float uMine;
-      uniform float uPolyp;
       varying float vTip;
-      varying float vId;`,
+      varying float vId;
+      // how far the polyps stand out here: a little by day, fully at night, pulled in
+      // for a few seconds where touched
+      float tkRetract() {
+        float age = uTime - uTouch.w;
+        return smoothstep(0.55, 0.15, distance(vWPos, uTouch.xyz)) * smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.6, 3.2, age));
+      }
+      float tkPolyps() { return (0.35 + 0.65 * uNight) * (1.0 - tkRetract()); }`,
     color: /* glsl */ `
       float tkNear = smoothstep(4.0, 0.6, distance(vWPos, cameraPosition));
       float tkPit = mix(0.5, tkNoise(vWPos * uPits), 0.4 + 0.6 * tkNear);
-      float tkFuzz = abs(vId - uMine) < 0.5 ? uPolyp : 1.0;
+      float tkP = tkPolyps();
       diffuseColor.rgb = mix(uBase, uTipC, smoothstep(0.0, 1.0, vTip));
       diffuseColor.rgb *= 0.86 + 0.24 * tkPit;
-      // at night the polyps open: a soft pale fringe over the whole surface
-      diffuseColor.rgb = mix(diffuseColor.rgb, uTipC * 1.05, uNight * 0.28 * tkFuzz * smoothstep(0.4, 0.9, tkNoise(vWPos * uPits * 1.7)));`,
+      // open polyps: a soft pale fringe over the surface; pulled in, the tissue darkens
+      diffuseColor.rgb = mix(diffuseColor.rgb, uTipC * 1.05, 0.34 * tkP * smoothstep(0.4, 0.9, tkNoise(vWPos * uPits * 1.7)));
+      diffuseColor.rgb *= 1.0 - 0.2 * tkRetract();`,
     fragNormal: /* glsl */ `
       {
         vec3 q = vWPos * uPits;
         float e = 0.4;
         float n0 = tkNoise(q);
         vec3 gr = vec3(tkNoise(q + vec3(e, 0.0, 0.0)) - n0, tkNoise(q + vec3(0.0, e, 0.0)) - n0, tkNoise(q + vec3(0.0, 0.0, e)) - n0);
-        float fuzz = abs(vId - uMine) < 0.5 ? uPolyp : 1.0;
+        float fuzz = tkPolyps();
         float near = smoothstep(4.0, 0.6, distance(vWPos, cameraPosition));
         vec3 wn = normalize(normalize(vWNrm) - gr * 0.9 * uBump * near * (0.6 + 0.4 * fuzz));
         normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
