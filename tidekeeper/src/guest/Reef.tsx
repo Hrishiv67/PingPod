@@ -1,0 +1,103 @@
+import { useState, type CSSProperties } from "react";
+import { stageOf, UNLOCKS } from "../lib/actions.ts";
+import { useNow, useResort } from "../lib/live.ts";
+import { partyOf, pointsOf, seaLife, weekTotal, type Stay } from "../lib/store.ts";
+import type { ReefShot } from "../reef3d/ReefView.tsx";
+import { Icon, type IconName } from "../components/ui.tsx";
+import { useShot } from "./stage.ts";
+import { CORAL_COLOURS } from "./look.ts";
+
+const LIFE: Record<string, { icon: IconName; tone: string }> = {
+  tang: { icon: "fish", tone: "var(--cyan)" },
+  parrot: { icon: "fish", tone: "var(--lime)" },
+  turtle: { icon: "turtle", tone: "var(--gold)" },
+  ray: { icon: "ray", tone: "var(--violet)" },
+  spawning: { icon: "sparkle", tone: "var(--coral)" },
+};
+
+/** The whole reef: the sea life everyone has brought back this week, and your party's corals. */
+export function Reef({ stay }: { stay: Stay }) {
+  const { state } = useResort();
+  const now = useNow();
+  const [focus, setFocus] = useState<ReefShot>({ kind: "shot", name: "reef" });
+  useShot(focus);
+  const { reached, next } = seaLife(state, now);
+  const total = weekTotal(state, now);
+  const from = reached ? UNLOCKS[reached - 1].at : 0;
+  const to = UNLOCKS[reached]?.at ?? from;
+  const party = partyOf(state, stay.partyId);
+  const on = (s: ReefShot) => JSON.stringify(s) === JSON.stringify(focus);
+  const toggle = (s: ReefShot) => setFocus(on(s) ? { kind: "shot", name: "reef" } : s);
+
+  return (
+    <main className="g-screen g-reef">
+      <section className="g-paper" aria-labelledby="week-h">
+        <div className="t-head">
+          <h2 id="week-h" className="t-h">
+            Back this week
+          </h2>
+          <span className="t-count">
+            {reached} of {UNLOCKS.length}
+          </span>
+        </div>
+        {next ? (
+          <div className="r-next">
+            <p>
+              <strong className="num">{next.left}</strong> more good things from anyone at La Sagesse{" "}
+              {next.name === "Coral spawning" ? "and the corals spawn." : `bring back the ${next.name.toLowerCase()}.`}
+            </p>
+            <div className="meter" aria-hidden="true">
+              <div className="meter-fill" style={{ transform: `scaleX(${Math.min(1, (total - from) / Math.max(1, to - from))})` }} />
+            </div>
+          </div>
+        ) : (
+          <p className="r-next">Everything's back. The corals spawn tonight.</p>
+        )}
+
+        <ul className="r-life">
+          {UNLOCKS.map((u, i) => {
+            const back = i < reached;
+            const shot: ReefShot = { kind: "follow", step: u.step };
+            const look = LIFE[u.step];
+            return (
+              <li key={u.step}>
+                <button
+                  type="button"
+                  className={`r-card${back ? " is-back" : i === reached ? " is-next" : ""}${back && on(shot) ? " is-on" : ""}`}
+                  style={{ "--tone": look.tone } as CSSProperties}
+                  disabled={!back}
+                  aria-pressed={back ? on(shot) : undefined}
+                  onClick={() => toggle(shot)}
+                >
+                  <span className="r-icon" aria-hidden="true">
+                    <Icon name={look.icon} size={26} />
+                  </span>
+                  <span className="r-name">{u.name}</span>
+                  <span className="r-state">{back ? (on(shot) ? "Watching" : "Back · see it") : i === reached ? "Next" : "Not yet"}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <h2 className="g-label">Your party's corals</h2>
+        <ul className="r-party">
+          {party.map((p) => {
+            const shot: ReefShot = { kind: "coral", tag: p.tag };
+            return (
+              <li key={p.id}>
+                <button type="button" className={`r-coral${on(shot) ? " is-on" : ""}`} aria-pressed={on(shot)} onClick={() => toggle(shot)}>
+                  <span className="r-dot" style={{ background: CORAL_COLOURS[p.coralColor ?? 0]?.css }} aria-hidden="true" />
+                  <span className="r-coral-name">{p.coralName ?? "Not named yet"}</span>
+                  <span className="r-coral-who">
+                    {p.id === stay.id ? "You" : p.first} · {stageOf(pointsOf(state, p.id)).name}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </main>
+  );
+}

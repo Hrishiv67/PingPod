@@ -1,0 +1,178 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import "../styles/lobby.css";
+import { coralGrowth, UNLOCKS } from "../lib/actions.ts";
+import { ago, formatDay, formatTime } from "../lib/clock.ts";
+import { useNight, useNow, useResort } from "../lib/live.ts";
+import { feed, pointsOf, seaLife, simulateOne } from "../lib/store.ts";
+import { useQr, useTitle, useWakeLock } from "../lib/hooks.ts";
+import { Icon, Wordmark } from "../components/ui.tsx";
+import { sceneMode } from "../reef3d/support.ts";
+import type { ReefShot } from "../reef3d/ReefView.tsx";
+
+// The lobby screen. Nobody touches it: the camera drifts round the reef, cuts to a coral
+// the moment its guest's proof is approved, and goes to meet sea life as it comes back.
+
+const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
+const HOLD = 15_000;
+
+export function Lobby() {
+  const { state } = useResort();
+  const now = useNow(15_000);
+  const night = useNight();
+  const mode = useMemo(sceneMode, []);
+  useWakeLock();
+  useTitle("Lobby · Six Senses La Sagesse");
+  const qr = useQr(`${window.location.origin}/`);
+
+  const corals = useMemo(
+    () =>
+      state.stays
+        .filter((s) => !s.checkedOut && s.coralName)
+        .sort((a, b) => a.tag - b.tag)
+        .slice(0, 120)
+        .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) })),
+    [state],
+  );
+  const { reached, next } = seaLife(state, now);
+  const latest = feed(state, 3);
+
+  // other guests, somewhere on the island (staff can switch this off under Demo)
+  useEffect(() => {
+    if (!state.settings.simulate) return;
+    let timer = 0;
+    const go = () => {
+      timer = window.setTimeout(() => {
+        simulateOne();
+        go();
+      }, 7_000 + Math.random() * 5_000);
+    };
+    go();
+    return () => window.clearTimeout(timer);
+  }, [state.settings.simulate]);
+
+  // the drift: wide reef, the trees, one guest's coral, whatever's back this week
+  const [shot, setShot] = useState<ReefShot>({ kind: "shot", name: "reef" });
+  const [moment, setMoment] = useState<{ shot: ReefShot; title: string; line?: string; id: number } | null>(null);
+  const tags = useRef<number[]>([]);
+  tags.current = corals.filter((c) => c.growth > 0.3).map((c) => c.tag);
+  const life = useRef(reached);
+  life.current = reached;
+  useEffect(() => {
+    let i = 0;
+    const id = window.setInterval(() => {
+      i++;
+      const pool: ReefShot[] = [{ kind: "shot", name: "reef" }, { kind: "shot", name: "nursery" }];
+      const t = tags.current[Math.floor(Math.random() * tags.current.length)];
+      if (t !== undefined) pool.push({ kind: "coral", tag: t });
+      if (life.current > 0) pool.push({ kind: "follow", step: UNLOCKS[Math.floor(Math.random() * life.current)].step });
+      setShot(pool[i % pool.length]);
+    }, HOLD);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // a coral just grew: cut to it
+  const newest = latest[0]?.log.id;
+  const seen = useRef<string | undefined>(newest);
+  useEffect(() => {
+    if (!newest || newest === seen.current) return;
+    seen.current = newest;
+    const { stay, action } = latest[0];
+    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done}`, id: Date.now() });
+  }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // sea life came back: go and meet it
+  const lastLife = useRef(reached);
+  useEffect(() => {
+    const before = lastLife.current;
+    lastLife.current = reached;
+    if (reached <= before) return;
+    const u = UNLOCKS[reached - 1];
+    setMoment({
+      shot: { kind: "follow", step: u.step },
+      title: u.step === "spawning" ? "The corals are spawning" : `${u.name} is back`,
+      line: "Brought back by this week's guests",
+      id: Date.now(),
+    });
+  }, [reached]);
+
+  useEffect(() => {
+    if (!moment) return;
+    const t = window.setTimeout(() => setMoment(null), moment.shot.kind === "follow" ? 12_000 : 7_000);
+    return () => window.clearTimeout(t);
+  }, [moment]);
+
+  return (
+    <main className="lobby">
+      <div className="lobby-stage">
+        {mode === "poster" ? (
+          <div className="g-poster" />
+        ) : (
+          <Suspense fallback={<div className="g-poster" />}>
+            <ReefView corals={corals} mine={null} life={reached} night={night} shot={moment?.shot ?? shot} still={mode === "still"} />
+          </Suspense>
+        )}
+        <div className="lobby-shade" />
+      </div>
+
+      <header className="lobby-head">
+        <Wordmark invert />
+        <p className="lobby-clock">
+          <span className="lobby-time num">{formatTime(now)}</span>
+          <span>{formatDay(now)}</span>
+        </p>
+      </header>
+
+      {moment && (
+        <div className="lobby-moment" key={moment.id} role="status">
+          <p className="lobby-moment-title">{moment.title}</p>
+          {moment.line && <p className="lobby-moment-line">{moment.line}</p>}
+        </div>
+      )}
+
+      <footer className="lobby-foot">
+        <section className="lobby-life" aria-labelledby="lobby-life-h">
+          <h2 id="lobby-life-h" className="lobby-label">
+            Back this week
+          </h2>
+          <ol className="lobby-track">
+            {UNLOCKS.map((u, i) => (
+              <li key={u.step} className={i < reached ? "is-back" : i === reached ? "is-next" : ""}>
+                <span className="lobby-dot" aria-hidden="true">
+                  {i < reached && <Icon name="check" size={14} />}
+                </span>
+                <span>{u.name}</span>
+              </li>
+            ))}
+          </ol>
+          {next && (
+            <p className="lobby-next">
+              <span className="num">{next.left}</span>{" "}
+              {next.name === "Coral spawning" ? "more until the corals spawn" : `more to bring back the ${next.name.toLowerCase()}`}
+            </p>
+          )}
+        </section>
+
+        <section className="lobby-feed-wrap" aria-labelledby="lobby-feed-h">
+          <h2 id="lobby-feed-h" className="lobby-label">
+            Just now
+          </h2>
+          <ol className="lobby-feed" aria-live="polite">
+            {latest.map(({ log, stay, action }) => (
+              <li key={log.id}>
+                <span className="lobby-who">{stay.coralName} grew</span>
+                <span className="lobby-what">
+                  {stay.first} {action.done} · {ago(log.resolvedAt ?? log.at, now)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="lobby-join">
+          {qr ? <img src={qr} alt="QR code to open the app on your phone" /> : <span className="lobby-qr-blank" />}
+          <p className="lobby-join-title">Grow your own coral</p>
+        </section>
+      </footer>
+    </main>
+  );
+}
