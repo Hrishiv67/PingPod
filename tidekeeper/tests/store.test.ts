@@ -17,6 +17,7 @@ import {
   resortNow,
   runAutoApprove,
   scanStation,
+  reefNow,
   seaLife,
   seed,
   sendProof,
@@ -50,12 +51,17 @@ test("the seed is a believable week with a queue for the reef team", () => {
   assert.ok(q.photos.every((l) => l.photoId?.startsWith("sample:")));
 });
 
-test("the seeded week has tang and parrotfish back, with the hawksbill close", () => {
+test("the seeded week has the hawksbill back, with the eagle ray close", () => {
   const s = seed(TWO_PM_GRENADA);
   const life = seaLife(s, TWO_PM_GRENADA);
-  assert.equal(life.reached, 2);
-  assert.equal(life.next?.name, "Hawksbill turtle");
-  assert.equal(life.next?.left, 16);
+  assert.equal(life.reached, 3);
+  assert.equal(life.next?.name, "Spotted eagle ray");
+  assert.equal(life.next?.left, 8);
+  // and the year's planting is well under way
+  const reef = reefNow(s, TWO_PM_GRENADA);
+  assert.equal(reef.planted, 186);
+  assert.ok(reef.year > 0.6 && reef.year < 0.63);
+  assert.ok(reef.week > 0.7 && reef.week < 0.75);
 });
 
 test("growth stages and how grown the coral looks", () => {

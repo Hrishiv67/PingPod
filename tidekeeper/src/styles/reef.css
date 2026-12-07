@@ -936,6 +936,39 @@ h1.g-dive-end {
 
 /* ------------------------------------------------------------------ Reef */
 
+.r-year {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.r-year .t-head {
+  margin-bottom: 0;
+}
+
+.r-year-line {
+  margin: 0;
+  font-size: var(--t-lead);
+  line-height: 1.35;
+}
+
+.r-year-line strong {
+  color: var(--lime);
+  font-weight: 800;
+}
+
+/* the year's meter fills as the timelapse plays, without lagging behind it */
+.r-year .meter-fill {
+  transition: none;
+}
+
+.r-year-go {
+  justify-self: start;
+  gap: 8px;
+}
+
 .r-next {
   display: grid;
   gap: 10px;

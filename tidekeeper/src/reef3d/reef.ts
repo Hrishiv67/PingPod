@@ -1,13 +1,12 @@
 /**
  * The fringing reef around La Sagesse's nursery: limestone outcrops behind and beside
  * the sandy clearing, settled with the corals, fans and sponges of a Grenadian reef,
- * and one flat rock where grown nursery corals are planted back out.
+ * and the rubble patch where grown nursery corals are planted back out (see site.ts).
  */
 import * as THREE from "three";
 import { rng, range, type Rand } from "./motion.ts";
 import { groundY as groundYAt, makeRocks, rockParts, type RockSpot } from "./seabed.ts";
-import { staghorn } from "./coral/branching.ts";
-import { CORAL_TINTS } from "./coral/material.ts";
+import { createSite } from "./site.ts";
 import { barrelSponge, brainCorals, colonyMesh, elkhorn, seaFans, seaRod, spongeMesh, starCorals, tubeSponges, type Colony } from "./coral/library.ts";
 
 export const OUTPLANT: RockSpot = { x: -4.7, z: -4.7, w: 1.25, h: 0.55, d: 1.0, sink: 0.25 };
@@ -133,19 +132,17 @@ export function createReef(small: boolean, seed = 4242) {
     }
   });
 
-  // the outplant site: grown nursery staghorn, fixed upright on a flat rock
-  const outplanted: THREE.Vector3[] = [];
-  for (let tries = 0; tries < 60 && outplanted.length < (small ? 7 : 9); tries++) {
-    const a = r() * Math.PI * 2, rad = Math.sqrt(r()) * 0.75;
-    const x = OUTPLANT.x + Math.cos(a) * rad * OUTPLANT.w, z = OUTPLANT.z + Math.sin(a) * rad * (OUTPLANT.d ?? OUTPLANT.w);
-    const s = surface(ROCKS.indexOf(OUTPLANT), x, z);
-    if (!s || s.n.y < 0.6 || outplanted.some((o) => Math.hypot(o.x - x, o.z - z) < 0.32)) continue;
-    outplanted.push(s.p);
-    const at = new THREE.Matrix4().compose(s.p.clone().setY(s.p.y - 0.01), new THREE.Quaternion().setFromAxisAngle(up, r() * 6), new THREE.Vector3(1, 1, 1));
-    // past guests' corals, in the colours they picked
-    const [base, tip] = CORAL_TINTS[Math.floor(r() * CORAL_TINTS.length)];
-    colonies.push({ branches: staghorn(Math.floor(r() * 1e6), 1.7, false), at, base, tip, sway: 0, radial: small ? 4 : 5, tipLength: 0.025 });
-  }
+  // the restoration site: storm rubble round the old outplant rock, where grown nursery
+  // corals are planted back out over the year
+  const outplantPart = ROCKS.indexOf(OUTPLANT);
+  const heightAt = (x: number, z: number) => {
+    if (Math.hypot(x - OUTPLANT.x, z - OUTPLANT.z) > OUTPLANT.w * 1.15) return groundYAt(x, z);
+    const s = surface(outplantPart, x, z);
+    return s && s.n.y > 0.45 ? s.p.y : groundYAt(x, z);
+  };
+  const avoid = ROCKS.filter((k) => k !== OUTPLANT).map((k) => ({ x: k.x, z: k.z, r: k.w * 0.95 }));
+  const site = createSite(small, heightAt, avoid);
+  group.add(site.group);
 
   const brain = brainCorals(brains.length, small);
   const tint = new THREE.Color();
@@ -173,6 +170,6 @@ export function createReef(small: boolean, seed = 4242) {
   if (sp) group.add(sp);
   parts.forEach((p) => p.dispose());
 
-  return { group, outplanted, counts: { brain: brains.length, star: stars.length, fan: fans.length, colonies: colonies.length, sponges: sponges.length } };
+  return { group, site, counts: { brain: brains.length, star: stars.length, fan: fans.length, colonies: colonies.length, sponges: sponges.length } };
 }
 

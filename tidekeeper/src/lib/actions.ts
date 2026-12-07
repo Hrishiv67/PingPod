@@ -137,6 +137,15 @@ export const UNLOCKS = [
   { step: "spawning", name: "Coral spawning", at: 450 },
 ] as const;
 
+/** How busy a week's reef is (0 to 1): its total as a share of everything it can bring back. */
+export const weekShare = (total: number) => Math.max(0, Math.min(1, total / UNLOCKS[UNLOCKS.length - 1].at));
+
+/**
+ * The year's goal for the restoration site: corals grown on the nursery trees and
+ * planted back out on the rubble patch beside them.
+ */
+export const YEAR_GOAL = 300;
+
 /** How many unlocks a week's total has reached (0 to 5), and the next one. */
 export function unlocksFor(total: number) {
   const reached = UNLOCKS.filter((u) => total >= u.at).length;

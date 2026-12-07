@@ -41,6 +41,22 @@ uniform vec3 uAirHorizon;
 uniform vec3 uAirZenith;
 uniform sampler2D uCaustics;
 uniform float uCausticStrength;
+uniform float uGraze;     // 0 algae everywhere, 1 grazers back and the rock clean
+`;
+
+/**
+ * Algae on hard surfaces facing up. Where grazing fish are missing, a shaggy olive turf
+ * takes the tops of the rock and rubble (and smothers the pink coralline that young
+ * corals settle on); as they come back, it's grazed down.
+ */
+export const ALGAE = /* glsl */ `
+vec3 tkAlgae(vec3 col, vec3 p, vec3 n) {
+  float up = smoothstep(0.1, 0.7, n.y);
+  float shag = 0.45 + 0.55 * smoothstep(0.3, 0.7, tkNoise(p * 3.0 + 7.0));
+  float a = (1.0 - uGraze) * up * shag;
+  vec3 turf = mix(vec3(0.27, 0.29, 0.09), vec3(0.47, 0.42, 0.15), tkNoise(p * 24.0));
+  return mix(col, turf, clamp(a, 0.0, 1.0) * 0.92);
+}
 `;
 
 /**

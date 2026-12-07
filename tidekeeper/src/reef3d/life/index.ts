@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { createSchool, loop, type Path, type School, type SchoolDef } from "./schools.ts";
 import { createTurtle } from "./turtle.ts";
 import { createRay } from "./ray.ts";
+import { makeGardenEels } from "./eels.ts";
 import { rng, range, smootherstep } from "../motion.ts";
 import { U } from "../materials.ts";
 
@@ -29,6 +30,17 @@ const SCHOOLS: SchoolDef[] = [
   ].map(([x, z], i): SchoolDef => ({
     species: "parrot", count: 1, size: [0.32, 0.42], spread: [0, 0, 0], path: loop(x, 1.45 + (i % 2) * 0.2, z, 1.6, 1.1, 0.15, 24 + i * 4, i * 1.7, i % 2 ? 1 : -1), level: 2, wander: 0.2, entry: [x * 2.5, 2.5, -24],
   })),
+];
+
+/**
+ * Fish that make the restoration site home as it fills: juvenile blue chromis hovering
+ * over the young staghorn and diving into it, and a few bicolor damsels guarding patches.
+ */
+const THICKET: SchoolDef[] = [
+  { species: "chromis", count: 16, size: [0.05, 0.07], spread: [0.5, 0.25, 0.5], path: loop(-4.4, 0.75, -4.6, 0.35, 0.3, 0.1, 18), level: 0, hold: 1.4, wander: 0.3, entry: [-4.4, 2.4, -7.5] },
+  { species: "chromis", count: 14, size: [0.05, 0.07], spread: [0.45, 0.22, 0.45], path: loop(-5.7, 0.7, -5.3, 0.3, 0.3, 0.1, 15, 2), level: 0, hold: 1.4, wander: 0.3, entry: [-6.5, 2.2, -8] },
+  { species: "chromis", count: 12, size: [0.05, 0.07], spread: [0.45, 0.2, 0.4], path: loop(-3.3, 0.65, -4.2, 0.3, 0.25, 0.08, 16, 4), level: 0, hold: 1.4, wander: 0.3, entry: [-2.5, 2.2, -7.5] },
+  { species: "sergeant", count: 6, size: [0.08, 0.1], spread: [0.6, 0.15, 0.6], path: loop(-4.9, 0.5, -5.0, 0.8, 0.5, 0.05, 30, 1), level: 0, hold: 1.2, wander: 0.4, entry: [-5, 2, -8] },
 ];
 
 const TURTLE_PATH: Path = loop(0.3, 2.85, -5.0, 8.0, 6.0, 0.45, 84, 0.6);
@@ -90,6 +102,13 @@ export function createLife(small: boolean, spawnFrom: THREE.Vector3[]) {
   group.name = "life";
   const schools: School[] = SCHOOLS.map((d, i) => createSchool(d, small, 1000 + i * 17));
   schools.forEach((s) => group.add(s.mesh));
+  const thicket: School[] = THICKET.map((d, i) => createSchool(d, small, 5000 + i * 23));
+  thicket.forEach((s) => {
+    s.setShare(0, true);
+    group.add(s.mesh);
+  });
+  const eels = makeGardenEels(small);
+  group.add(eels);
 
   const turtle = createTurtle();
   const ray = createRay();
@@ -147,8 +166,22 @@ export function createLife(small: boolean, spawnFrom: THREE.Vector3[]) {
       ray.group.visible = rayIn !== null;
       spawnTarget = level >= 5 ? 1 : 0;
     },
+    /**
+     * How busy the reef is this week (0 to 1): the resident schools fill in from a third
+     * of their number, every good thing anywhere adding to them.
+     */
+    setBusy(x: number, now = false) {
+      const share = 0.3 + 0.7 * Math.max(0, Math.min(1, x));
+      // (not the parrotfish, who come one by one)
+      for (const s of schools) if (s.def.count > 3) s.setShare(share, now);
+    },
+    /** How full the restoration site is (0 to 1): its residents move in as it fills. */
+    setThicket(x: number, now = false) {
+      thicket.forEach((s, i) => s.setShare(Math.max(0, Math.min(1, x * 1.6 - i * 0.12)), now));
+    },
     update(dt: number, t: number) {
       for (const s of schools) s.update(dt, t);
+      for (const s of thicket) s.update(dt, t);
       if (turtleIn !== null) {
         glide(turtle.group, TURTLE_PATH, t, turtleIn, turtleEntry, 2.5);
         turtle.pose(t);
@@ -165,7 +198,7 @@ export function createLife(small: boolean, spawnFrom: THREE.Vector3[]) {
     /** fish near a tapped point dart away, then drift back */
     scatter(p: THREE.Vector3, radius = 1.8) {
       let n = 0;
-      for (const s of schools) n += s.scatter(p, radius);
+      for (const s of [...schools, ...thicket]) n += s.scatter(p, radius);
       return n;
     },
     /** where a newly arrived creature is, for the camera to find it */

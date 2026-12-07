@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { coralGrowth, stageOf, UNLOCKS } from "../lib/actions.ts";
 import { useAutoApprove, useNight, useNow, useResort } from "../lib/live.ts";
-import { pointsOf, scanStation, seaLife, startStay, type State } from "../lib/store.ts";
+import { pointsOf, reefNow, scanStation, startStay, type State } from "../lib/store.ts";
 import { Link, navigate } from "../lib/router.tsx";
 import { Icon, type IconName } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
@@ -135,7 +135,8 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
   const api = useMemo<StageApi>(() => ({ setShot, say }), [say]);
 
   const corals = useMemo(() => sceneCorals(state, me), [state, me]);
-  const life = seaLife(state, now).reached;
+  const reef = reefNow(state, now);
+  const life = reef.life;
 
   // your coral grew: say so, with the stage it reached
   const mineLogs = stay ? state.logs.filter((l) => l.stayId === stay.id) : [];
@@ -208,7 +209,7 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
             <div className="g-poster" />
           ) : (
             <Suspense fallback={<div className="g-poster" />}>
-              <ReefView corals={corals} mine={stay?.tag ?? null} life={life} night={night} shot={moment ?? shot} still={mode === "still"} onCoral={onCoral} />
+              <ReefView corals={corals} mine={stay?.tag ?? null} life={life} year={reef.year} week={reef.week} night={night} shot={moment ?? shot} still={mode === "still"} onCoral={onCoral} />
             </Suspense>
           )}
           <div className="g-stage-shade" />

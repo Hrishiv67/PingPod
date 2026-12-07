@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "../styles/staff.css";
-import { ACTION_BY_ID, PACES, RETAKE_REASONS, STATIONS, UNLOCKS } from "../lib/actions.ts";
+import { ACTION_BY_ID, PACES, RETAKE_REASONS, STATIONS, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { ago, dayKey, formatDay, formatTime, sessionLabel } from "../lib/clock.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { photoSrc } from "../lib/photos.ts";
@@ -18,8 +18,12 @@ import {
   queue,
   resetDemo,
   seaLife,
+  setPlanted,
   setSettings,
+  setWeekTotal,
   simulateOne,
+  WEEK_PRESETS,
+  weekTotal,
   type Log,
   type State,
   type Stay,
@@ -729,6 +733,29 @@ function Demo({ state, now }: { state: State; now: number }) {
           <Button kind="secondary" onClick={() => simulateOne()}>
             Add a guest action
           </Button>
+        </div>
+      </section>
+
+      <section className="staff-block" aria-labelledby="reef-h">
+        <h2 id="reef-h" className="section-head">
+          The reef
+        </h2>
+        <label className="demo-range">
+          <span className="toggle-text">
+            Corals planted this year: <span className="num">{state.season.planted}</span> of {YEAR_GOAL}
+            <small>Fills the restoration site. Press Y on the lobby to play the year from January.</small>
+          </span>
+          <input type="range" min={0} max={YEAR_GOAL} step={1} value={state.season.planted} onChange={(e) => setPlanted(+e.target.value)} />
+        </label>
+        <p className="fine">
+          This week: <span className="num">{weekTotal(state, now)}</span> good things
+        </p>
+        <div className="demo-buttons">
+          {WEEK_PRESETS.map((p) => (
+            <Button key={p.id} kind="secondary" onClick={() => setWeekTotal(p.total)}>
+              {p.label}
+            </Button>
+          ))}
         </div>
       </section>
 

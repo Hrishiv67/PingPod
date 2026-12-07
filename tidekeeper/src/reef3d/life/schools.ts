@@ -76,6 +76,9 @@ export function createSchool(def: SchoolDef, small: boolean, seed: number) {
       panic: 0,
     });
   }
+  // how many of the school are here (the reef fills in as the week goes on)
+  let here = count;
+  mesh.count = here;
   let arrivedAt: number | null = def.level === 0 ? -1e9 : null;
   let shown = def.level === 0;
   const lead = new THREE.Vector3(), ahead = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
@@ -154,6 +157,26 @@ export function createSchool(def: SchoolDef, small: boolean, seed: number) {
       arrivedAt = now ? -1e9 : t;
       if (!now) for (const f of fish) f.pos.copy(entry).add(f.off);
     },
+    /**
+     * Have this share (0 to 1) of the school here. Newcomers swim in from the school's
+     * entry point, quickly, as if they had heard about the place.
+     */
+    setShare(share: number, now = false) {
+      const want = Math.max(0, Math.min(count, Math.round(count * share)));
+      if (want > here && !now) {
+        for (let i = here; i < want; i++) {
+          const f = fish[i];
+          f.pos.copy(entry).add(f.off);
+          f.vel.set(0, 0, 0);
+          f.panic = 0.7;
+        }
+      }
+      here = want;
+      mesh.count = here;
+    },
+    get here() {
+      return here;
+    },
     hide() {
       shown = false;
       mesh.visible = false;
@@ -162,7 +185,7 @@ export function createSchool(def: SchoolDef, small: boolean, seed: number) {
     scatter(p: THREE.Vector3, radius: number) {
       if (!shown) return 0;
       let n = 0;
-      for (const f of fish) {
+      for (const f of fish.slice(0, here)) {
         const d = f.pos.distanceTo(p);
         if (d > radius) continue;
         const k = 1 - d / radius;
@@ -176,13 +199,14 @@ export function createSchool(def: SchoolDef, small: boolean, seed: number) {
     },
     nearest(p: THREE.Vector3) {
       let best = Infinity;
-      for (const f of fish) best = Math.min(best, f.pos.distanceTo(p));
+      for (const f of fish.slice(0, here)) best = Math.min(best, f.pos.distanceTo(p));
       return best;
     },
     centre(out: THREE.Vector3) {
       out.set(0, 0, 0);
-      for (const f of fish) out.add(f.pos);
-      return out.multiplyScalar(1 / Math.max(1, fish.length));
+      const n = Math.max(1, here);
+      for (const f of fish.slice(0, n)) out.add(f.pos);
+      return out.multiplyScalar(1 / n);
     },
   };
 }

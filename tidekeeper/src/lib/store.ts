@@ -3,7 +3,7 @@
 // lands on the other screens through the `storage` event. A live build swaps this file
 // for a database with the same function names.
 
-import { ACTION_BY_ID, ACTIONS, CORAL_NAMES, fitsPace, stationByCode, unlocksFor, UNLOCKS, type Action, type Pace } from "./actions.ts";
+import { ACTION_BY_ID, ACTIONS, CORAL_NAMES, fitsPace, stationByCode, unlocksFor, UNLOCKS, weekShare, YEAR_GOAL, type Action, type Pace } from "./actions.ts";
 import { atHour, dayKey, isNestingSeason, nightAmount, resortClock, sessionHour, sessionLabel } from "./clock.ts";
 import { clearPhotos, deletePhoto } from "./photos.ts";
 
@@ -142,8 +142,11 @@ export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 417, companion
 /** A guest who stayed in July, so /coral/0212 shows a coral that's already on the reef. */
 export const PAST_GUEST = { first: "Marisol", last: "Reyes", tag: 212, coral: "Marley", monthsAgo: 5 };
 
-/** Where the seeded week stands: tang and parrotfish are back, the hawksbill is close. */
-const SEEDED_WEEK = UNLOCKS[2].at - 16;
+/**
+ * Where the seeded week stands: tang, parrotfish and the hawksbill are back, and the
+ * eagle ray is a few good things away (the staff Demo tab can set it to exactly three).
+ */
+const SEEDED_WEEK = UNLOCKS[3].at - 8;
 
 /** A believable week at the resort, generated the same way every time. */
 export function seed(now: number): State {
@@ -525,6 +528,26 @@ export function jumpClock(to: "now" | "day" | "sunset" | "night") {
   setSettings({ clockOffsetMs: to === "now" ? 0 : atHour(real, hour[to]) - real });
 }
 
+/** How many corals have been planted out this year (the staff Year slider). */
+export function setPlanted(n: number) {
+  fresh();
+  commit({ ...state, season: { ...state.season, planted: Math.max(0, Math.min(YEAR_GOAL, Math.round(n))) } });
+}
+
+/** Set this week's total to `total` good things (the staff Demo tab's presets). */
+export function setWeekTotal(total: number) {
+  fresh();
+  const without = weekTotal(state, resortNow()) - state.settings.boost;
+  setSettings({ boost: Math.max(-without, Math.round(total) - without) });
+}
+
+/** The week's presets for filming. */
+export const WEEK_PRESETS = [
+  { id: "start", label: "Start of the week", total: 25 },
+  { id: "ray", label: "Ray 3 away", total: UNLOCKS[3].at - 3 },
+  { id: "all", label: "Everything back", total: UNLOCKS[UNLOCKS.length - 1].at },
+] as const;
+
 /** Bring the next sea life back now. */
 export function nextSeaLife() {
   fresh();
@@ -597,6 +620,16 @@ export function weekTotal(s: State, now: number): number {
 }
 
 export const seaLife = (s: State, now: number) => unlocksFor(weekTotal(s, now));
+
+/**
+ * Where the reef stands: the sea life back this week and how busy it is, and how far the
+ * year's planting has come (corals planted on the restoration site, and its share of the goal).
+ */
+export function reefNow(s: State, now: number) {
+  const total = weekTotal(s, now);
+  const planted = s.season.planted;
+  return { total, life: unlocksFor(total).reached, week: weekShare(total), planted, year: Math.min(1, planted / YEAR_GOAL) };
+}
 
 /** How dark the reef is (0 day to 1 night) at resort time. */
 export const nightOf = (s: State) => nightAmount(resortNow(s));

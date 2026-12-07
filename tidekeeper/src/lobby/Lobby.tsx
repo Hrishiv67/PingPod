@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import "../styles/lobby.css";
-import { coralGrowth, UNLOCKS } from "../lib/actions.ts";
+import { coralGrowth, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { ago, formatDay, formatTime } from "../lib/clock.ts";
 import { useNight, useNow, useResort } from "../lib/live.ts";
-import { feed, pointsOf, seaLife, simulateOne } from "../lib/store.ts";
+import { feed, pointsOf, reefNow, seaLife, simulateOne } from "../lib/store.ts";
+import { lapseCaption, useTimelapse } from "../lib/timelapse.ts";
 import { useQr, useTitle, useWakeLock } from "../lib/hooks.ts";
 import { Icon, Wordmark } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
@@ -34,7 +35,11 @@ export function Lobby() {
     [state],
   );
   const { reached, next } = seaLife(state, now);
+  const reef = reefNow(state, now);
   const latest = feed(state, 3);
+  // now and then the year plays out on the restoration site
+  const lapse = useTimelapse();
+  const cap = lapse.p !== null ? lapseCaption(lapse.p, now, reef.planted) : null;
 
   // other guests, somewhere on the island (staff can switch this off under Demo)
   useEffect(() => {
@@ -57,17 +62,35 @@ export function Lobby() {
   tags.current = corals.filter((c) => c.growth > 0.3).map((c) => c.tag);
   const life = useRef(reached);
   life.current = reached;
+  const busy = useRef(false);
+  busy.current = lapse.running || !!moment;
+  const startLapse = useRef(lapse.start);
+  startLapse.current = lapse.start;
   useEffect(() => {
     let i = 0;
     const id = window.setInterval(() => {
+      if (busy.current) return;
       i++;
-      const pool: ReefShot[] = [{ kind: "shot", name: "reef" }, { kind: "shot", name: "nursery" }];
+      // every eighth turn, the year on the restoration site
+      if (i % 8 === 0) {
+        startLapse.current();
+        return;
+      }
+      const pool: ReefShot[] = [{ kind: "shot", name: "reef" }, { kind: "shot", name: "nursery" }, { kind: "shot", name: "outplant" }];
       const t = tags.current[Math.floor(Math.random() * tags.current.length)];
       if (t !== undefined) pool.push({ kind: "coral", tag: t });
       if (life.current > 0) pool.push({ kind: "follow", step: UNLOCKS[Math.floor(Math.random() * life.current)].step });
       setShot(pool[i % pool.length]);
     }, HOLD);
     return () => window.clearInterval(id);
+  }, []);
+  // staff can start it from the Demo tab, or press Y on the lobby's keyboard
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "y" || e.key === "Y") startLapse.current();
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
   }, []);
 
   // a coral just grew: cut to it
@@ -108,7 +131,16 @@ export function Lobby() {
           <div className="g-poster" />
         ) : (
           <Suspense fallback={<div className="g-poster" />}>
-            <ReefView corals={corals} mine={null} life={reached} night={night} shot={moment?.shot ?? shot} still={mode === "still"} />
+            <ReefView
+              corals={corals}
+              mine={null}
+              life={reached}
+              year={reef.year}
+              week={reef.week}
+              night={night}
+              shot={lapse.running ? { kind: "timelapse", progress: lapse.progress } : (moment?.shot ?? shot)}
+              still={mode === "still"}
+            />
           </Suspense>
         )}
         <div className="lobby-shade" />
@@ -121,6 +153,15 @@ export function Lobby() {
           <span>{formatDay(now)}</span>
         </p>
       </header>
+
+      {cap && !moment && (
+        <div className="lobby-moment lobby-lapse" role="status">
+          <p className="lobby-moment-title">{cap.month}</p>
+          <p className="lobby-moment-line">
+            <span className="num">{cap.planted}</span> corals planted on the reef this year
+          </p>
+        </div>
+      )}
 
       {moment && (
         <div className="lobby-moment" key={moment.id} role="status">
@@ -150,6 +191,17 @@ export function Lobby() {
               {next.name === "Coral spawning" ? "more until the corals spawn" : `more to bring back the ${next.name.toLowerCase()}`}
             </p>
           )}
+        </section>
+
+        <section className="lobby-year" aria-labelledby="lobby-year-h">
+          <h2 id="lobby-year-h" className="lobby-label">
+            This year
+          </h2>
+          <p className="lobby-year-n">
+            <span className="num">{reef.planted}</span>
+            <span className="lobby-year-of"> of {YEAR_GOAL}</span>
+          </p>
+          <p className="lobby-year-line">corals planted on the reef</p>
         </section>
 
         <section className="lobby-feed-wrap" aria-labelledby="lobby-feed-h">

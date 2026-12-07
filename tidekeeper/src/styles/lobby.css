@@ -71,7 +71,7 @@
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.6fr) auto minmax(0, 1fr) auto;
   align-items: end;
   gap: clamp(24px, 3vw, 64px);
   padding: 0 clamp(28px, 4vw, 72px) clamp(24px, 3.4vw, 56px);
@@ -131,6 +131,28 @@
 .lobby-next {
   margin-top: 14px;
   font-size: clamp(1rem, 1.2vw, 1.4rem);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* the year's planting: one big number */
+.lobby-year-n {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 4.4vw, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.lobby-year-of {
+  font-size: 0.4em;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.lobby-year-line {
+  margin-top: 6px;
+  font-size: clamp(0.95rem, 1.1vw, 1.3rem);
   color: rgba(255, 255, 255, 0.86);
 }
 
@@ -216,6 +238,18 @@
   color: var(--ink-2);
 }
 
+/* the timelapse's caption stays up while it plays */
+.lobby-lapse {
+  animation: lobby-lapse 600ms var(--ease) both;
+}
+
+@keyframes lobby-lapse {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
 @keyframes lobby-moment {
   0% {
     opacity: 0;
@@ -239,7 +273,7 @@
 
 @media (max-aspect-ratio: 1/1) {
   .lobby-foot {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
   }
   .lobby-feed-wrap {
     display: none;
@@ -248,6 +282,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lobby-moment,
+  .lobby-lapse,
   .lobby-feed li {
     animation: none;
   }

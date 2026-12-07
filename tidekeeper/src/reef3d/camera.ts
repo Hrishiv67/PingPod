@@ -25,8 +25,8 @@ export const SHOTS = {
   nursery: key([0.4, 1.75, 5.4], [0.2, 1.6, -1.4], 42, TOP),
   /** the whole reef, for the lobby and the Reef tab */
   reef: key([4.4, 3.5, 6.2], [-0.6, 0.7, -8.0], 48, TOP, { cam: [6.6, 2.7, -2.4], tgt: [-0.6, 0.9, -8.6], fov: 60 }),
-  /** where corals go back onto the reef at checkout */
-  outplant: key([-3.4, 1.15, -2.7], [-4.7, 0.4, -4.7], 44, TOP, { cam: [-3.0, 1.5, -4.0], tgt: [-4.8, 0.4, -4.9], fov: 46 }),
+  /** the restoration site, where grown corals are planted back out */
+  outplant: key([-1.2, 1.75, -5.9], [-4.7, 0.3, -4.75], 50, TOP, { cam: [-1.0, 2.3, -6.0], tgt: [-4.7, 0.25, -4.8], fov: 60 }),
 } satisfies Record<string, CameraKey>;
 export type ShotName = keyof typeof SHOTS;
 
@@ -50,6 +50,26 @@ export function coralShot(slot: Slot, frame: Frame = TOP, growth = 0.6): CameraK
   const cam: Vec3 = [h.x + out.x * d, h.y + up, h.z + out.z * d];
   return key(cam, [h.x, h.y + 0.012, h.z], 32, frame, { cam: [h.x + out.x * d * 1.3, h.y + up * 1.25, h.z + out.z * d * 1.3], tgt: [h.x, h.y, h.z], fov: 40 });
 }
+
+/** One colony on the restoration site, from the open-sand side, its tag in the frame. */
+export function siteShot(p: { x: number; y: number; z: number }, growth = 0.7, frame: Frame = TOP): CameraKey {
+  const g = Math.min(1, Math.max(0, growth));
+  // from above and to one side, looking down into the thicket so its neighbours don't
+  // stand in the way
+  const d = 0.55 + 0.35 * g, up = 0.75 + 0.35 * g;
+  const tgt: Vec3 = [p.x + 0.07, p.y + 0.06 + 0.06 * g, p.z + 0.05];
+  return key([p.x + d * 0.62, p.y + up, p.z + d * 0.78], tgt, 40, frame, { cam: [p.x + d * 1.25, p.y + up * 1.7, p.z + d * 1.55], tgt, fov: 50 });
+}
+
+/**
+ * The year on the restoration site, as one slow crane from high over the rubble down to
+ * the edge of the thicket, placed by the caller at p (0 to 1) as the site fills.
+ */
+export const TIMELAPSE: CameraKey[] = [
+  { ...key([-2.0, 5.4, -6.6], [-4.7, 0.2, -4.8], 48, TOP, { cam: [-1.8, 6.4, -6.8], tgt: [-4.7, 0.2, -4.8], fov: 58 }), t: 0 },
+  { ...key([-1.5, 3.3, -6.3], [-4.7, 0.25, -4.8], 49, TOP, { cam: [-1.3, 4.0, -6.4], tgt: [-4.7, 0.25, -4.8], fov: 59 }), t: 0.5, ease: "pass" },
+  { ...SHOTS.outplant, t: 1 },
+];
 
 /**
  * The dive, as one path from 0 (high above the bay) to 1 (your coral): straight down

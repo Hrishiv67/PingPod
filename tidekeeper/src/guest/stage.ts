@@ -12,7 +12,8 @@ export const StageContext = createContext<StageApi>({ setShot: () => {}, say: ()
 
 export const useStage = () => useContext(StageContext);
 
-const keyOf = (s: ReefShot) => (s.kind === "shot" ? s.name : s.kind === "coral" ? `coral-${s.tag}` : s.kind === "follow" ? `follow-${s.step}` : "dive");
+const keyOf = (s: ReefShot) =>
+  s.kind === "shot" ? s.name : s.kind === "coral" ? `coral-${s.tag}` : s.kind === "follow" ? `follow-${s.step}` : s.kind === "planted" ? `planted-${s.spot}` : s.kind;
 
 /** Frame this shot while the screen is up. */
 export function useShot(shot: ReefShot) {

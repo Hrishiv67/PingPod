@@ -5,6 +5,7 @@
  */
 import * as THREE from "three";
 import { makeCausticTexture, setTheme, U } from "./materials.ts";
+import { plantedSpots } from "./site.ts";
 import { makeBackdrop, makeShafts, makeSnow, makeSurface } from "./water.ts";
 import { makeSand, makeSeagrass } from "./seabed.ts";
 import { createReef } from "./reef.ts";
@@ -68,7 +69,7 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
   const sparks = makeSparks(o.small ? 40 : 60);
   scene.add(bubbles.pts, sparks.pts);
 
-  const life = createLife(o.small, [...nurserySlots().map((s) => s.hang), ...reef.outplanted]);
+  const life = createLife(o.small, [...nurserySlots().map((s) => s.hang), ...reef.site.at.slice(0, 48)]);
   scene.add(life.group);
 
   let nursery: NurseryCorals | null = null;
@@ -101,6 +102,17 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
     },
     setCorals,
     setNight,
+    /**
+     * How far the year has come (0 to 1 of its planting goal): the restoration site
+     * fills, the algae is grazed off the rock, and the site's own fish move in.
+     */
+    setYear(fill: number, now = false) {
+      reef.site.setPlanted(plantedSpots(fill));
+      U.uGraze.value = THREE.MathUtils.smoothstep(fill, 0.04, 0.5);
+      life.setThicket(fill, now);
+    },
+    /** How busy this week's reef is (0 to 1). */
+    setBusy: (x: number, now = false) => life.setBusy(x, now),
     /** a finger on a coral: its polyps pull in, it jiggles */
     touchCoral(p: THREE.Vector3, t: number) {
       U.uTouch.value.set(p.x, p.y, p.z, t);

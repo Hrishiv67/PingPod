@@ -36,7 +36,7 @@ export function MyStay({ stay }: { stay: Stay }) {
         {out ? (
           <div className="g-out">
             <p className="g-out-line">
-              {stage.index >= 4 ? `${stay.coralName} is ready for the reef.` : `${stay.coralName} keeps growing in the nursery.`} The marine team plants it here.
+              {stay.coralName} stays on the nursery tree until it's big enough, then the marine team plants it here on the reef. We'll send you its photo.
             </p>
             <Link to={`/coral/${stay.tag}`} className="btn btn-primary btn-wide">
               Follow {stay.coralName}

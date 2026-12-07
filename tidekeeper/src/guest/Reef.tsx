@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from "react";
-import { stageOf, UNLOCKS } from "../lib/actions.ts";
+import { stageOf, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { partyOf, pointsOf, seaLife, weekTotal, type Stay } from "../lib/store.ts";
+import { partyOf, pointsOf, reefNow, seaLife, weekTotal, type Stay } from "../lib/store.ts";
+import { lapseCaption, useTimelapse } from "../lib/timelapse.ts";
 import type { ReefShot } from "../reef3d/ReefView.tsx";
 import { Icon, type IconName } from "../components/ui.tsx";
 import { useShot } from "./stage.ts";
@@ -20,8 +21,11 @@ export function Reef({ stay }: { stay: Stay }) {
   const { state } = useResort();
   const now = useNow();
   const [focus, setFocus] = useState<ReefShot>({ kind: "shot", name: "reef" });
-  useShot(focus);
+  const lapse = useTimelapse(() => setFocus({ kind: "shot", name: "outplant" }));
+  useShot(lapse.running ? { kind: "timelapse", progress: lapse.progress } : focus);
   const { reached, next } = seaLife(state, now);
+  const { planted } = reefNow(state, now);
+  const cap = lapse.p !== null ? lapseCaption(lapse.p, now, planted) : null;
   const total = weekTotal(state, now);
   const from = reached ? UNLOCKS[reached - 1].at : 0;
   const to = UNLOCKS[reached]?.at ?? from;
@@ -32,6 +36,35 @@ export function Reef({ stay }: { stay: Stay }) {
   return (
     <main className="g-screen g-reef">
       <section className="g-paper" aria-labelledby="week-h">
+        <section className="r-year" aria-labelledby="year-h">
+          <div className="t-head">
+            <h2 id="year-h" className="t-h">
+              This year
+            </h2>
+            <span className="t-count">
+              {planted} of {YEAR_GOAL}
+            </span>
+          </div>
+          <p className="r-year-line" aria-live="polite">
+            {cap ? (
+              <>
+                <strong>{cap.month}</strong> · <span className="num">{cap.planted}</span> corals planted
+              </>
+            ) : (
+              <>
+                <strong className="num">{planted}</strong> corals grown on the trees and planted on the reef since January. Fish move in; parrotfish keep the algae off.
+              </>
+            )}
+          </p>
+          <div className="meter" aria-hidden="true">
+            <div className="meter-fill" style={{ transform: `scaleX(${(cap ? cap.planted : planted) / YEAR_GOAL})` }} />
+          </div>
+          <button type="button" className="btn btn-secondary r-year-go" onClick={() => (lapse.running ? lapse.stop() : lapse.start())} aria-pressed={lapse.running}>
+            <Icon name={lapse.running ? "check" : "sparkle"} size={20} />
+            {lapse.running ? "Back to now" : "Watch it build"}
+          </button>
+        </section>
+
         <div className="t-head">
           <h2 id="week-h" className="t-h">
             Back this week

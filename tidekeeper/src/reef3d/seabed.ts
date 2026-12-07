@@ -119,6 +119,7 @@ export function makeRocks(spots: RockSpot[], detail = 12, seed = 21, given?: THR
         float near = smoothstep(14.0, 2.0, distance(vWPos, cameraPosition));
         float coralline = smoothstep(0.6, 0.78, tkNoise(vWPos * 3.5 + 3.0)) * (0.4 + 0.6 * tkNoise(vWPos * 14.0));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.34, 0.44), coralline * 0.3);
+        diffuseColor.rgb = tkAlgae(diffuseColor.rgb, vWPos, normalize(vWNrm));
         diffuseColor.rgb *= 0.78 + 0.36 * mix(0.5, tkNoise(vWPos * 16.0), 0.4 + 0.6 * near);
       }`,
     fragNormal: /* glsl */ `

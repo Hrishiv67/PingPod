@@ -664,3 +664,15 @@
   font-size: var(--t-small);
   color: #44576f;
 }
+
+/* the Year slider on the Demo tab */
+.demo-range {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.demo-range input[type="range"] {
+  width: 100%;
+  accent-color: var(--cyan);
+}

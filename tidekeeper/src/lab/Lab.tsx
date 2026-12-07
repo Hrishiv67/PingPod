@@ -9,7 +9,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { getEngine } from "../reef3d/engine.ts";
 import type { GuestCoral } from "../reef3d/guestCorals.ts";
 import { U } from "../reef3d/materials.ts";
-import { coralShot, diveKeys, SHOTS as CAMERA, type ShotName } from "../reef3d/camera.ts";
+import { coralShot, diveKeys, siteShot, SHOTS as CAMERA, TIMELAPSE, type ShotName } from "../reef3d/camera.ts";
 import { attachTouch } from "../reef3d/interact.ts";
 
 const SHOTS: Record<string, { pos: [number, number, number]; target: [number, number, number]; fov?: number }> = {
@@ -42,6 +42,8 @@ export function Lab() {
   const [night, setNight] = useState(0);
   const [count, setCount] = useState(120);
   const [level, setLevel] = useState(0);
+  const [year, setYear] = useState(0.62);
+  const [busy, setBusy] = useState(0.73);
   const [info, setInfo] = useState("");
   const ctl = useRef<OrbitControls | null>(null);
 
@@ -116,6 +118,30 @@ export function Lab() {
         controls.update();
         engine.renderOnce();
       },
+      /** the year's planting (0 to 1) and this week's busyness (0 to 1) */
+      year: (f: number) => {
+        engine.world.setYear(f, true);
+        setYear(f);
+        engine.renderOnce();
+      },
+      busy: (x: number) => {
+        engine.world.setBusy(x, true);
+        setBusy(x);
+        engine.renderOnce();
+      },
+      /** the timelapse camera at p, and a planted colony's close shot */
+      lapse: (p: number) => {
+        controls.enabled = false;
+        engine.director.scrub(TIMELAPSE, p);
+        engine.renderOnce();
+      },
+      planted: (spot: number, tag = 212) => {
+        controls.enabled = false;
+        const site = engine.world.reef.site;
+        site.setTag(spot, String(tag).padStart(4, "0"));
+        engine.director.cut(siteShot(site.at[spot], site.growthOf(spot)));
+        engine.renderOnce();
+      },
       night: (n: number) => {
         engine.world.setNight(n);
         setNight(n);
@@ -176,6 +202,13 @@ export function Lab() {
 
   useEffect(() => {
     const engine = getEngine();
+    engine.world.setYear(year, true);
+    engine.world.setBusy(busy, true);
+    engine.renderOnce();
+  }, [year, busy]);
+
+  useEffect(() => {
+    const engine = getEngine();
     engine.world.setNight(night);
     engine.renderOnce();
   }, [night]);
@@ -195,6 +228,14 @@ export function Lab() {
         <label>
           Life {level}
           <input type="range" min={0} max={5} step={1} value={level} onChange={(e) => setLevel(+e.target.value)} />
+        </label>
+        <label>
+          Year {year.toFixed(2)}
+          <input type="range" min={0} max={1} step={0.01} value={year} onChange={(e) => setYear(+e.target.value)} />
+        </label>
+        <label>
+          Busy {busy.toFixed(2)}
+          <input type="range" min={0} max={1} step={0.01} value={busy} onChange={(e) => setBusy(+e.target.value)} />
         </label>
         <label>
           Corals {count}

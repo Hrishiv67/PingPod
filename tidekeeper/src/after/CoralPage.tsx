@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { coralGrowth, stageOf } from "../lib/actions.ts";
 import { formatDate, formatMonth, monthsBetween } from "../lib/clock.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { bookReturn, pointsOf, recordCoralVisit, seaLife, stayByTag, stayLogs } from "../lib/store.ts";
+import { bookReturn, PAST_GUEST, pointsOf, recordCoralVisit, reefNow, stayByTag, stayLogs } from "../lib/store.ts";
+import { spotFor } from "../reef3d/siteMath.ts";
 import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
 import { Button, Disclosure, Photo } from "../components/ui.tsx";
@@ -92,7 +93,9 @@ export function CoralPage({ tag }: { tag: number }) {
       .slice(0, 100)
       .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) })),
   ];
-  const shot: ReefShot = c.planted ? { kind: "shot", name: "outplant" } : { kind: "coral", tag: stay.tag };
+  const reef = reefNow(state, now);
+  // planted: its own colony on the restoration site, with its number on a tag beside it
+  const shot: ReefShot = c.planted ? { kind: "planted", spot: spotFor(stay.tag, reef.year, PAST_GUEST.tag), tag: stay.tag } : { kind: "coral", tag: stay.tag };
 
   return (
     <div className="g-app a-page">
@@ -101,7 +104,7 @@ export function CoralPage({ tag }: { tag: number }) {
           <div className="g-poster" />
         ) : (
           <Suspense fallback={<div className="g-poster" />}>
-            <ReefView corals={corals} mine={stay.tag} life={seaLife(state, now).reached} night={0} shot={shot} still={mode === "still"} />
+            <ReefView corals={corals} mine={stay.tag} life={reef.life} year={reef.year} week={reef.week} night={0} shot={shot} still={mode === "still"} />
           </Suspense>
         )}
         <div className="g-stage-shade" />

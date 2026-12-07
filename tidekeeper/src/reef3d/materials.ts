@@ -5,7 +5,7 @@
  * goes first), and an optional hook for its own movement or colour.
  */
 import * as THREE from "three";
-import { BUMP, CAUSTICS, NOISE, WATER_COLOR, WORLD_UNIFORMS } from "./glsl.ts";
+import { ALGAE, BUMP, CAUSTICS, NOISE, WATER_COLOR, WORLD_UNIFORMS } from "./glsl.ts";
 import { rng } from "./motion.ts";
 
 export const SURFACE_Y = 7.2;
@@ -28,6 +28,8 @@ export const U = {
   uAirZenith: { value: new THREE.Color() },
   uCaustics: { value: null as THREE.Texture | null },
   uCausticStrength: { value: 1.5 },
+  /** how well grazed the reef is (0 shaggy algae, 1 clean rock) */
+  uGraze: { value: 1 },
 };
 
 /** Day: clear Caribbean water, turquoise overhead, blue sideways. Night: moonlit. */
@@ -112,6 +114,7 @@ ${NOISE}
 ${WATER_COLOR}
 ${CAUSTICS}
 ${BUMP}
+${ALGAE}
 ${p.fragmentHead ?? ""}
 ${shader.fragmentShader}`
       .replace("#include <color_fragment>", `#include <color_fragment>\n${p.color ?? ""}`)
