@@ -10,6 +10,7 @@ import { getEngine } from "./engine.ts";
 import { coralShot, diveKeys, siteShot, SHOTS, TIMELAPSE, type ShotName } from "./camera.ts";
 import { attachTouch } from "./interact.ts";
 import { damp } from "./motion.ts";
+import { SURFACE_Y } from "./materials.ts";
 import type { CameraKey } from "./shots.ts";
 import type { GuestCoral } from "./guestCorals.ts";
 import type { LifeStep } from "./life/index.ts";
@@ -183,9 +184,14 @@ export default function ReefView(props: ReefViewProps) {
       const p = new THREE.Vector3();
       go(() => {
         engine.world.life.focusOf(step, p);
+        // the turtle and the ray are seen from above (their backs are the pattern), high
+        // enough that the camera clears the reef as they swim over it
         const flat = step === "ray" || step === "turtle";
         const dist = step === "spawning" ? 4 : flat ? 3 : 2.4;
-        return { t: 0, cam: [p.x + dist * 0.45, p.y + dist * (flat ? 0.6 : 0.2), p.z + dist * 0.8], tgt: [p.x, p.y, p.z], fov: 44, frame: { shift: 0, lift: 0, liftTall: 0.2, backTall: 1.1 } };
+        const cam: [number, number, number] = flat
+          ? [p.x + dist * 0.3, Math.min(p.y + dist * 0.95, SURFACE_Y - 1.6), p.z + dist * 0.6]
+          : [p.x + dist * 0.45, p.y + dist * 0.2, p.z + dist * 0.8];
+        return { t: 0, cam, tgt: [p.x, p.y, p.z], fov: 44, frame: { shift: 0, lift: 0, liftTall: 0.2, backTall: 1.1 } };
       }, 2.6);
     }
     engine.renderOnce();

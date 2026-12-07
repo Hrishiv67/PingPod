@@ -122,6 +122,8 @@ export interface SyncHooks {
   set(s: State): void;
   /** the first load from the server: merge in anything only this screen has */
   boot(remote: State, local: State): State;
+  /** the shared reef has loaded (or couldn't be): from now on changes are news */
+  loaded(): void;
 }
 
 /** Connect, load the shared state (or seed it from this screen's), and listen. */
@@ -166,6 +168,8 @@ export async function startSync(hooks: SyncHooks) {
     if (error) {
       console.warn("Live sync is off: the shared reef couldn't be loaded.", error.message);
       client = null;
+      hooks.loaded();
+      hooks.set(hooks.get());
       return;
     }
     rows.push(...(data as Row[]));
@@ -176,11 +180,14 @@ export async function startSync(hooks: SyncHooks) {
     for (const r of rows) known.set(rowKey(r.kind, r.id), JSON.stringify(r.body));
     const merged = hooks.boot(remote, hooks.get());
     ready = true;
+    hooks.loaded();
     hooks.set(merged);
     send(merged);
   } else {
     // nobody has started the shared reef yet: this screen's becomes it
     ready = true;
+    hooks.loaded();
+    hooks.set(hooks.get());
     send(hooks.get());
   }
   flush();

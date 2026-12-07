@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cardFor, stageOf, STAGES, type Action } from "../lib/actions.ts";
+import { cardFor, stageOf, STAGES, stationByCode, type Action } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { cancel, imGoing, pointsOf, todayFor, type Stay, type Suggestion } from "../lib/store.ts";
 import { ACTION_PHOTO, PHOTOS } from "../lib/places.ts";
@@ -110,7 +110,9 @@ function Card({ s, onPhoto, onScan }: { s: Suggestion; onPhoto: Open; onScan: Op
       ? log.reason
       : checker
         ? `${checker.name.split(" ")[0]}${checker.id === "h-rooms" ? " from Housekeeping" : ""} checked`
-        : a.session
+        : log?.status === "grown" && log.station && stationByCode(log.station)
+          ? `Refilled at ${stationByCode(log.station)!.name}`
+          : a.session
           ? `${s.note}${card ? ` · with ${hostFirst(state, card.hostId)}` : ""}`
           : log?.status === "going"
             ? `${a.by} checks`

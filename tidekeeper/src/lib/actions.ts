@@ -133,7 +133,7 @@ export function coralGrowth(points: number): number {
 /** Names to tap when naming a coral: Grenada is the Spice Isle. */
 export const CORAL_NAMES = [
   "Nutmeg", "Cocoa", "Sorrel", "Kai", "Mace", "Clove", "Pearl", "Bonito",
-  "Calla", "Mango", "Saffron", "Coral", "Tamarind", "Marley", "Isla", "Juno",
+  "Calla", "Mango", "Saffron", "Ginger", "Tamarind", "Vanilla", "Isla", "Juno",
 ];
 
 export function suggestNames(seed: number, taken: string[] = []): string[] {

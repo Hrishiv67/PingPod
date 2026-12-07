@@ -305,9 +305,11 @@ function persist(s: State) {
   }
 }
 
-let snapshot = { state, me };
+/** whether this screen has the shared reef yet (always, without live sync) */
+let loaded = !liveSync;
+let snapshot = { state, me, loaded };
 function emit() {
-  snapshot = { state, me };
+  snapshot = { state, me, loaded };
   listeners.forEach((l) => l());
 }
 
@@ -352,6 +354,9 @@ if (typeof window !== "undefined" && liveSync) {
       emit();
     },
     boot: (remote, local) => keepMine(remote, local),
+    loaded: () => {
+      loaded = true;
+    },
   });
 }
 

@@ -17,7 +17,10 @@ const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
 const HOLD = 15_000;
 
 export function Lobby() {
-  const { state } = useResort();
+  const { state, loaded: hasReef } = useResort();
+  // whether the shared reef had loaded as of the last render: the jump when it first
+  // arrives isn't news, so it doesn't get a moment
+  const loaded = useRef(hasReef);
   const now = useNow(15_000);
   const night = useNight();
   const mode = useMemo(sceneMode, []);
@@ -65,7 +68,13 @@ export function Lobby() {
   const busy = useRef(false);
   busy.current = lapse.running || !!moment;
   const startLapse = useRef(lapse.start);
-  startLapse.current = lapse.start;
+  startLapse.current = () => {
+    // the year takes the screen: whatever moment was on gives way
+    setMoment(null);
+    lapse.start();
+  };
+  const lapsing = useRef(false);
+  lapsing.current = lapse.running;
   useEffect(() => {
     let i = 0;
     const id = window.setInterval(() => {
@@ -102,6 +111,8 @@ export function Lobby() {
   useEffect(() => {
     if (!newest || newest === seen.current) return;
     seen.current = newest;
+    // the first load of the shared reef, or the year playing out: the feed updates, quietly
+    if (!loaded.current || lapsing.current) return;
     const { stay, action, log } = latest[0];
     const by = checkedBy(log.hostId);
     setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done}${by ? ` · ${by} checked` : ""}`, id: Date.now() });
@@ -112,7 +123,7 @@ export function Lobby() {
   useEffect(() => {
     const before = lastLife.current;
     lastLife.current = reached;
-    if (reached <= before) return;
+    if (reached <= before || !loaded.current || lapsing.current) return;
     const u = UNLOCKS[reached - 1];
     setMoment({
       shot: { kind: "follow", step: u.step },
@@ -121,6 +132,10 @@ export function Lobby() {
       id: Date.now(),
     });
   }, [reached]);
+
+  useEffect(() => {
+    loaded.current = hasReef;
+  });
 
   useEffect(() => {
     if (!moment) return;
@@ -158,7 +173,7 @@ export function Lobby() {
         </p>
       </header>
 
-      {cap && !moment && (
+      {cap && (
         <div className="lobby-moment lobby-lapse" role="status">
           <p className="lobby-moment-title">{cap.month}</p>
           <p className="lobby-moment-line">
@@ -217,7 +232,8 @@ export function Lobby() {
               <li key={log.id}>
                 <span className="lobby-who">{stay.coralName} grew</span>
                 <span className="lobby-what">
-                  {stay.first} {action.done} · {ago(log.resolvedAt ?? log.at, now)}
+                  {stay.first} {action.done}
+                  {checkedBy(log.hostId) ? ` · ${checkedBy(log.hostId)} checked` : ""} · {ago(log.resolvedAt ?? log.at, now)}
                 </span>
               </li>
             ))}
