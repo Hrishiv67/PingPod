@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { stageOf, STAGES, type Action } from "../lib/actions.ts";
+import { cardFor, stageOf, STAGES, type Action } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { cancel, imGoing, pointsOf, todayFor, type Stay, type Suggestion } from "../lib/store.ts";
 import { ACTION_PHOTO, PHOTOS } from "../lib/places.ts";
@@ -7,7 +7,7 @@ import { Button, Icon, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
 import { iconOf, toneStyle } from "./look.ts";
 import { ProofSheet } from "./Proof.tsx";
-import { ScanSheet } from "./Scan.tsx";
+import { hostFirst, ScanSheet } from "./Scan.tsx";
 
 const READY = STAGES[STAGES.length - 1].at;
 
@@ -56,7 +56,9 @@ function Tile({ action }: { action: Action }) {
 type Open = (a: Action) => void;
 
 function Card({ s, onPhoto, onScan }: { s: Suggestion; onPhoto: Open; onScan: Open }) {
+  const { state } = useResort();
   const { action: a, log } = s;
+  const card = cardFor(a.id);
   let act;
   switch (log?.status) {
     case "grown":
@@ -92,17 +94,27 @@ function Card({ s, onPhoto, onScan }: { s: Suggestion; onPhoto: Open; onScan: Op
           <Button kind="tone" onClick={() => onPhoto(a)}>
             <Icon name="camera" size={18} /> Snap
           </Button>
-        ) : a.proof === "scan" ? (
+        ) : a.proof === "scan" || card ? (
           <Button kind="tone" onClick={() => onScan(a)}>
-            <Icon name="qr" size={18} /> Scan
+            <Icon name="qr" size={18} /> {card ? "Scan card" : "Scan"}
           </Button>
         ) : (
           <Button kind="tone" onClick={() => imGoing(a.id)}>
-            {a.session ? "I'm in" : "Done"}
+            Keep them
           </Button>
         );
   }
-  const line = log?.status === "retake" ? log.reason : a.session ? s.note : log?.status === "going" ? `${a.by} checks` : a.how;
+  const checker = log?.status === "grown" && log.hostId ? state.hosts.find((h) => h.id === log.hostId) : undefined;
+  const line =
+    log?.status === "retake"
+      ? log.reason
+      : checker
+        ? `${checker.name.split(" ")[0]}${checker.id === "h-rooms" ? " from Housekeeping" : ""} checked`
+        : a.session
+          ? `${s.note}${card ? ` · with ${hostFirst(state, card.hostId)}` : ""}`
+          : log?.status === "going"
+            ? `${a.by} checks`
+            : a.how;
   const done = log?.status === "grown";
   return (
     <li className={`t-card${done ? " is-done" : ""}`} style={toneStyle(a)}>
@@ -137,7 +149,9 @@ export function Today({ stay }: { stay: Stay }) {
   const now = useNow();
   const { today, more } = todayFor(state, stay, now);
   const [photo, setPhoto] = useState<Action | null>(null);
-  const [scan, setScan] = useState(false);
+  // the scan sheet: open for a water station (action null) or an outing's card
+  const [scan, setScan] = useState<{ action: Action | null } | null>(null);
+  const openScan = (a: Action) => setScan({ action: a.proof === "scan" ? null : a });
   const [showMore, setShowMore] = useState(false);
   const photoLog = photo ? [...today, ...more].find((s) => s.action.id === photo.id)?.log : undefined;
   const done = today.filter((s) => s.log?.status === "grown").length;
@@ -158,16 +172,16 @@ export function Today({ stay }: { stay: Stay }) {
             {done} of {today.length} done
           </span>
         </div>
-        <Cards list={today} onPhoto={setPhoto} onScan={() => setScan(true)} />
+        <Cards list={today} onPhoto={setPhoto} onScan={openScan} />
         <Button kind="secondary" wide className="t-more" onClick={() => setShowMore(true)}>
           More things to do
         </Button>
       </section>
       <Sheet open={showMore} onClose={() => setShowMore(false)} title="More things to do" tall>
-        <Cards list={more} onPhoto={(a) => fromMore(() => setPhoto(a))} onScan={() => fromMore(() => setScan(true))} />
+        <Cards list={more} onPhoto={(a) => fromMore(() => setPhoto(a))} onScan={(a) => fromMore(() => openScan(a))} />
       </Sheet>
       <ProofSheet action={photo} log={photoLog} onClose={() => setPhoto(null)} />
-      <ScanSheet open={scan} onClose={() => setScan(false)} />
+      <ScanSheet open={!!scan} action={scan?.action} onClose={() => setScan(null)} />
     </main>
   );
 }

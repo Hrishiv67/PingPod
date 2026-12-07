@@ -57,6 +57,27 @@ export const STATIONS = [
 
 export const stationByCode = (code: string) => STATIONS.find((s) => s.code === code.trim().toUpperCase());
 
+/**
+ * Outings are checked by whoever leads them: each host carries a card with a QR code (and
+ * its word printed underneath) and the guest scans it there, at the dive or the workshop.
+ * Being there is the proof, so the coral grows straight away and the host gets the credit.
+ */
+export const HOST_CARDS = [
+  { code: "NURSERY", action: "nursery", hostId: "h-shem" },
+  { code: "MOLINERE", action: "sculptures", hostId: "h-shem" },
+  { code: "EARTHLAB", action: "earth-lab", hostId: "h-nadine" },
+  { code: "MANGROVES", action: "mangroves", hostId: "h-kerry" },
+  { code: "CLEANUP", action: "beach-clean", hostId: "h-kerry" },
+  { code: "TURTLES", action: "turtles", hostId: "h-kerry" },
+] as const;
+
+export const cardByCode = (code: string) => HOST_CARDS.find((c) => c.code === code.trim().toUpperCase());
+export const cardFor = (actionId: string) => HOST_CARDS.find((c) => c.action === actionId);
+
+/** Who checks a thing on the reef team's side: the outing's host, housekeeping, or a Reef Host. */
+export const checkerOf = (actionId: string, pick = 0) =>
+  cardFor(actionId)?.hostId ?? (actionId === "towels" ? "h-rooms" : pick % 2 ? "h-shem" : "h-kerry");
+
 export const ACTION_BY_ID: Record<string, Action> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 export const PACES: { id: Pace; title: string; line: string }[] = [

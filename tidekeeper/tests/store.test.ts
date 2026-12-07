@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ACTION_BY_ID, coralGrowth, stageOf, suggestNames, unlocksFor, UNLOCKS } from "../src/lib/actions.ts";
+import { ACTION_BY_ID, HOST_CARDS, coralGrowth, stageOf, suggestNames, unlocksFor, UNLOCKS } from "../src/lib/actions.ts";
 import { isNestingSeason, nightAmount, sessionLabel } from "../src/lib/clock.ts";
 import { clearPhotos, fitWithin, keepPhoto, MAX_BYTES, MAX_PHOTOS, photoCount, photoSrc } from "../src/lib/photos.ts";
 import {
@@ -16,6 +16,7 @@ import {
   queue,
   resortNow,
   runAutoApprove,
+  scanCode,
   scanStation,
   reefNow,
   seaLife,
@@ -163,8 +164,9 @@ test("towels wait for housekeeping like an outing waits for its host", () => {
   const keep = imGoing("towels")!;
   assert.equal(keep.status, "going");
   assert.ok(queue(getSnapshot().state).sessions.some((l) => l.id === keep.id));
-  approve(keep.id, "h-kerry");
+  approve(keep.id, "h-rooms");
   assert.ok(pointsOf(getSnapshot().state, me.id) >= 1);
+  assert.ok(getSnapshot().state.hosts.some((h) => h.id === "h-rooms" && /Housekeeping/.test(h.post)));
 });
 
 test("experiences wait for a Reef Host, grow twice as much, and can be called off", () => {
@@ -195,6 +197,26 @@ test("Today shows three things for the guest's pace; once-a-stay outings aren't 
   assert.ok(!all.includes("turtles") || isNestingSeason(now) || state.settings.nesting);
   const easy = todayFor(state, { ...stay, pace: "easy" }, now + 86_400_000);
   assert.ok(easy.today.every((x) => !x.action.session), "an easy pace starts with habits");
+});
+
+test("scanning a host's card counts the outing there, credits the host, once", () => {
+  const me = startStay();
+  const before = pointsOf(getSnapshot().state, me.id);
+  const wrong = scanCode("EARTHLAB", "sculptures");
+  assert.deepEqual(wrong, { ok: false, why: "wrong-card", code: "EARTHLAB" });
+  const boat = scanCode("molinere", "sculptures");
+  assert.ok(boat.ok);
+  assert.equal(boat.ok && boat.card, true);
+  assert.equal(boat.ok && boat.log.status, "grown");
+  assert.equal(boat.ok && boat.log.hostId, "h-shem");
+  assert.equal(pointsOf(getSnapshot().state, me.id), before + ACTION_BY_ID.sculptures.growth);
+  assert.deepEqual(scanCode("MOLINERE"), { ok: false, why: "done" });
+  // a card scanned from the camera app (/s/MANGROVES) works without saying which outing
+  const trees = scanCode("MANGROVES");
+  assert.ok(trees.ok && trees.log.hostId === "h-kerry" && trees.log.actionId === "mangroves");
+  // a station still means a refill (already done today in this run)
+  assert.deepEqual(scanCode("BEACH"), { ok: false, why: "done" });
+  for (const c of HOST_CARDS) assert.ok(ACTION_BY_ID[c.action]?.proof === "host", c.code);
 });
 
 test("the demo can bring the next sea life back", () => {

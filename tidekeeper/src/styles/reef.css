@@ -867,8 +867,22 @@ h1.g-dive-end {
   background: var(--paper-2);
 }
 
+.g-proof-photo.is-off {
+  filter: saturate(0.4);
+  opacity: 0.7;
+}
+
 .g-proof-note {
   color: var(--error);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.g-proof-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lime);
   font-size: var(--t-small);
   font-weight: 600;
 }

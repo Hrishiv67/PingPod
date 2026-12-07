@@ -1,6 +1,8 @@
 // Proof photos. A guest's photo is shrunk on the phone to about 480 px and kept under its
 // own storage key, so the shared demo state stays small and every tab can still show it.
-// A live build would upload the same small JPEG to storage and keep only its id.
+// With live sync on, the same small JPEG is uploaded so the other screens can show it.
+
+import { sharedPhotoUrl } from "./sync.ts";
 
 const PREFIX = "tidekeeper-photo-";
 const INDEX = "tidekeeper-photos";
@@ -72,17 +74,24 @@ export function keepPhoto(id: string, dataUrl: string): boolean {
   return true;
 }
 
-/** Where to show a photo from: a kept data URL, or a sample shipped with the app. */
+/**
+ * Where to show a photo from: a sample shipped with the app, the copy kept on this phone,
+ * or (on the other screens, with live sync) the copy uploaded to the shared bucket.
+ */
 export function photoSrc(id: string | undefined): string | null {
   if (!id) return null;
   if (id.startsWith("sample:")) return `/proofs/${id.slice(7)}.jpg`;
   const s = storage();
-  if (!s) return memory.get(id) ?? null;
-  try {
-    return s.getItem(PREFIX + id);
-  } catch {
-    return null;
+  let local: string | null = null;
+  if (!s) local = memory.get(id) ?? null;
+  else {
+    try {
+      local = s.getItem(PREFIX + id);
+    } catch {
+      local = null;
+    }
   }
+  return local ?? sharedPhotoUrl(id);
 }
 
 function dropPhoto(id: string, updateIndex = true) {
@@ -118,4 +127,109 @@ export async function shrinkPhoto(file: Blob, max = MAX_SIDE, quality = 0.74): P
   // a very detailed photo can still come out large: try once more, softer
   if (out.length > MAX_BYTES) out = canvas.toDataURL("image/jpeg", 0.55);
   return out;
+}
+
+// ------------------------------------------------------------------ checks on the phone
+// Before a photo goes to the reef team, the phone looks at it: is there enough light to
+// see anything, is it sharp, and is it a photo someone has sent before. No AI, no
+// network: a few sums over a small grey copy of the picture.
+
+/** Below this average brightness (0–255) a photo is too dark to judge. */
+export const DARK = 38;
+/** Below this edge strength a photo is too blurry (or blank) to judge. */
+export const BLURRY = 7;
+/** Hashes this close (bits out of 64) are the same photo. */
+export const SAME = 6;
+
+/** Average brightness of a grey image (0–255). */
+export const meanLuma = (gray: ArrayLike<number>) => {
+  let t = 0;
+  for (let i = 0; i < gray.length; i++) t += gray[i];
+  return gray.length ? t / gray.length : 0;
+};
+
+/** How sharp a grey image is: the variance of its Laplacian (edges). */
+export function sharpness(gray: ArrayLike<number>, w: number, h: number) {
+  let n = 0, sum = 0, sq = 0;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const v = gray[i - w] + gray[i + w] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
+      sum += v;
+      sq += v * v;
+      n++;
+    }
+  }
+  if (!n) return 0;
+  const mean = sum / n;
+  return sq / n - mean * mean;
+}
+
+/**
+ * A 64-bit difference hash as 16 hex digits: the image squeezed to 9×8, each bit saying
+ * whether a cell is brighter than the one to its right. Re-saved, resized or lightly
+ * edited copies of a photo come out within a few bits of each other.
+ */
+export function dHash(gray: ArrayLike<number>, w: number, h: number) {
+  const cells: number[] = [];
+  for (let cy = 0; cy < 8; cy++) {
+    for (let cx = 0; cx < 9; cx++) {
+      const x0 = Math.floor((cx * w) / 9), x1 = Math.max(x0 + 1, Math.floor(((cx + 1) * w) / 9));
+      const y0 = Math.floor((cy * h) / 8), y1 = Math.max(y0 + 1, Math.floor(((cy + 1) * h) / 8));
+      let t = 0, k = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        t += gray[y * w + x];
+        k++;
+      }
+      cells.push(t / k);
+    }
+  }
+  let hex = "";
+  for (let row = 0; row < 8; row++) {
+    let byte = 0;
+    for (let c = 0; c < 8; c++) byte = (byte << 1) | (cells[row * 9 + c] > cells[row * 9 + c + 1] ? 1 : 0);
+    hex += byte.toString(16).padStart(2, "0");
+  }
+  return hex;
+}
+
+/** How many bits two hashes differ by. */
+export function hamming(a: string, b: string) {
+  let d = 0;
+  for (let i = 0; i < Math.min(a.length, b.length); i += 2) {
+    let x = parseInt(a.slice(i, i + 2), 16) ^ parseInt(b.slice(i, i + 2), 16);
+    while (x) {
+      d += x & 1;
+      x >>= 1;
+    }
+  }
+  return d;
+}
+
+export type PhotoVerdict = { ok: true; hash: string } | { ok: false; hash: string; reason: string };
+
+/** The three checks on a grey image, against the hashes of photos already sent. */
+export function judge(gray: ArrayLike<number>, w: number, h: number, earlier: string[]): PhotoVerdict {
+  const hash = dHash(gray, w, h);
+  if (meanLuma(gray) < DARK) return { ok: false, hash, reason: "Too dark to see. Try again in the light." };
+  if (sharpness(gray, w, h) < BLURRY) return { ok: false, hash, reason: "That one's blurry. Hold still and try again." };
+  if (earlier.some((e) => hamming(e, hash) <= SAME)) return { ok: false, hash, reason: "This photo has been sent before. Take a new one." };
+  return { ok: true, hash };
+}
+
+/** Check a shrunk photo (a JPEG data URL) on the phone (browser only). */
+export async function checkPhoto(dataUrl: string, earlier: string[]): Promise<PhotoVerdict> {
+  const img = new Image();
+  img.src = dataUrl;
+  await img.decode();
+  const { w, h } = fitWithin(img.naturalWidth, img.naturalHeight, 200);
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(img, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+  const gray = new Float32Array(w * h);
+  for (let i = 0; i < gray.length; i++) gray[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+  return judge(gray, w, h, earlier);
 }

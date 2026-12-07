@@ -1,41 +1,85 @@
 import { useEffect, useRef, useState } from "react";
-import { STATIONS } from "../lib/actions.ts";
-import { scanStation, type ScanResult } from "../lib/store.ts";
+import { cardFor, STATIONS, type Action } from "../lib/actions.ts";
+import { sessionLabel } from "../lib/clock.ts";
+import { useResort } from "../lib/live.ts";
+import { scanCode, type ScanResult, type State } from "../lib/store.ts";
 import { Button, Icon, Sheet } from "../components/ui.tsx";
 
-// Refills are proved by being at a water station. Each station has a QR code with a word
-// printed under it. The phone's own camera app opens the code's link (/s/POOL), which
-// counts it; this sheet scans it in the app where the browser can, or takes the word.
+// Being somewhere is the proof for two things. Refills: each water station has a QR code
+// with a word printed under it. Outings: the host who leads it carries a card the same
+// way. The phone's own camera app opens the code's link (/s/POOL), which counts it; this
+// sheet scans it in the app (BarcodeDetector where the browser has it, jsQR on iPhone),
+// or takes the word.
 
 type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 type DetectorCtor = new (o: { formats: string[] }) => Detector;
 
-const Ctor = () => (typeof window !== "undefined" ? ((window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector ?? null) : null);
+const Native = () => (typeof window !== "undefined" ? ((window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector ?? null) : null);
+const hasCamera = () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
-/** The station word in a scanned code: its /s/WORD link, or the word itself. */
+/** The word in a scanned code: its /s/WORD link, or the word itself. */
 export function codeFrom(raw: string) {
   const m = raw.match(/\/s\/([A-Za-z]+)/);
   return (m ? m[1] : raw).trim().toUpperCase();
 }
 
-export const scanMessage = (r: ScanResult) =>
-  r.ok ? "" : r.why === "done" ? "You've refilled today already. Back tomorrow." : r.why === "unknown" ? "That word isn't on a station. Check the sticker." : "Open the app from your room card first.";
+/** A host's first name, from the reef team list. */
+export const hostFirst = (s: State, hostId?: string) => s.hosts.find((h) => h.id === hostId)?.name.split(" ")[0] ?? "the host";
+
+export function scanMessage(r: ScanResult, host = "the host") {
+  if (r.ok) return "";
+  switch (r.why) {
+    case "done":
+      return "That one's counted already. Nice.";
+    case "unknown":
+      return "That word isn't on a station or a card. Check the code.";
+    case "wrong-card":
+      return `That code is for something else. Scan ${host}'s card for this one.`;
+    default:
+      return "Open the app from your room card first.";
+  }
+}
 
 const placeList = STATIONS.map((s) => s.name).join(", ").replace(/, ([^,]*)$/, " or $1");
 
-export function ScanSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Look for a QR code in the camera's picture: the browser's own detector, or jsQR. */
+async function makeReader(): Promise<(v: HTMLVideoElement) => Promise<string | null>> {
+  const D = Native();
+  if (D) {
+    const detector = new D({ formats: ["qr_code"] });
+    return async (v) => (await detector.detect(v).catch(() => []))[0]?.rawValue ?? null;
+  }
+  const { default: jsQR } = await import("jsqr");
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  return async (v) => {
+    if (!v.videoWidth) return null;
+    const k = Math.min(1, 640 / v.videoWidth);
+    canvas.width = Math.round(v.videoWidth * k);
+    canvas.height = Math.round(v.videoHeight * k);
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    return jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" })?.data ?? null;
+  };
+}
+
+/** Scan a water station (no action) or, for an outing, its host's card. */
+export function ScanSheet({ open, action, onClose }: { open: boolean; action?: Action | null; onClose: () => void }) {
+  const { state } = useResort();
   const video = useRef<HTMLVideoElement>(null);
   const [camera, setCamera] = useState(false);
   const [word, setWord] = useState("");
   const [error, setError] = useState("");
-  const canScan = !!Ctor() && typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+  const card = action ? cardFor(action.id) : undefined;
+  const host = hostFirst(state, card?.hostId);
+  const canScan = hasCamera();
 
   const finish = (code: string) => {
-    const r = scanStation(code);
+    const r = scanCode(code, card ? action!.id : undefined);
     if (r.ok) {
       setCamera(false);
       onClose();
-    } else setError(scanMessage(r));
+    } else setError(scanMessage(r, host));
   };
 
   useEffect(() => {
@@ -46,27 +90,25 @@ export function ScanSheet({ open, onClose }: { open: boolean; onClose: () => voi
     }
   }, [open]);
 
-  // the in-app scanner: camera on, look for a code every few frames
+  // the in-app scanner: camera on, look for a code a few times a second
   useEffect(() => {
     if (!camera) return;
-    const D = Ctor();
-    if (!D) return;
     let stream: MediaStream | null = null;
     let stop = false;
-    const detector = new D({ formats: ["qr_code"] });
     (async () => {
       try {
+        const read = await makeReader();
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
         if (stop || !video.current) return;
         video.current.srcObject = stream;
         await video.current.play();
         while (!stop) {
-          const found = await detector.detect(video.current).catch(() => []);
-          if (found[0]?.rawValue) {
-            finish(codeFrom(found[0].rawValue));
+          const raw = await read(video.current).catch(() => null);
+          if (raw) {
+            finish(codeFrom(raw));
             return;
           }
-          await new Promise((r) => setTimeout(r, 250));
+          await new Promise((r) => setTimeout(r, 200));
         }
       } catch {
         setError("The camera didn't open. Type the word instead.");
@@ -79,8 +121,13 @@ export function ScanSheet({ open, onClose }: { open: boolean; onClose: () => voi
     };
   }, [camera]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const title = card ? `Scan ${host}'s card` : "Scan a water station";
+  const how = card
+    ? `${host} brings a Tidekeeper card to ${action!.where ?? "the session"}${action!.session ? ` at ${sessionLabel(action!.session)}` : ""}. Scan it there, with your camera.`
+    : `Find the code on the water station at ${placeList}, and point your camera at it.`;
+
   return (
-    <Sheet open={open} onClose={onClose} title="Scan a water station">
+    <Sheet open={open} onClose={onClose} title={title}>
       <div className="g-proof s-scan">
         {camera ? (
           <div className="s-view">
@@ -92,7 +139,7 @@ export function ScanSheet({ open, onClose }: { open: boolean; onClose: () => voi
             <span className="s-icon" aria-hidden="true">
               <Icon name="qr" size={40} />
             </span>
-            <p>Find the code on the water station at {placeList}, and point your camera at it.</p>
+            <p>{how}</p>
           </div>
         )}
         {canScan && !camera && (
@@ -115,7 +162,7 @@ export function ScanSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 setWord(e.target.value);
                 setError("");
               }}
-              placeholder="POOL"
+              placeholder={card?.code ?? "POOL"}
               autoCapitalize="characters"
               autoComplete="off"
               maxLength={12}

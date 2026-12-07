@@ -3,7 +3,8 @@
 // lands on the other screens through the `storage` event. A live build swaps this file
 // for a database with the same function names.
 
-import { ACTION_BY_ID, ACTIONS, CORAL_NAMES, fitsPace, stationByCode, unlocksFor, UNLOCKS, weekShare, YEAR_GOAL, type Action, type Pace } from "./actions.ts";
+import { liveSync, pushState, startSync } from "./sync.ts";
+import { ACTION_BY_ID, ACTIONS, cardByCode, checkerOf, CORAL_NAMES, fitsPace, stationByCode, STATIONS, unlocksFor, UNLOCKS, weekShare, YEAR_GOAL, type Action, type Pace } from "./actions.ts";
 import { atHour, dayKey, isNestingSeason, nightAmount, resortClock, sessionHour, sessionLabel } from "./clock.ts";
 import { clearPhotos, deletePhoto } from "./photos.ts";
 
@@ -58,6 +59,8 @@ export interface Log {
   reason?: string;
   /** scans: the water station's code */
   station?: string;
+  /** photos: the phone's fingerprint of the picture, so the same photo can't be sent twice */
+  hash?: string;
 }
 
 export interface Settings {
@@ -135,6 +138,7 @@ const HOSTS: Host[] = [
   { id: "h-kerry", name: "Kerry-Ann Joseph", post: "Reef Host, marine team" },
   { id: "h-shem", name: "Shem Charles", post: "Reef Host, snorkel guide" },
   { id: "h-nadine", name: "Nadine Francis", post: "Earth Lab host" },
+  { id: "h-rooms", name: "Marcia Pierre", post: "Housekeeping, Ocean Suites" },
 ];
 
 export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 417, companion: "Jordan", companionCoral: "Sorrel" };
@@ -198,7 +202,8 @@ export function seed(now: number): State {
           logs.push({
             id: uid(), stayId: stay.id, actionId: a.id, at: Math.min(at, now - 5 * MIN), status, growth: a.growth,
             photoId: a.proof === "photo" ? `sample:${a.id}` : undefined,
-            hostId: status === "grown" ? HOSTS[a.id === "earth-lab" ? 2 : Math.floor(r() * 2)].id : undefined,
+            hostId: status === "grown" && a.proof !== "scan" ? checkerOf(a.id, Math.floor(r() * 2)) : undefined,
+            station: status === "grown" && a.proof === "scan" ? STATIONS[Math.floor(r() * STATIONS.length)].code : undefined,
             resolvedAt: status === "grown" ? Math.min(at + (a.proof === "photo" ? 20 : 90) * MIN, now - MIN) : undefined,
           });
         }
@@ -219,7 +224,7 @@ export function seed(now: number): State {
     ["nursery", "refill", "beach-clean", "towels", "sculptures", "refill", "mangroves", "plate"].forEach((id, i) => {
       const a = ACTION_BY_ID[id];
       const at = left - (4.5 - i * 0.55) * DAY;
-      logs.push({ id: uid(), stayId: past.id, actionId: id, at, status: "grown", growth: a.growth, hostId: HOSTS[i % 2].id, resolvedAt: at + 30 * MIN });
+      logs.push({ id: uid(), stayId: past.id, actionId: id, at, status: "grown", growth: a.growth, hostId: a.proof === "scan" ? undefined : checkerOf(id, i), resolvedAt: at + 30 * MIN });
     });
   }
 
@@ -310,6 +315,44 @@ function commit(next: State) {
   state = next;
   persist(state);
   emit();
+  pushState(state);
+}
+
+/**
+ * The shared reef loaded for the first time on this screen: take it, keeping this
+ * screen's own guest (and their party and logs) if the shared copy doesn't have them yet,
+ * on free tag numbers.
+ */
+export function keepMine(remote: State, local: State, mineId: string | null = me): State {
+  const mine = mineId ? local.stays.find((st) => st.id === mineId) : undefined;
+  if (!mine) return remote;
+  if (remote.stays.some((st) => st.id === mine.id)) {
+    // already shared: just add anything this phone did while it was offline or loading
+    const party = new Set(remote.stays.filter((st) => st.partyId === mine.partyId).map((st) => st.id));
+    const extra = local.logs.filter((l) => party.has(l.stayId) && !remote.logs.some((r) => r.id === l.id));
+    return extra.length ? { ...remote, logs: [...remote.logs, ...extra].sort((a, b) => a.at - b.at) } : remote;
+  }
+  const used = new Set(remote.stays.map((st) => st.tag));
+  const ours = local.stays.filter((st) => st.partyId === mine.partyId && !remote.stays.some((r) => r.id === st.id));
+  let tag = DEMO_GUEST.tag;
+  while (ours.some((_, i) => used.has(tag + i))) tag += ours.length;
+  const stays = ours.map((st, i) => (used.has(st.tag) ? { ...st, tag: tag + i, coralSeed: (tag + i) * 37 } : st));
+  const ids = new Set(stays.map((st) => st.id));
+  const parties = local.parties.filter((p) => p.id === mine.partyId && !remote.parties.some((r) => r.id === p.id));
+  const logs = local.logs.filter((l) => ids.has(l.stayId) && !remote.logs.some((r) => r.id === l.id));
+  return { ...remote, parties: [...remote.parties, ...parties], stays: [...remote.stays, ...stays], logs: [...remote.logs, ...logs].sort((a, b) => a.at - b.at) };
+}
+
+if (typeof window !== "undefined" && liveSync) {
+  void startSync({
+    get: () => state,
+    set: (next) => {
+      state = next;
+      persist(state);
+      emit();
+    },
+    boot: (remote, local) => keepMine(remote, local),
+  });
 }
 
 /** Every tab writes the whole state, so start each change from the latest copy on disk. */
@@ -392,7 +435,7 @@ function todays(stayId: string, actionId: string, now: number): Log | undefined 
 }
 
 /** A habit's proof photo, sent to the reef team (or sent again after a retake). */
-export function sendProof(actionId: string, photoId: string): Log | null {
+export function sendProof(actionId: string, photoId: string, hash?: string): Log | null {
   fresh();
   const action = ACTION_BY_ID[actionId];
   if (!me || !action || action.proof !== "photo") return null;
@@ -401,11 +444,11 @@ export function sendProof(actionId: string, photoId: string): Log | null {
   if (before && (before.status === "grown" || before.status === "sent")) return before;
   if (before) {
     if (before.photoId && before.photoId !== photoId) deletePhoto(before.photoId);
-    const next = { ...before, status: "sent" as const, photoId, at: now, reason: undefined, hostId: undefined, resolvedAt: undefined };
+    const next = { ...before, status: "sent" as const, photoId, hash, at: now, reason: undefined, hostId: undefined, resolvedAt: undefined };
     patchLog(before.id, next);
     return next;
   }
-  const log: Log = { id: uid(), stayId: me, actionId, at: now, status: "sent", growth: action.growth, photoId };
+  const log: Log = { id: uid(), stayId: me, actionId, at: now, status: "sent", growth: action.growth, photoId, hash };
   commit({ ...state, logs: [...state.logs, log] });
   return log;
 }
@@ -423,24 +466,45 @@ export function imGoing(actionId: string): Log | null {
   return log;
 }
 
-export type ScanResult = { ok: true; log: Log; station: string } | { ok: false; why: "unknown" | "done" | "no-guest" };
+export type ScanResult =
+  | { ok: true; log: Log; station: string; card: boolean }
+  | { ok: false; why: "unknown" | "done" | "no-guest" | "wrong-card"; code?: string };
 
 /**
- * A water station's code, scanned with the phone's camera (its QR opens /s/POOL) or typed
- * in. Being there is the proof, so the coral grows straight away. Once a day.
+ * A code scanned with the phone's camera (its QR opens /s/POOL) or typed in: a water
+ * station's (a refill, once a day) or a host's card (that outing, once a day or once a
+ * stay). Being there is the proof, so the coral grows straight away. `expect` is the
+ * outing the guest was scanning for, so another outing's card is turned down.
  */
-export function scanStation(code: string): ScanResult {
+export function scanCode(code: string, expect?: string): ScanResult {
   fresh();
   const station = stationByCode(code);
-  if (!station) return { ok: false, why: "unknown" };
+  const card = station ? undefined : cardByCode(code);
+  if (!station && !card) return { ok: false, why: "unknown" };
   if (!me) return { ok: false, why: "no-guest" };
-  const action = ACTIONS.find((a) => a.proof === "scan")!;
+  const action = card ? ACTION_BY_ID[card.action] : ACTIONS.find((a) => a.proof === "scan")!;
+  if (expect && expect !== action.id) return { ok: false, why: "wrong-card", code: (card ?? station)!.code };
   const now = resortNow();
-  if (todays(me, action.id, now)) return { ok: false, why: "done" };
-  const log: Log = { id: uid(), stayId: me, actionId: action.id, at: now, status: "grown", growth: action.growth, resolvedAt: now, station: station.code };
+  const before = card && action.once ? state.logs.find((l) => l.stayId === me && l.actionId === action.id && l.status === "grown") : undefined;
+  const today = todays(me, action.id, now);
+  if (before || today?.status === "grown") return { ok: false, why: "done" };
+  const grownNow = { status: "grown" as const, resolvedAt: now, hostId: card?.hostId, station: (card ?? station)!.code };
+  if (today) {
+    // "I'm going" earlier: the scan confirms it
+    const next = { ...today, ...grownNow, at: now };
+    patchLog(today.id, next);
+    return { ok: true, log: next, station: card ? action.title : station!.name, card: !!card };
+  }
+  const log: Log = { id: uid(), stayId: me, actionId: action.id, at: now, growth: action.growth, ...grownNow };
   commit({ ...state, logs: [...state.logs, log] });
-  return { ok: true, log, station: station.name };
+  return { ok: true, log, station: card ? action.title : station!.name, card: !!card };
 }
+
+/** A water station's code (the old name for scanCode, which also takes host cards). */
+export const scanStation = (code: string) => scanCode(code);
+
+/** Fingerprints of every photo already sent this week, by anyone. */
+export const sentHashes = (s: State) => s.logs.flatMap((l) => (l.hash ? [l.hash] : []));
 
 /** Take back something not yet confirmed. */
 export function cancel(logId: string) {
@@ -510,7 +574,7 @@ export function runAutoApprove(): number {
   const now = resortNow();
   const due = new Set(dueForAutoApprove(state, now));
   if (!due.size) return 0;
-  commit({ ...state, logs: state.logs.map((l) => (due.has(l.id) ? { ...l, status: "grown", hostId: HOSTS[0].id, resolvedAt: now } : l)) });
+  commit({ ...state, logs: state.logs.map((l) => (due.has(l.id) ? { ...l, status: "grown", hostId: checkerOf(l.actionId), resolvedAt: now } : l)) });
   return due.size;
 }
 
@@ -574,7 +638,7 @@ export function simulateOne(random: () => number = Math.random): Log | null {
   const pending = state.logs.filter((l) => (l.status === "sent" || l.status === "going") && l.stayId !== me && !isLive(l.stayId));
   if (pending.length > 5 || (pending.length > 0 && random() < 0.25)) {
     const l = pending[Math.floor(random() * pending.length)];
-    approve(l.id, HOSTS[Math.floor(random() * HOSTS.length)].id);
+    approve(l.id, checkerOf(l.actionId, Math.floor(random() * 2)));
     return state.logs.find((x) => x.id === l.id) ?? null;
   }
   const guests = state.stays.filter((s) => !s.live && !s.checkedOut);
@@ -589,7 +653,8 @@ export function simulateOne(random: () => number = Math.random): Log | null {
       id: uid(), stayId: stay.id, actionId: a.id, at: now, growth: a.growth,
       status: checked ? "grown" : a.proof === "photo" ? "sent" : "going",
       photoId: a.proof === "photo" ? `sample:${a.id}` : undefined,
-      hostId: checked ? HOSTS[Math.floor(random() * HOSTS.length)].id : undefined,
+      hostId: checked && a.proof !== "scan" ? checkerOf(a.id, Math.floor(random() * 2)) : undefined,
+      station: checked && a.proof === "scan" ? STATIONS[Math.floor(random() * STATIONS.length)].code : undefined,
       resolvedAt: checked ? now : undefined,
     };
     commit({ ...state, logs: [...state.logs, log] });

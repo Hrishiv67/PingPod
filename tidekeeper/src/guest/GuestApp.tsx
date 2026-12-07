@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { coralGrowth, stageOf, UNLOCKS } from "../lib/actions.ts";
 import { useAutoApprove, useNight, useNow, useResort } from "../lib/live.ts";
-import { pointsOf, reefNow, scanStation, startStay, type State } from "../lib/store.ts";
+import { pointsOf, reefNow, scanCode, startStay, type State } from "../lib/store.ts";
 import { Link, navigate } from "../lib/router.tsx";
 import { Icon, type IconName } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
@@ -171,12 +171,12 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
     return () => window.clearTimeout(t);
   }, [life]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // a water station's code, opened from the phone's camera
+  // a water station's code or a host's card, opened from the phone's camera
   const scanned = useRef(false);
   useEffect(() => {
     if (!scan || !stay || scanned.current) return;
     scanned.current = true;
-    const r = scanStation(scan);
+    const r = scanCode(scan);
     navigate("/", { replace: true });
     if (!r.ok) say(scanMessage(r));
   }, [scan, stay]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "../styles/staff.css";
-import { ACTION_BY_ID, PACES, RETAKE_REASONS, STATIONS, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
+import { ACTION_BY_ID, HOST_CARDS, PACES, RETAKE_REASONS, STATIONS, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { ago, dayKey, formatDay, formatTime, sessionLabel } from "../lib/clock.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { photoSrc } from "../lib/photos.ts";
@@ -251,6 +251,11 @@ function PhotoCard({
         <p className="pq-what">{action.title}</p>
         <Who stay={stay} at={log.at} now={now} />
         <p className="pq-snap">{action.snap}</p>
+        {log.hash && (
+          <p className="pq-checked">
+            <Icon name="check" size={14} /> Checked on the phone: bright, sharp, not sent before
+          </p>
+        )}
         {retake ? (
           <div className="pq-reasons" role="group" aria-label="Why it needs a retake">
             {RETAKE_REASONS.map((r) => (
@@ -611,6 +616,22 @@ function Program() {
         </section>
       </div>
 
+      <section className="staff-block" aria-labelledby="honest-h">
+        <h2 id="honest-h" className="section-head">
+          How it stays honest
+        </h2>
+        <ul className="staff-plain">
+          <li>A fragment needs months on the tree. The marine team plants a guest's coral when it's big enough, then sends them its photo.</li>
+          <li>The fish on screen show the week's shared goal, not a fish count.</li>
+          <li>
+            Nobody just taps "done". Refills are scanned at the water station, outings with the host's card, towels by housekeeping. The rest is a photo
+            the phone checks first (light, focus, not sent before) and a Reef Host approves in two taps.
+          </li>
+          <li>What it takes: four station stickers, six host cards, one lobby screen and a web app. No download, and it runs on the Earth Lab team that's already there.</li>
+          <li>Pilot for a year and measure refills, towel reuse, how many guests join, and how many come back direct to see their coral.</li>
+        </ul>
+      </section>
+
       <section className="staff-block" aria-labelledby="partners-h">
         <h2 id="partners-h" className="section-head">
           Proposed partners
@@ -653,13 +674,13 @@ function Program() {
 // ------------------------------------------------------------------ demo controls
 
 /** A water station's sticker: its code, and the word under it for when a camera can't read it. */
-function StationCode({ code, name }: { code: string; name: string }) {
+function StationCode({ code, name, what = "the water station at" }: { code: string; name: string; what?: string }) {
   const url = `${window.location.origin}/s/${code}`;
   const qr = useQr(url, 360);
   return (
     <li className="station">
-      {qr ? <img src={qr} alt={`QR code for the water station at ${name}`} /> : <span className="station-blank" />}
-      <span className="station-word">{code}</span>
+      {qr ? <img src={qr} alt={`QR code for ${what} ${name}`} /> : <span className="station-blank" />}
+      <span className={`station-word${code.length > 7 ? " is-long" : ""}`}>{code}</span>
       <a href={url} className="station-name">
         {name.replace(/^the /, "")}
       </a>
@@ -767,6 +788,26 @@ function Demo({ state, now }: { state: State; now: number }) {
         <ul className="stations">
           {STATIONS.map((s) => (
             <StationCode key={s.code} code={s.code} name={s.name} />
+          ))}
+        </ul>
+      </section>
+
+      <section className="staff-block" aria-labelledby="cards-h">
+        <h2 id="cards-h" className="section-head">
+          Host cards
+        </h2>
+        <p className="fine">
+          Each host carries the card for their outing. Guests scan it there, so the coral grows on the spot and the host gets the credit. A real
+          build would change the word each day, so a photo of the card won't work tomorrow.
+        </p>
+        <ul className="stations">
+          {HOST_CARDS.map((c) => (
+            <StationCode
+              key={c.code}
+              code={c.code}
+              name={`${state.hosts.find((h) => h.id === c.hostId)?.name.split(" ")[0] ?? "Host"} · ${ACTION_BY_ID[c.action].title}`}
+              what="the host card for"
+            />
           ))}
         </ul>
       </section>

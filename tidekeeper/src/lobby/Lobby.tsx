@@ -93,14 +93,18 @@ export function Lobby() {
     return () => window.removeEventListener("keydown", k);
   }, []);
 
+  // the host who checked it gets the credit, on the big screen
+  const checkedBy = (hostId?: string) => state.hosts.find((h) => h.id === hostId)?.name.split(" ")[0];
+
   // a coral just grew: cut to it
   const newest = latest[0]?.log.id;
   const seen = useRef<string | undefined>(newest);
   useEffect(() => {
     if (!newest || newest === seen.current) return;
     seen.current = newest;
-    const { stay, action } = latest[0];
-    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done}`, id: Date.now() });
+    const { stay, action, log } = latest[0];
+    const by = checkedBy(log.hostId);
+    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done}${by ? ` · ${by} checked` : ""}`, id: Date.now() });
   }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // sea life came back: go and meet it

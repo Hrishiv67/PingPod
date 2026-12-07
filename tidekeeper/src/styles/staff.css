@@ -458,6 +458,15 @@
   color: var(--ink-2);
 }
 
+.pq-checked {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--lime);
+  font-size: var(--t-label);
+  font-weight: 600;
+}
+
 .pq-act,
 .pq-reasons {
   display: flex;
@@ -657,12 +666,20 @@
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 1.25rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.station-word.is-long {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
 }
 
 .station-name {
   font-size: var(--t-small);
   color: #44576f;
+  text-align: center;
+  line-height: 1.3;
 }
 
 /* the Year slider on the Demo tab */
