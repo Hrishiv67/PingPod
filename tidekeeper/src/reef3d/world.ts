@@ -13,6 +13,7 @@ import { makeTrees, nurserySlots } from "./nursery.ts";
 import { createLife } from "./life/index.ts";
 import { makeNurseryCorals, type GuestCoral, type NurseryCorals } from "./guestCorals.ts";
 import { makeBubbles, makeSparks } from "./fx.ts";
+import { noPause, type Pause } from "./slices.ts";
 
 const DAY_SUN = new THREE.Vector3(0.55, 0.13, 0.83).normalize();
 const MOON = new THREE.Vector3(0.3, 0.38, 0.88).normalize();
@@ -45,11 +46,13 @@ export interface WorldOptions {
   small: boolean;
 }
 
-export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
+export async function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions, pause: Pause = noPause) {
   U.uCaustics.value = makeCausticTexture(o.small ? 256 : 384, 6);
+  await pause();
   const scene = new THREE.Scene();
   const envRT = waterEnvironment(renderer);
   scene.environment = envRT.texture;
+  await pause();
 
   const sun = new THREE.DirectionalLight("#fff1d6", 2.6);
   sun.position.copy(U.uSunDir.value).multiplyScalar(20);
@@ -60,17 +63,24 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
   scene.add(makeSurface());
   scene.add(makeShafts(o.small ? 14 : 22));
   scene.add(makeSnow(o.small ? 700 : 1400));
-  scene.add(makeSand(110, o.small ? 130 : 180));
-  const reef = createReef(o.small);
+  await pause();
+  const ground = makeSand(110, o.small ? 130 : 180);
+  scene.add(ground);
+  await pause();
+  const reef = await createReef(o.small, undefined, pause);
   scene.add(reef.group);
-  scene.add(makeSeagrass({ x: [-14, -3.5], z: [-1, 9] }, o.small ? 1600 : 3200));
-  scene.add(makeTrees());
+  await pause();
+  const seagrass = makeSeagrass({ x: [-14, -3.5], z: [-1, 9] }, o.small ? 1600 : 3200);
+  const trees = makeTrees();
+  scene.add(seagrass, trees);
+  await pause();
   const bubbles = makeBubbles(o.small ? 90 : 140);
   const sparks = makeSparks(o.small ? 40 : 60);
   scene.add(bubbles.pts, sparks.pts);
 
   const life = createLife(o.small, [...nurserySlots().map((s) => s.hang), ...reef.site.at.slice(0, 48)]);
   scene.add(life.group);
+  await pause();
 
   let nursery: NurseryCorals | null = null;
   const setCorals = (corals: GuestCoral[]) => {
@@ -97,6 +107,10 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
     scene,
     reef,
     life,
+    /** what a tap can land on (the nursery's corals are added as they change) */
+    pickables: [reef.group, trees, seagrass] as THREE.Object3D[],
+    /** the sand: it stops a tap going through the floor */
+    ground: ground as THREE.Object3D,
     get nursery() {
       return nursery;
     },
@@ -127,4 +141,4 @@ export function createWorld(renderer: THREE.WebGLRenderer, o: WorldOptions) {
     },
   };
 }
-export type World = ReturnType<typeof createWorld>;
+export type World = Awaited<ReturnType<typeof createWorld>>;

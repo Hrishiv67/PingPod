@@ -48,6 +48,7 @@ interface Fish {
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
+const along = new THREE.Vector3();
 
 export function createSchool(def: SchoolDef, small: boolean, seed: number) {
   const r = rng(seed);
@@ -196,6 +197,22 @@ export function createSchool(def: SchoolDef, small: boolean, seed: number) {
         n++;
       }
       return n;
+    },
+    /**
+     * The nearest of the school a pointer's ray passes close to: how far along the ray,
+     * or null. `reach` is how wide a finger is, as a slope (0.03 is about 2 degrees).
+     */
+    hit(ray: THREE.Ray, reach: number) {
+      if (!shown || !mesh.visible) return null;
+      let best: number | null = null;
+      for (let i = 0; i < here; i++) {
+        const f = fish[i];
+        const d = along.subVectors(f.pos, ray.origin).dot(ray.direction);
+        if (d <= 0.1) continue;
+        const r = Math.max(f.size * 1.3, d * reach);
+        if (ray.distanceSqToPoint(f.pos) < r * r && (best === null || d < best)) best = d;
+      }
+      return best;
     },
     nearest(p: THREE.Vector3) {
       let best = Infinity;

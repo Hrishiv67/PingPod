@@ -8,7 +8,7 @@ import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
 import { Button, Disclosure, Photo } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
-import type { ReefShot } from "../reef3d/ReefView.tsx";
+import type { ReefShot } from "../reef3d/shot.ts";
 import { tagLabel } from "../guest/stage.ts";
 
 // After the stay: the guest's coral, grown by the months since they left. It keeps

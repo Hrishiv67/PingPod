@@ -16,6 +16,7 @@ import { range, rng } from "./motion.ts";
 import { SITE_SPOTS, spotGrowth } from "./siteMath.ts";
 export { MARLEY_SPOT, plantedSpots, SITE_SPOTS, spotGrowth } from "./siteMath.ts";
 import { makeTag } from "./nursery.ts";
+import { noPause, type Pause } from "./slices.ts";
 
 /** The patch of rubble: an ellipse round the old outplant rock. */
 export const SITE = { x: -4.55, z: -4.85, rx: 2.4, rz: 1.65 };
@@ -74,7 +75,7 @@ function rubbleGeometry() {
   return g;
 }
 
-export function createSite(small: boolean, heightAt: (x: number, z: number) => number, avoid: { x: number; z: number; r: number }[]) {
+export async function createSite(small: boolean, heightAt: (x: number, z: number) => number, avoid: { x: number; z: number; r: number }[], pause: Pause = noPause) {
   const spots = siteSpots(avoid);
   const at = spots.map((s) => new THREE.Vector3(s.x, heightAt(s.x, s.z) - 0.015, s.z));
   const group = new THREE.Group();
@@ -82,14 +83,16 @@ export function createSite(small: boolean, heightAt: (x: number, z: number) => n
 
   // the corals
   const out = emptyTubes();
-  spots.forEach((s, i) => {
+  for (let i = 0; i < spots.length; i++) {
+    const s = spots[i];
     const m = new THREE.Matrix4().compose(
       at[i],
       new THREE.Quaternion().setFromEuler(new THREE.Euler(range(rng(s.seed), -0.12, 0.12), s.turn, range(rng(s.seed + 1), -0.12, 0.12))),
       new THREE.Vector3(1, 1, 1),
     );
     tubes(staghorn(s.seed, s.size, false), out, { radial: small ? 4 : 5, id: i, transform: m, tipLength: 0.025 });
-  });
+    await pause();
+  }
   const geo = toGeometry(out);
   const { mat, uniforms } = coralMaterial({ base: "#a8743a", tip: "#ebdcbc", bump: 1, pits: 200, roughness: 0.78 }, "site", { tint: true });
   spots.forEach((s, i) => {
@@ -186,6 +189,18 @@ export function createSite(small: boolean, heightAt: (x: number, z: number) => n
     get planted() {
       return Math.max(0, shown);
     },
+    /** the planted colony nearest a point, if one is within a hand's reach */
+    nearestPlanted(p: THREE.Vector3) {
+      let best: number | null = null, bd = 0.45;
+      for (let i = 0; i < Math.min(at.length, Math.ceil(shown)); i++) {
+        const d = Math.hypot(at[i].x - p.x, at[i].z - p.z);
+        if (d < bd) {
+          bd = d;
+          best = i;
+        }
+      }
+      return best;
+    },
     /** plant the site up to n spots (fractional) */
     setPlanted(n: number) {
       n = Math.max(0, Math.min(SITE_SPOTS, n));
@@ -222,4 +237,4 @@ export function createSite(small: boolean, heightAt: (x: number, z: number) => n
     },
   };
 }
-export type Site = ReturnType<typeof createSite>;
+export type Site = Awaited<ReturnType<typeof createSite>>;

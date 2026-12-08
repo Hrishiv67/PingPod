@@ -5,7 +5,8 @@ import { pointsOf, reefNow, scanCode, startStay, type State } from "../lib/store
 import { Link, navigate } from "../lib/router.tsx";
 import { Icon, type IconName } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
-import type { ReefShot } from "../reef3d/ReefView.tsx";
+import { shotFor, type PickInfo, type ReefShot } from "../reef3d/shot.ts";
+import { FieldCard } from "../components/FieldCard.tsx";
 import { StageContext, type StageApi } from "./stage.ts";
 import { Dive, HowItWorks, NameCoral, PickPace } from "./Arrival.tsx";
 import { Today } from "./Today.tsx";
@@ -181,14 +182,26 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
     if (!r.ok) say(scanMessage(r));
   }, [scan, stay]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onCoral = useCallback(
-    (tag: number) => {
-      const who = state.stays.find((s) => s.tag === tag);
-      if (!who?.coralName) return;
-      say(who.coralName, who.id === me ? "Yours" : `${who.first}'s coral`);
+  // tap anything on the reef: the field guide says what it is, and the camera goes to it
+  const [pick, setPick] = useState<PickInfo | null>(null);
+  const onPick = useCallback(
+    (p: PickInfo) => {
+      setPick(p);
+      if (intro !== "done") return;
+      const s = shotFor(p);
+      if (s) setMoment(s);
     },
-    [state.stays, me, say],
+    [intro],
   );
+  const closePick = useCallback(() => {
+    setPick(null);
+    setMoment((m) => (m && (m.kind === "point" || (m.kind === "follow" && m.school !== undefined) || m.kind === "coral") ? null : m));
+  }, []);
+  useEffect(() => {
+    if (!pick) return;
+    const t = window.setTimeout(closePick, 12_000);
+    return () => window.clearTimeout(t);
+  }, [pick, closePick]);
 
   let screen = null;
   if (stay) {
@@ -209,7 +222,7 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
             <div className="g-poster" />
           ) : (
             <Suspense fallback={<div className="g-poster" />}>
-              <ReefView corals={corals} mine={stay?.tag ?? null} life={life} year={reef.year} week={reef.week} night={night} shot={moment ?? shot} still={mode === "still"} onCoral={onCoral} />
+              <ReefView corals={corals} mine={stay?.tag ?? null} life={life} year={reef.year} week={reef.week} night={night} shot={moment ?? shot} still={mode === "still"} onPick={onPick} look={path === "/reef" ? "free" : "swing"} />
             </Suspense>
           )}
           <div className="g-stage-shade" />
@@ -221,6 +234,7 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
             {caption.line && <p className="g-caption-line">{caption.line}</p>}
           </div>
         )}
+        {pick && <FieldCard key={`${pick.id}-${pick.at.join()}`} pick={pick} me={me} onClose={closePick} className="g-field-card" />}
         {screen}
         {intro === "done" && <Tabs path={path} />}
       </div>

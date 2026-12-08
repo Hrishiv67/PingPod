@@ -1,5 +1,6 @@
 /* The lobby screen: a TV in landscape, seen from across the room. The reef fills it;
-   white type sits on the darker water at the top and bottom. Nothing to touch. */
+   white type sits on the darker water at the top and bottom. On a touch screen (or in
+   the studio) a tap on anything brings up its field-guide card. */
 
 .lobby {
   position: fixed;
@@ -286,4 +287,24 @@
   .lobby-feed li {
     animation: none;
   }
+}
+
+/* the field guide, under the wordmark; sized for across the room */
+.lobby-field {
+  position: absolute;
+  z-index: 5;
+  top: clamp(110px, 13vh, 170px);
+  left: clamp(28px, 4vw, 72px);
+  width: clamp(360px, 30vw, 560px);
+  font-size: clamp(16px, 1.15vw, 22px);
+}
+.lobby-field .field-name { font-size: 1.6em; }
+.lobby-field .field-line { font-size: 1.05em; }
+.lobby-field .field-sub, .lobby-field .field-note { font-size: 0.85em; }
+
+/* the type over the reef never gets in the way of a tap on it */
+.lobby-head,
+.lobby-foot,
+.lobby-moment {
+  pointer-events: none;
 }

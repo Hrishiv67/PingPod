@@ -8,7 +8,7 @@ import { patch } from "../materials.ts";
 import { groundY } from "../seabed.ts";
 import { range, rng } from "../motion.ts";
 
-const COLONIES = [
+export const EEL_COLONIES = [
   { x: 3.4, z: 2.3, rx: 1.5, rz: 1.0, n: 34 },
   { x: -1.4, z: 3.3, rx: 1.0, rz: 0.7, n: 16 },
   { x: 6.6, z: -2.6, rx: 0.9, rz: 0.8, n: 12 },
@@ -27,7 +27,7 @@ export function makeGardenEels(small: boolean) {
     pos.setZ(i, pos.getZ(i) * Math.max(0.2, k));
   }
   geo.computeVertexNormals();
-  const total = COLONIES.reduce((a, c) => a + Math.round(c.n * (small ? 0.7 : 1)), 0);
+  const total = EEL_COLONIES.reduce((a, c) => a + Math.round(c.n * (small ? 0.7 : 1)), 0);
   const mat = patch(new THREE.MeshStandardMaterial({ color: "#9c9470", roughness: 0.6, envMapIntensity: 0.5 }), {
     key: "garden-eel",
     caustics: 0.8,
@@ -59,7 +59,7 @@ export function makeGardenEels(small: boolean) {
   const mesh = new THREE.InstancedMesh(geo, mat, total);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
   let i = 0;
-  for (const c of COLONIES) {
+  for (const c of EEL_COLONIES) {
     const n = Math.round(c.n * (small ? 0.7 : 1));
     for (let k = 0; k < n; k++) {
       const a = r() * Math.PI * 2, rad = Math.sqrt(r());

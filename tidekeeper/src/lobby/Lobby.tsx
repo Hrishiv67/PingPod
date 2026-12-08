@@ -8,7 +8,8 @@ import { lapseCaption, useTimelapse } from "../lib/timelapse.ts";
 import { useQr, useTitle, useWakeLock } from "../lib/hooks.ts";
 import { Icon, Wordmark } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
-import type { ReefShot } from "../reef3d/ReefView.tsx";
+import { shotFor, type PickInfo, type ReefShot } from "../reef3d/shot.ts";
+import { FieldCard, HoverLabel } from "../components/FieldCard.tsx";
 
 // The lobby screen. Nobody touches it: the camera drifts round the reef, cuts to a coral
 // the moment its guest's proof is approved, and goes to meet sea life as it comes back.
@@ -65,8 +66,11 @@ export function Lobby() {
   tags.current = corals.filter((c) => c.growth > 0.3).map((c) => c.tag);
   const life = useRef(reached);
   life.current = reached;
+  // someone at the screen (in the studio, or a touch screen) tapped something on the reef
+  const [pick, setPick] = useState<{ info: PickInfo; shot: ReefShot | null } | null>(null);
+  const [hover, setHover] = useState<{ info: PickInfo; at: { x: number; y: number } } | null>(null);
   const busy = useRef(false);
-  busy.current = lapse.running || !!moment;
+  busy.current = lapse.running || !!moment || !!pick;
   const startLapse = useRef(lapse.start);
   startLapse.current = () => {
     // the year takes the screen: whatever moment was on gives way
@@ -137,6 +141,13 @@ export function Lobby() {
     loaded.current = hasReef;
   });
 
+  // a tap holds the camera on what was tapped for a while, then the drift carries on
+  useEffect(() => {
+    if (!pick) return;
+    const t = window.setTimeout(() => setPick(null), 20_000);
+    return () => window.clearTimeout(t);
+  }, [pick]);
+
   useEffect(() => {
     if (!moment) return;
     const t = window.setTimeout(() => setMoment(null), moment.shot.kind === "follow" ? 12_000 : 7_000);
@@ -157,8 +168,14 @@ export function Lobby() {
               year={reef.year}
               week={reef.week}
               night={night}
-              shot={lapse.running ? { kind: "timelapse", progress: lapse.progress } : (moment?.shot ?? shot)}
+              shot={lapse.running ? { kind: "timelapse", progress: lapse.progress } : (moment?.shot ?? pick?.shot ?? shot)}
               still={mode === "still"}
+              look="free"
+              onPick={(info) => {
+                setMoment(null);
+                setPick({ info, shot: shotFor(info) });
+              }}
+              onHover={(info, at) => setHover(info ? { info, at } : null)}
             />
           </Suspense>
         )}
@@ -181,6 +198,9 @@ export function Lobby() {
           </p>
         </div>
       )}
+
+      {pick && !moment && !cap && <FieldCard key={pick.info.at.join()} pick={pick.info} onClose={() => setPick(null)} className="lobby-field" />}
+      {hover && <HoverLabel pick={hover.info} at={hover.at} />}
 
       {moment && (
         <div className="lobby-moment" key={moment.id} role="status">

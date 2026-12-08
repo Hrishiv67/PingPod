@@ -8,6 +8,7 @@ import { rng, range, type Rand } from "./motion.ts";
 import { groundY as groundYAt, makeRocks, rockParts, type RockSpot } from "./seabed.ts";
 import { createSite } from "./site.ts";
 import { barrelSponge, brainCorals, colonyMesh, elkhorn, seaFans, seaRod, spongeMesh, starCorals, tubeSponges, type Colony } from "./coral/library.ts";
+import { noPause, type Pause } from "./slices.ts";
 
 export const OUTPLANT: RockSpot = { x: -4.7, z: -4.7, w: 1.25, h: 0.55, d: 1.0, sink: 0.25 };
 
@@ -52,33 +53,82 @@ function pick(r: Rand, kinds: [Kind, number][]): Kind {
   return kinds[kinds.length - 1][0];
 }
 
-export function createReef(small: boolean, seed = 4242) {
+/**
+ * Where a straight drop lands on a rock: the highest upward-facing triangle under (x, z).
+ * The rock's triangles are sorted into a grid over the sand first, so each drop only
+ * looks at the few beneath it (a raycast against the whole rock tested thousands).
+ */
+function dropper(geo: THREE.BufferGeometry, cell = 0.2) {
+  const pos = geo.attributes.position.array as ArrayLike<number>;
+  const index = geo.index?.array as ArrayLike<number> | undefined;
+  const tris = index ? index.length / 3 : pos.length / 9;
+  const v = (t: number, k: number) => (index ? index[t * 3 + k] : t * 3 + k) * 3;
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  const nx = Math.max(1, Math.ceil((bb.max.x - bb.min.x) / cell)), nz = Math.max(1, Math.ceil((bb.max.z - bb.min.z) / cell));
+  const cx = (x: number) => Math.min(nx - 1, Math.max(0, Math.floor((x - bb.min.x) / cell)));
+  const cz = (z: number) => Math.min(nz - 1, Math.max(0, Math.floor((z - bb.min.z) / cell)));
+  const grid: number[][] = Array.from({ length: nx * nz }, () => []);
+  for (let t = 0; t < tris; t++) {
+    const a = v(t, 0), b = v(t, 1), c = v(t, 2);
+    // only faces a drop from above can hit (three's raycast skips back faces)
+    const e1x = pos[a] - pos[b], e1z = pos[a + 2] - pos[b + 2], e2x = pos[c] - pos[b], e2z = pos[c + 2] - pos[b + 2];
+    if (e2z * e1x - e2x * e1z <= 0) continue;
+    for (let i = cx(Math.min(pos[a], pos[b], pos[c])); i <= cx(Math.max(pos[a], pos[b], pos[c])); i++)
+      for (let k = cz(Math.min(pos[a + 2], pos[b + 2], pos[c + 2])); k <= cz(Math.max(pos[a + 2], pos[b + 2], pos[c + 2])); k++) grid[k * nx + i].push(t);
+  }
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  return (x: number, z: number): { p: THREE.Vector3; n: THREE.Vector3 } | null => {
+    if (x < bb.min.x || x > bb.max.x || z < bb.min.z || z > bb.max.z) return null;
+    let best = -Infinity, hit: { p: THREE.Vector3; n: THREE.Vector3 } | null = null;
+    for (const t of grid[cz(z) * nx + cx(x)]) {
+      const a = v(t, 0), b = v(t, 1), c = v(t, 2);
+      A.set(pos[a], pos[a + 1], pos[a + 2]);
+      B.set(pos[b], pos[b + 1], pos[b + 2]);
+      C.set(pos[c], pos[c + 1], pos[c + 2]);
+      // barycentric weights of (x, z) in the triangle seen from above
+      const d = (B.z - C.z) * (A.x - C.x) + (C.x - B.x) * (A.z - C.z);
+      if (Math.abs(d) < 1e-12) continue;
+      const wa = ((B.z - C.z) * (x - C.x) + (C.x - B.x) * (z - C.z)) / d;
+      const wb = ((C.z - A.z) * (x - C.x) + (A.x - C.x) * (z - C.z)) / d;
+      const wc = 1 - wa - wb;
+      if (wa < -1e-6 || wb < -1e-6 || wc < -1e-6) continue;
+      const y = wa * A.y + wb * B.y + wc * C.y;
+      if (y <= best) continue;
+      best = y;
+      const n = new THREE.Vector3().subVectors(C, B).cross(A.sub(B)).normalize();
+      hit = { p: new THREE.Vector3(x, y, z), n };
+    }
+    return hit;
+  };
+}
+
+export async function createReef(small: boolean, seed = 4242, pause: Pause = noPause) {
   const r = rng(seed);
   const parts = rockParts(ROCKS, small ? 9 : 12);
   const group = new THREE.Group();
   group.name = "reef";
   group.add(makeRocks(ROCKS, 0, 21, parts));
+  const drops = parts.map((p) => dropper(p));
+  await pause();
 
-  const ray = new THREE.Raycaster();
-  const down = new THREE.Vector3(0, -1, 0);
   const placed: { x: number; z: number; r: number }[] = [];
   const free = (x: number, z: number, rad: number) => placed.every((p) => Math.hypot(p.x - x, p.z - z) > p.r + rad);
 
   const brains: THREE.Matrix4[] = [], stars: THREE.Matrix4[] = [], fans: { m: THREE.Matrix4; c: string }[] = [];
   const colonies: Colony[] = [];
   const sponges: THREE.BufferGeometry[] = [];
+  /** what stands where, so a tap on the merged meshes can say which kind it hit */
+  const kinds: { x: number; z: number; id: "rod" | "elkhorn" | "tube" | "barrel" }[] = [];
   const up = new THREE.Vector3(0, 1, 0);
   const q = new THREE.Quaternion();
 
-  const surface = (rock: number, x: number, z: number) => {
-    const mesh = new THREE.Mesh(parts[rock]);
-    ray.set(new THREE.Vector3(x, 20, z), down);
-    const hit = ray.intersectObject(mesh)[0];
-    return hit?.face ? { p: hit.point, n: hit.face.normal.clone() } : null;
-  };
+  const surface = (rock: number, x: number, z: number) => drops[rock](x, z);
 
-  ROCKS.forEach((rock, i) => {
-    if (rock === OUTPLANT) return;
+  for (let i = 0; i < ROCKS.length; i++) {
+    const rock = ROCKS[i];
+    if (rock === OUTPLANT) continue;
+    await pause();
     const big = rock.h >= 1.2;
     const want = Math.round(rock.w * rock.w * (small ? 2.8 : 3.8));
     let n = 0;
@@ -113,10 +163,13 @@ export function createReef(small: boolean, seed = 4242) {
         fans.push({ m: at.compose(p, tilt.multiply(face), new THREE.Vector3(size * range(r, 1.1, 1.45), size * 0.85, size)), c: FAN_COLOURS[Math.floor(r() * FAN_COLOURS.length)] });
       } else if (kind === "rod") {
         const [base, tip] = ROD_LOOKS[Math.floor(r() * ROD_LOOKS.length)];
+        kinds.push({ x: p.x, z: p.z, id: "rod" });
         colonies.push({ branches: seaRod(Math.floor(r() * 1e6), size), at: at.compose(p, q, new THREE.Vector3(1, 1, 1)), base, tip, sway: 0.16, radial: small ? 4 : 5, tipLength: 0.05 });
       } else if (kind === "tube") {
+        kinds.push({ x: p.x, z: p.z, id: "tube" });
         sponges.push(...tubeSponges(Math.floor(r() * 1e6), TUBE_COLOURS[Math.floor(r() * TUBE_COLOURS.length)], at.compose(p, q, new THREE.Vector3(1, 1, 1)), size));
       } else {
+        kinds.push({ x: p.x, z: p.z, id: "elkhorn" });
         colonies.push({ branches: elkhorn(Math.floor(r() * 1e6), size), at: at.compose(p, q, new THREE.Vector3(1, 1, 1)), base: "#c98a2e", tip: "#f6dc94", sway: 0, radial: small ? 6 : 8, flat: 0.34, tipLength: 0.12 });
       }
     }
@@ -127,10 +180,12 @@ export function createReef(small: boolean, seed = 4242) {
       if (z > -7 || Math.abs(x) > 3) {
         const at = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(up, r() * 6), new THREE.Vector3(1, 1, 1));
         at.setPosition(x, groundYAt(x, z) - 0.02, z);
+        kinds.push({ x, z, id: "barrel" });
         sponges.push(barrelSponge(Math.floor(r() * 1e6), at, range(r, 0.8, 1.2)));
       }
     }
-  });
+  }
+  await pause();
 
   // the restoration site: storm rubble round the old outplant rock, where grown nursery
   // corals are planted back out over the year
@@ -141,8 +196,9 @@ export function createReef(small: boolean, seed = 4242) {
     return s && s.n.y > 0.45 ? s.p.y : groundYAt(x, z);
   };
   const avoid = ROCKS.filter((k) => k !== OUTPLANT).map((k) => ({ x: k.x, z: k.z, r: k.w * 0.95 }));
-  const site = createSite(small, heightAt, avoid);
+  const site = await createSite(small, heightAt, avoid, pause);
   group.add(site.group);
+  await pause();
 
   const brain = brainCorals(brains.length, small);
   const tint = new THREE.Color();
@@ -164,12 +220,28 @@ export function createReef(small: boolean, seed = 4242) {
     m.computeBoundingSphere();
     group.add(m);
   }
+  await pause();
   const col = colonyMesh(colonies);
   if (col) group.add(col);
+  await pause();
   const sp = spongeMesh(sponges);
   if (sp) group.add(sp);
   parts.forEach((p) => p.dispose());
 
-  return { group, site, counts: { brain: brains.length, star: stars.length, fan: fans.length, colonies: colonies.length, sponges: sponges.length } };
+  /** the kind of colony or sponge standing nearest a point */
+  const kindAt = (x: number, z: number, among: string[]) => {
+    let best: (typeof kinds)[number] | null = null, bd = Infinity;
+    for (const k of kinds) {
+      if (!among.includes(k.id)) continue;
+      const d = Math.hypot(k.x - x, k.z - z);
+      if (d < bd) {
+        bd = d;
+        best = k;
+      }
+    }
+    return best?.id ?? null;
+  };
+
+  return { group, site, kindAt, counts: { brain: brains.length, star: stars.length, fan: fans.length, colonies: colonies.length, sponges: sponges.length } };
 }
 

@@ -1354,3 +1354,12 @@ h1.g-dive-end {
   padding-top: 16px;
   border-top: 1px solid var(--rule);
 }
+
+/* what you tapped on the reef, over the top of the screen */
+.g-field-card {
+  position: fixed;
+  z-index: 45;
+  top: calc(var(--safe-top) + 12px);
+  left: 50%;
+  translate: -50% 0;
+}

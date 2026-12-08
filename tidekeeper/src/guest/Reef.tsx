@@ -3,7 +3,7 @@ import { stageOf, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
 import { partyOf, pointsOf, reefNow, seaLife, weekTotal, type Stay } from "../lib/store.ts";
 import { lapseCaption, useTimelapse } from "../lib/timelapse.ts";
-import type { ReefShot } from "../reef3d/ReefView.tsx";
+import type { ReefShot } from "../reef3d/shot.ts";
 import { Icon, type IconName } from "../components/ui.tsx";
 import { useShot } from "./stage.ts";
 import { CORAL_COLOURS } from "./look.ts";

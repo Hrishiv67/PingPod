@@ -3,10 +3,10 @@
  * the renderer's budget. Screenshots and posters are taken from here through
  * window.__reef. Not linked from anywhere; only mounted in development builds.
  */
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { getEngine } from "../reef3d/engine.ts";
+import { getEngine, loadEngine } from "../reef3d/engine.ts";
 import type { GuestCoral } from "../reef3d/guestCorals.ts";
 import { U } from "../reef3d/materials.ts";
 import { coralShot, diveKeys, siteShot, SHOTS as CAMERA, TIMELAPSE, type ShotName } from "../reef3d/camera.ts";
@@ -37,6 +37,11 @@ declare global {
 }
 
 export function Lab() {
+  use(loadEngine());
+  return <LabBench />;
+}
+
+function LabBench() {
   const host = useRef<HTMLDivElement>(null);
   const [growth, setGrowth] = useState(0.6);
   const [night, setNight] = useState(0);

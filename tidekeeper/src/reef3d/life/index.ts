@@ -9,12 +9,24 @@ import * as THREE from "three";
 import { createSchool, loop, type Path, type School, type SchoolDef } from "./schools.ts";
 import { createTurtle } from "./turtle.ts";
 import { createRay } from "./ray.ts";
-import { makeGardenEels } from "./eels.ts";
+import { EEL_COLONIES, makeGardenEels } from "./eels.ts";
+import { groundY } from "../seabed.ts";
 import { rng, range, smootherstep } from "../motion.ts";
 import { U } from "../materials.ts";
 
 export const LIFE_STEPS = ["tang", "parrot", "turtle", "ray", "spawning"] as const;
 export type LifeStep = (typeof LIFE_STEPS)[number];
+export type { SwimmerId as Swimmer } from "../shot.ts";
+import type { SwimmerId as Swimmer } from "../shot.ts";
+
+/** what a pointer found among the living */
+export interface LifeHit {
+  id: Swimmer | "eels";
+  /** how far along the pointer's ray */
+  along: number;
+  /** which school, for following that one */
+  school?: number;
+}
 
 const SCHOOLS: SchoolDef[] = [
   { species: "chromis", count: 18, size: [0.08, 0.11], spread: [0.9, 0.4, 0.9], path: loop(2.6, 2.1, -9.0, 0.6, 0.5, 0.15, 14), level: 0, hold: 1.1, wander: 0.45 },
@@ -201,13 +213,32 @@ export function createLife(small: boolean, spawnFrom: THREE.Vector3[]) {
       for (const s of [...schools, ...thicket]) n += s.scatter(p, radius);
       return n;
     },
-    /** where a newly arrived creature is, for the camera to find it */
-    focusOf(step: LifeStep, out: THREE.Vector3) {
+    /** where a creature is, for the camera to find it (one school, if given) */
+    focusOf(step: Swimmer, out: THREE.Vector3, school?: number) {
       if (step === "turtle") return out.setFromMatrixPosition(turtle.group.matrix);
       if (step === "ray") return out.setFromMatrixPosition(ray.group.matrix);
       if (step === "spawning") return out.set(0.3, 2.2, -1.6);
-      const s = schools.find((x) => x.def.species === step && x.shown);
+      const all = [...schools, ...thicket];
+      const s = (school !== undefined && all[school]?.shown ? all[school] : undefined) ?? all.find((x) => x.def.species === step && x.shown);
       return s ? s.centre(out) : out.set(0, 2, -6);
+    },
+    /** what's under a pointer: the nearest fish, turtle, ray or eel along its ray */
+    pick(ray3: THREE.Ray, reach = 0.03): LifeHit | null {
+      let best: LifeHit | null = null;
+      const consider = (id: LifeHit["id"], d: number | null, school?: number) => {
+        if (d !== null && (!best || d < best.along)) best = { id, along: d, school };
+      };
+      const near = (p: THREE.Vector3, radius: number) => {
+        const d = p0.subVectors(p, ray3.origin).dot(ray3.direction);
+        if (d <= 0.1) return null;
+        const r = Math.max(radius, d * reach);
+        return ray3.distanceSqToPoint(p) < r * r ? d : null;
+      };
+      [...schools, ...thicket].forEach((s, i) => consider(s.def.species as Swimmer, s.hit(ray3, reach), i));
+      if (turtle.group.visible) consider("turtle", near(p1.setFromMatrixPosition(turtle.group.matrix), 0.55));
+      if (ray.group.visible) consider("ray", near(p1.setFromMatrixPosition(ray.group.matrix), 0.75));
+      for (const c of EEL_COLONIES) consider("eels", near(p1.set(c.x, groundY(c.x, c.z) + 0.2, c.z), Math.max(c.rx, c.rz) * 0.8));
+      return best;
     },
   };
 }

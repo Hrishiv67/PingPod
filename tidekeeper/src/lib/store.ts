@@ -646,7 +646,9 @@ export function simulateOne(random: () => number = Math.random): Log | null {
     approve(l.id, checkerOf(l.actionId, Math.floor(random() * 2)));
     return state.logs.find((x) => x.id === l.id) ?? null;
   }
-  const guests = state.stays.filter((s) => !s.live && !s.checkedOut);
+  // other guests who have named their coral (a feed line needs a coral to have grown)
+  const guests = state.stays.filter((s) => !s.live && !s.checkedOut && s.coralName);
+  if (!guests.length) return null;
   const nesting = state.settings.nesting || isNestingSeason(now);
   for (let tries = 0; tries < 12; tries++) {
     const stay = guests[Math.floor(random() * guests.length)];
@@ -723,7 +725,7 @@ export function feed(s: State, count = 6) {
     .sort((a, b) => b.resolvedAt! - a.resolvedAt!)
     .slice(0, count)
     .map((log) => ({ log, stay: s.stays.find((st) => st.id === log.stayId)!, action: ACTION_BY_ID[log.actionId] }))
-    .filter((x) => x.stay && x.action);
+    .filter((x) => x.stay?.coralName && x.action);
 }
 
 /** Plain counts for the staff page. */

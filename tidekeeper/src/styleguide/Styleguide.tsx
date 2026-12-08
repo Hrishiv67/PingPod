@@ -8,7 +8,7 @@ import { Button, Icon, Photo, Wordmark, type IconName } from "../components/ui.t
 import { Cards } from "../guest/Today.tsx";
 import { CORAL_COLOURS, toneStyle } from "../guest/look.ts";
 import { sceneMode } from "../reef3d/support.ts";
-import type { ReefShot } from "../reef3d/ReefView.tsx";
+import type { ReefShot } from "../reef3d/shot.ts";
 import type { ShotName } from "../reef3d/camera.ts";
 
 // The rules, written down, with the pieces in their states.

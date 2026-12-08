@@ -11,6 +11,7 @@ import { clamp01, smootherstep } from "./motion.ts";
 import { noise3 } from "./noise.ts";
 import { SURFACE_Y, U } from "./materials.ts";
 import type { Slot } from "./nursery.ts";
+import { groundY } from "./seabed.ts";
 
 const CENTER: Frame = { shift: 0, lift: 0, liftTall: 0, backTall: 1 };
 /** the subject in the top part of a phone screen, with a sheet of UI underneath */
@@ -92,6 +93,15 @@ type Target = CameraKey | (() => CameraKey);
 export class Director {
   /** how much the swell rocks the camera (0 still) */
   sway = 1;
+  /**
+   * Free look: a drag turns the view right round the subject and it stays where it's
+   * left (a new shot brings it back). Off, a drag only swings it a little and it springs
+   * back when let go.
+   */
+  free = false;
+  private zoom = 1;
+  private zoomTo = 1;
+  private settle = false;
   /** called once each time the lens goes down through the surface */
   onSplash: (() => void) | null = null;
   private clock = 0;
@@ -119,15 +129,29 @@ export class Director {
     this.to = to;
     this.from = null;
     this.dur = 0;
+    this.yaw = this.pitch = this.vYaw = this.vPitch = 0;
+    this.zoom = this.zoomTo = 1;
   }
 
-  /** glide to a shot over `seconds` */
+  /** glide to a shot over `seconds` (any look-around eases back to the shot's own view) */
   move(to: Target, seconds = 2.4) {
     this.path = null;
     this.from = this.current;
     this.to = to;
     this.start = this.clock;
     this.dur = this.from ? seconds : 0;
+    this.settle = true;
+    this.zoomTo = 1;
+  }
+
+  /** how far a drag has turned the view from the shot, for a new drag to carry on from */
+  get offset() {
+    return { yaw: this.yaw, pitch: this.pitch };
+  }
+
+  /** move in (under 1) or out (over 1) from the subject, in free look */
+  zoomBy(k: number) {
+    this.zoomTo = THREE.MathUtils.clamp(this.zoomTo * k, 0.4, 1.7);
   }
 
   /** follow a path of keys, placed at p (0 to 1) by the caller, e.g. from scroll */
@@ -139,8 +163,9 @@ export class Director {
   /** a drag in progress: offsets in radians from the shot */
   swing(yaw: number, pitch: number) {
     this.held = true;
-    this.yaw = THREE.MathUtils.clamp(yaw, -0.55, 0.55);
-    this.pitch = THREE.MathUtils.clamp(pitch, -0.22, 0.22);
+    this.settle = false;
+    this.yaw = this.free ? yaw : THREE.MathUtils.clamp(yaw, -0.55, 0.55);
+    this.pitch = THREE.MathUtils.clamp(pitch, this.free ? -0.5 : -0.22, this.free ? 0.38 : 0.22);
   }
 
   /** the finger lifted: spring back to the shot */
@@ -181,8 +206,9 @@ export class Director {
     } else return;
     this.current = v;
 
-    // the swing springs back (critically damped) once the finger lifts
-    if (!this.held && dt > 0) {
+    // the swing springs back (critically damped) once the finger lifts; in free look it
+    // stays put until a new shot comes
+    if (!this.held && dt > 0 && (!this.free || this.settle)) {
       const k = 30, c = 2 * Math.sqrt(k);
       this.vYaw += (-k * this.yaw - c * this.vYaw) * dt;
       this.vPitch += (-k * this.pitch - c * this.vPitch) * dt;
@@ -193,6 +219,8 @@ export class Director {
     const cam = this.camera;
     const tgt = new THREE.Vector3(...v.tgt);
     this.off.set(...v.cam).sub(tgt);
+    if (dt > 0) this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(this.zoom - 1) > 1e-4) this.off.multiplyScalar(this.zoom);
     const dist = this.off.length();
     if (this.yaw || this.pitch) {
       this.off.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
@@ -200,6 +228,8 @@ export class Director {
       this.off.applyAxisAngle(right, this.pitch);
     }
     cam.position.copy(tgt).add(this.off);
+    // looking around never takes the lens into the sand
+    if (this.yaw || this.pitch || this.zoom !== 1) cam.position.y = Math.max(cam.position.y, groundY(cam.position.x, cam.position.z) + 0.18);
     // the swell: a slow drift, more of it near the surface
     if (this.sway > 0) {
       const a = this.sway * Math.min(0.08, 0.012 * dist) * (1 + 1.5 * Math.max(0, 1 - Math.abs(cam.position.y - SURFACE_Y) / 2.5));
