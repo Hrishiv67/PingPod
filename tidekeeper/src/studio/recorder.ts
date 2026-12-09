@@ -33,13 +33,17 @@ export class Recorder {
   private pausedFor = 0;
   private type = "";
   fit: Fit = "tab";
+  private stopped: Promise<void> = Promise.resolve();
   /** the person stopped sharing from the browser's own bar */
   onEnded: (() => void) | null = null;
+  /** the recording broke (out of memory, the encoder gave up): stop, and keep what there is */
+  onError: (() => void) | null = null;
 
   /** Ask for the tab (and the mic), and narrow the picture to the stage. */
   async arm(stage: HTMLElement, o: { mic: boolean; tabSound: boolean }) {
+    // 30 a second: the reef, three frames and the encoder share one computer's time
     this.screen = await navigator.mediaDevices.getDisplayMedia({
-      video: { displaySurface: "browser", frameRate: { ideal: 60, max: 60 } },
+      video: { displaySurface: "browser", frameRate: { ideal: 30, max: 30 } },
       audio: o.tabSound ? { suppressLocalAudioPlayback: false } : false,
       preferCurrentTab: true,
       selfBrowserSurface: "include",
@@ -47,7 +51,8 @@ export class Recorder {
       monitorTypeSurfaces: "exclude",
     } as DisplayMediaStreamOptions);
     const [track] = this.screen.getVideoTracks() as CaptureTrack[];
-    track.contentHint = "detail";
+    // the stage moves (the camera, the fish): keep it smooth rather than pin-sharp
+    track.contentHint = "motion";
     track.addEventListener("ended", () => this.onEnded?.());
 
     const w = window as unknown as { RestrictionTarget?: TargetCtor; CropTarget?: TargetCtor };
@@ -98,14 +103,17 @@ export class Recorder {
       tracks.push(out.stream.getAudioTracks()[0]);
     }
     this.type = TYPES.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
-    this.rec = new MediaRecorder(new MediaStream(tracks), {
+    const rec = new MediaRecorder(new MediaStream(tracks), {
       mimeType: this.type || undefined,
-      videoBitsPerSecond: 12_000_000,
+      videoBitsPerSecond: 8_000_000,
       audioBitsPerSecond: 160_000,
     });
+    this.rec = rec;
     this.chunks = [];
-    this.rec.ondataavailable = (e) => e.data.size && this.chunks.push(e.data);
-    this.rec.start(1000);
+    rec.ondataavailable = (e) => e.data.size && this.chunks.push(e.data);
+    this.stopped = new Promise((done) => rec.addEventListener("stop", () => done(), { once: true }));
+    rec.onerror = () => this.onError?.();
+    rec.start(1000);
     this.started = performance.now();
     this.pausedFor = 0;
   }
@@ -138,11 +146,11 @@ export class Recorder {
     const rec = this.rec;
     const secs = this.secs;
     let take: Take | null = null;
-    if (rec && rec.state !== "inactive") {
-      await new Promise<void>((done) => {
-        rec.onstop = () => done();
-        rec.stop();
-      });
+    if (rec) {
+      if (rec.state !== "inactive") rec.stop();
+      // the last piece arrives just before "stop" (after an error, the recorder may have
+      // stopped already); don't wait for ever on one that never comes
+      await Promise.race([this.stopped, new Promise((done) => setTimeout(done, 2000))]);
     }
     if (this.chunks.length) {
       const type = (this.type || this.chunks[0].type || "video/webm").split(";")[0];

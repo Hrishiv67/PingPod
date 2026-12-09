@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadCoralPage } from "../after/load.ts";
 import { ACTION_BY_ID, cardFor, PACES, STAGES, stageOf, SYSTEMS, type Action } from "../lib/actions.ts";
 import { useResort } from "../lib/live.ts";
 import { checkOut, pointsOf, stayLogs, updateMyStay, type Log, type State, type Stay } from "../lib/store.ts";
@@ -58,6 +59,9 @@ export function MyStay({ stay }: { stay: Stay }) {
   useShot(out ? { kind: "shot", name: "outplant" } : { kind: "coral", tag: stay.tag });
   const [confirm, setConfirm] = useState(false);
   const stage = stageOf(pointsOf(state, stay.id));
+  useEffect(() => {
+    void loadCoralPage().catch(() => {});
+  }, []);
 
   return (
     <main className="g-screen g-stay">

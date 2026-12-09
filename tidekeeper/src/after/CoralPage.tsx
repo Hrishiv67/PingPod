@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { coralGrowth, stageOf } from "../lib/actions.ts";
 import { formatDate, formatMonth, monthsBetween } from "../lib/clock.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { bookReturn, PAST_GUEST, pointsOf, recordCoralVisit, reefNow, stayByTag, stayLogs } from "../lib/store.ts";
+import { bookReturn, PAST_GUEST, pointsOf, recordCoralVisit, reefNow, returnKey, stayByTag, stayLogs } from "../lib/store.ts";
 import { spotFor } from "../reef3d/siteMath.ts";
 import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
@@ -42,7 +42,7 @@ export function CoralPage({ tag }: { tag: number }) {
   useTitle(stay?.coralName ? `${stay.coralName} · ${tagLabel(tag)}` : tagLabel(tag));
   const mode = useMemo(sceneMode, []);
   const later = useMemo(() => Math.max(0, Math.min(36, Number(new URLSearchParams(window.location.search).get("later")) || 0)), []);
-  const saveKey = `tidekeeper-return-${tag}`;
+  const saveKey = returnKey(tag);
   const [saved, setSaved] = useState(() => {
     try {
       return localStorage.getItem(saveKey) === "1";

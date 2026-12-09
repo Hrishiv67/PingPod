@@ -23,7 +23,7 @@ export type Card =
   | { kind: "photo"; photo: "sagesse" | "nursery" | "market" | "split" | "molinere"; title: string; line: string }
   | { kind: "end" };
 
-/** Things a beat sets up as you arrive at it (going forward only, or with Redo). */
+/** Things a beat sets up as you arrive at it (going forward, once a take; or with Redo). */
 export type Setup = "prepare" | "ray" | "lapse";
 
 /** A button (and key) for something to happen on cue, while you talk. */
@@ -228,7 +228,6 @@ export const BEATS: Beat[] = [
     id: "refill",
     section: 5,
     layout: "phone",
-    setup: "ray",
     hold: 10,
     lower: { label: "Today", line: "A few easy things a day." },
     say: "Each day, a few easy things. I refill at the pool and scan the station. Being there **is the proof**… and Mango grows!",
@@ -250,6 +249,7 @@ export const BEATS: Beat[] = [
     section: 5,
     layout: "pip",
     tv: null,
+    setup: "ray",
     hold: 15,
     say: "Outings count with the host's card. Every guest's good choices bring life back to the lobby reef, and a famous hotel study showed **guests copy guests**. And look! The **eagle ray** is back!",
     todo: "Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the ray comes back on both screens.",
