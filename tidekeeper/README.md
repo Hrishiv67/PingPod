@@ -23,7 +23,7 @@ npm run build      # typecheck + production build
 
 | Route | Who | What |
 | --- | --- | --- |
-| `/` `/reef` `/stay` | Guest, on their phone | Dive in → what it is → name your coral and pick its colour → how much you want to do → Today (three cards, one tap each) → the Reef tab → My stay and checkout |
+| `/` `/reef` `/stay` | Guest, on their phone | Dive in → what it is → name your coral and pick its colour → how much you want to do → Today (three cards, one tap each) → the Reef tab → My stay and checkout, with a receipt of every good thing and what proved it |
 | `/s/POOL` (also BEACH, SPA, LOBBY) | Guest, at a water station | The station's QR code. Scanning it counts a refill straight away, once a day. |
 | `/s/NURSERY` (also MOLINERE, EARTHLAB, MANGROVES, CLEANUP, TURTLES) | Guest, at an outing | The host's card. Scanning it counts that outing and credits the host. |
 | `/lobby` | Lobby TV, landscape | The live 3D reef. The camera cuts to a coral when it grows and meets sea life as it comes back. Needs no interaction. |
@@ -55,7 +55,7 @@ With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set (see `.env.example`), 
 
 The full script and the recording guide are in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md).
 
-**The studio (`/studio`)** films the whole video on one computer. A 1920×1080 stage holds the guest's phone, the reef team's laptop and the lobby screen. Each is the real app in its own frame (`?embed=phone|laptop|tv`), and they share one resort. The stage also holds the slides over the live reef: big words only, with every source on the end slide. The arrow keys step through the narration (`src/studio/beats.ts`): the screens glide into place and set themselves up. One step starts a fresh guest; another leaves the eagle ray three good things away. The script runs down a tall column on the right, in big type, with what to click under each line. **Record** films just the stage with the mic, using Element Capture in Chrome and Edge (Region Capture, or the whole tab, elsewhere). A stand-in replaces the phone's camera:
+**The studio (`/studio`)** films the whole video on one computer. A 1920×1080 stage holds the guest's phone, the reef team's laptop and the lobby screen. Each is the real app in its own frame (`?embed=phone|laptop|tv`), and they share one resort. The stage also holds the slides over the live reef: big words only, with every source on the end slide. The arrow keys step through the narration (`src/studio/beats.ts`): the screens glide into place and set themselves up. One step starts a fresh guest; another leaves the eagle ray four good things away, so it comes back on the guest's third (with another guest's lionfish at the till, on **T**, in between). The script runs down a tall column on the right, in big type, with what to click under each line. **Record** films just the stage with the mic, using Element Capture in Chrome and Edge (Region Capture, or the whole tab, elsewhere). A stand-in replaces the phone's camera:
 - **Scanning** films a drawn sticker or host card that drifts into focus. The app reads it with its real QR reader.
 
 The studio keeps its own copy of the resort under separate storage keys and never touches live sync, so a take can't be spoiled and the shared demo isn't touched.

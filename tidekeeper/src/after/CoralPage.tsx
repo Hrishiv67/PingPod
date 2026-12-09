@@ -18,11 +18,13 @@ import { tagLabel } from "../guest/stage.ts";
 const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
 const MONTH = 30.44 * 86_400_000;
 /** stage points a coral gains each month in the nursery after its guest leaves */
-const PER_MONTH = 2;
+const PER_MONTH = 1;
 const READY = 10;
+/** a fragment needs months on the tree before it's planted, however much its guest did */
+const MIN_NURSERY_MONTHS = 6;
 
 export function coralLater(points: number, months: number) {
-  const toReady = Math.max(0, Math.ceil((READY - points) / PER_MONTH));
+  const toReady = Math.max(MIN_NURSERY_MONTHS, Math.ceil((READY - points) / PER_MONTH));
   // planted a month after it's ready
   const plantedAfter = toReady + 1;
   return {

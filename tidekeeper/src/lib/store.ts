@@ -626,6 +626,19 @@ export function studioTill(actionId = "lionfish"): Log | null {
 }
 
 /**
+ * Another guest's villa is charged for the lionfish at the restaurant right now, so the
+ * reef team's feed shows the till counting it. Returns who it was.
+ */
+export function studioGuestTill(actionId = "lionfish"): Stay | null {
+  fresh();
+  const now = resortNow();
+  const guest = state.stays.find(
+    (s) => !s.live && !s.checkedOut && s.coralName && s.id !== me && !state.logs.some((l) => l.stayId === s.id && l.actionId === actionId && dayKey(l.at) === dayKey(now)),
+  );
+  return guest && systemReport(guest.id, actionId) ? guest : null;
+}
+
+/**
  * The hook: another guest refills a bottle at the pool right now, so the lobby cuts to
  * their coral. Returns who it was.
  */

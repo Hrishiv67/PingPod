@@ -24,10 +24,10 @@ export type Card =
   | { kind: "end" };
 
 /** Things a beat sets up as you arrive at it (going forward only, or with Redo). */
-export type Setup = "prepare" | "ray3" | "lapse";
+export type Setup = "prepare" | "ray" | "lapse";
 
 /** A button (and key) for something to happen on cue, while you talk. */
-export type Cue = "hook" | "lapse" | "ray";
+export type Cue = "hook" | "lapse" | "ray" | "till";
 
 export interface Beat {
   id: string;
@@ -228,11 +228,11 @@ export const BEATS: Beat[] = [
     id: "refill",
     section: 5,
     layout: "phone",
-    setup: "ray3",
+    setup: "ray",
     hold: 10,
     lower: { label: "Today", line: "A few easy things a day." },
     say: "Each day, a few easy things. I refill at the pool and scan the station. Being there **is the proof**… and Mango grows!",
-    todo: "Scan → Open camera. The phone films the POOL sticker and reads it. (The eagle ray is now three good things away.)",
+    todo: "Scan → Open camera. The phone films the POOL sticker and reads it. (The eagle ray is now four good things away: this refill, your towels, a guest's lionfish and your Earth Lab card.)",
   },
   {
     id: "towels",
@@ -242,7 +242,8 @@ export const BEATS: Beat[] = [
     hold: 12,
     lower: { label: "Counted", line: "Counted by what the resort already runs" },
     say: "Keep your towels: housekeeping's round counts it. Order the invasive lionfish: the bill counts it. Every line here comes from a system the resort **already runs**. **Zero extra work.**",
-    todo: "Phone: Keep your towels → Keep them. About 4 seconds later the round reaches the room: it grows, and the laptop shows Housekeeping.",
+    todo: "Phone: Keep your towels → Keep them. About 4 seconds later the round reaches the room: it grows, and the laptop shows Housekeeping. Press T on “the bill counts it” (or it happens by itself after 9 seconds).",
+    cue: { kind: "till", label: "A guest's dinner bill counts the lionfish", key: "t" },
   },
   {
     id: "host",
@@ -270,9 +271,9 @@ export const BEATS: Beat[] = [
     section: 5,
     layout: "phone",
     hold: 9,
-    lower: { label: "After the stay", line: "Planted when it's ready. Come back to see it." },
-    say: "When I leave, Mango stays on the tree till it's strong, then it's planted: I get a photo, or an honest update. To see it? I **book direct**.",
-    todo: "My stay → Check out → Follow Mango.",
+    lower: { label: "After the stay", line: "Every choice, and what proved it." },
+    say: "When I leave, I get Mango's **receipt**: every choice, and what proved it. Mango's planted when it's strong, and I get its photo, or an honest update. To see it? I **book direct**.",
+    todo: "My stay → Check out → Check out again on the card that slides up → Follow Mango.",
   },
   {
     id: "new",

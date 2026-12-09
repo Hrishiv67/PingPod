@@ -1,11 +1,55 @@
 import { useState } from "react";
-import { PACES, STAGES, stageOf } from "../lib/actions.ts";
+import { ACTION_BY_ID, cardFor, PACES, STAGES, stageOf, SYSTEMS, type Action } from "../lib/actions.ts";
 import { useResort } from "../lib/live.ts";
-import { checkOut, pointsOf, updateMyStay, type Stay } from "../lib/store.ts";
+import { checkOut, pointsOf, stayLogs, updateMyStay, type Log, type State, type Stay } from "../lib/store.ts";
+import { hostFirst } from "./Scan.tsx";
 import { Link } from "../lib/router.tsx";
 import { Button, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
 import { CoralHead } from "./Today.tsx";
+
+/** what proved it: the water station, the host's card, or the system that counted it */
+function proofOf(state: State, a: Action, log: Log): string {
+  if (a.proof === "scan") return "Water station";
+  if (a.proof === "card") return `${hostFirst(state, log.hostId ?? cardFor(a.id)?.hostId)}'s card`;
+  return a.via ? SYSTEMS[a.via].name : "Counted";
+}
+
+/**
+ * The reef receipt: every good thing that grew your coral, and what proved each one.
+ * Nothing on it was self-reported.
+ */
+function Receipt({ state, stay }: { state: State; stay: Stay }) {
+  const rows = new Map<string, { a: Action; n: number; proof: string }>();
+  for (const l of stayLogs(state, stay.id)) {
+    const a = ACTION_BY_ID[l.actionId];
+    if (!a || l.status !== "grown") continue;
+    const row = rows.get(a.id);
+    if (row) row.n += 1;
+    else rows.set(a.id, { a, n: 1, proof: proofOf(state, a, l) });
+  }
+  if (!rows.size) return null;
+  const said = (done: string) => (done.charAt(0).toUpperCase() + done.slice(1)).replace(" their ", " your ");
+  return (
+    <section className="g-receipt" aria-labelledby="receipt-h">
+      <h2 id="receipt-h" className="g-receipt-head">
+        How you earned {stay.coralName}
+      </h2>
+      <ul>
+        {[...rows.values()].map(({ a, n, proof }) => (
+          <li key={a.id}>
+            <span className="g-receipt-what">
+              {said(a.done)}
+              {n > 1 ? ` ×${n}` : ""}
+            </span>
+            <span className="g-receipt-proof">{proof}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="g-receipt-foot">Paid for by the Regenerative Impact Fund</p>
+    </section>
+  );
+}
 
 /** Your coral's card, your pace, and checking out. */
 export function MyStay({ stay }: { stay: Stay }) {
@@ -19,20 +63,20 @@ export function MyStay({ stay }: { stay: Stay }) {
     <main className="g-screen g-stay">
       <CoralHead stay={stay} />
       <section className="g-paper">
-        <ol className="g-stages" aria-label="Stages">
-          {STAGES.map((s, i) => (
-            <li key={s.name} className={i < stage.index ? "is-past" : i === stage.index ? "is-now" : ""} aria-current={i === stage.index ? "step" : undefined}>
-              <span className="g-stage-dot" aria-hidden="true" />
-              <span className="g-stage-name">{s.name}</span>
-            </li>
-          ))}
-        </ol>
+        {!out && (
+          <ol className="g-stages" aria-label="Stages">
+            {STAGES.map((s, i) => (
+              <li key={s.name} className={i < stage.index ? "is-past" : i === stage.index ? "is-now" : ""} aria-current={i === stage.index ? "step" : undefined}>
+                <span className="g-stage-dot" aria-hidden="true" />
+                <span className="g-stage-name">{s.name}</span>
+              </li>
+            ))}
+          </ol>
+        )}
 
         {out ? (
           <div className="g-out">
-            <p className="g-out-line">
-              {stay.coralName} stays on the nursery tree until it's big enough, then the marine team plants it here on the reef. We'll send you its photo.
-            </p>
+            <Receipt state={state} stay={stay} />
             <Link to={`/coral/${stay.tag}`} className="btn btn-primary btn-wide">
               Follow {stay.coralName}
             </Link>

@@ -3,8 +3,8 @@ import "../styles/studio.css";
 import { BEATS, beatSecs, SECTIONS, SHOWS, spoken, type Beat, type Card } from "./beats.ts";
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
-import { nextSeaLife, studioHookGrow, studioPrepare, setWeekTotal, weekTotal, WEEK_PRESETS, resortNow } from "../lib/store.ts";
-import { unlocksFor } from "../lib/actions.ts";
+import { nextSeaLife, studioGuestTill, studioHookGrow, studioPrepare, setWeekTotal, weekTotal, resortNow } from "../lib/store.ts";
+import { UNLOCKS, unlocksFor } from "../lib/actions.ts";
 import { PHOTOS } from "../lib/places.ts";
 import { useResort } from "../lib/live.ts";
 import type { ReefShot } from "../reef3d/shot.ts";
@@ -101,12 +101,29 @@ export function Studio() {
   }, []);
   useEffect(() => void apply(), [i, apply]);
 
+  // the till's moment happens once per arrival: on its key, or by itself a few seconds in
+  const till = useRef({ done: true, timer: 0 });
+  const tillOnce = useCallback(() => {
+    if (till.current.done) return;
+    till.current.done = true;
+    window.clearTimeout(till.current.timer);
+    studioGuestTill();
+  }, []);
+
   const setup = useCallback((b: Beat) => {
+    window.clearTimeout(till.current.timer);
+    till.current.done = true;
+    if (b.cue?.kind === "till") {
+      till.current.done = false;
+      till.current.timer = window.setTimeout(tillOnce, 9000);
+    }
     if (b.setup === "prepare") {
       studioPrepare();
       setPhoneKey((k) => k + 1); // a new guest opens the link
-    } else if (b.setup === "ray3") {
-      setWeekTotal(WEEK_PRESETS.find((p) => p.id === "ray")!.total);
+    } else if (b.setup === "ray") {
+      // four good things from the ray: the refill, the towels, another guest's lionfish, then
+      // the Earth Lab card (worth two) brings it back
+      setWeekTotal(UNLOCKS[3].at - 4);
     } else if (b.setup === "lapse") {
       void frameApi<LobbyApi>(frames.current.tv, "__tk").then((a) => a?.lapse());
     }
@@ -130,6 +147,7 @@ export function Studio() {
     const c = beatRef.current.cue;
     if (!c) return;
     if (c.kind === "hook") studioHookGrow();
+    else if (c.kind === "till") tillOnce();
     else if (c.kind === "ray") nextSeaLife();
     else if (c.kind === "lapse") void frameApi<LobbyApi>(frames.current.tv, "__tk").then((a) => a?.lapse());
   }, []);

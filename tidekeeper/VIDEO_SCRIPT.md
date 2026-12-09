@@ -2,8 +2,8 @@
 
 DECA × EHL Hospitality Sustainability Innovation Challenge. Solo video, **3 to 5 minutes** (anything past 5:00 isn't judged), due **December 11, 2026, 11:59 pm ET**.
 
-- **Run time:** about 4:36 at an easy 155 words a minute, counting the seconds the phone, laptop and lobby need. Read with energy and it lands nearer 4:25.
-- **Narration:** 673 words in 28 steps. The studio shows the script in a column beside the stage, a step at a time, with the time so far.
+- **Run time:** about 4:37 at an easy 155 words a minute, counting the seconds the phone, laptop and lobby need. Read with energy and it lands nearer 4:25.
+- **Narration:** 674 words in 28 steps. The studio shows the script in a column beside the stage, a step at a time, with the time so far.
 - **Order:** the five 15-point rubric rows, announced out loud as *First, Second, Third, Fourth, Fifth*, so a judge can tick each one.
 
 **Record it all on one computer:** open **https://tidekeeper-gamma.vercel.app/studio** in Chrome or Edge. See [Recording in the studio](#recording-in-the-studio).
@@ -111,13 +111,13 @@ DECA × EHL Hospitality Sustainability Innovation Challenge. Solo video, **3 to 
 
 > Each day, a few easy things. I refill at the pool and scan the station. Being there **is the proof**… and Mango grows!
 
-*Do:* Scan → Open camera. The phone films the POOL sticker and reads it. (The eagle ray is now three good things away.)
+*Do:* Scan → Open camera. The phone films the POOL sticker and reads it. (The eagle ray is now four good things away: this refill, your towels, a guest's lionfish and your Earth Lab card.)
 
 **17** · 2:39 · Phone and laptop: “Counted by what the resort already runs”
 
 > Keep your towels: housekeeping's round counts it. Order the invasive lionfish: the bill counts it. Every line here comes from a system the resort **already runs**. **Zero extra work.**
 
-*Do:* Phone: Keep your towels → Keep them. About 4 seconds later the round reaches the room: it grows, and the laptop shows Housekeeping.
+*Do:* Phone: Keep your towels → Keep them. About 4 seconds later the round reaches the room: it grows, and the laptop shows Housekeeping. Press T on “the bill counts it” (or it happens by itself after 9 seconds). Key: **T**.
 
 **18** · 2:51 · Lobby, phone in the corner
 
@@ -131,11 +131,11 @@ DECA × EHL Hospitality Sustainability Innovation Challenge. Solo video, **3 to 
 
 *Do:* The build plays by itself, about 11 seconds. Press L to play it again. Key: **L**.
 
-**20** · 3:18 · The phone: “Planted when it's ready. Come back to see it.”
+**20** · 3:18 · The phone: “Every choice, and what proved it.”
 
-> When I leave, Mango stays on the tree till it's strong, then it's planted: I get a photo, or an honest update. To see it? I **book direct**.
+> When I leave, I get Mango's **receipt**: every choice, and what proved it. Mango's planted when it's strong, and I get its photo. To see it? I **book direct**.
 
-*Do:* My stay → Check out → Follow Mango.
+*Do:* My stay → Check out → Check out again on the card that slides up → Follow Mango.
 
 **21** · 3:29 · What's new: **You can't buy this coral. You earn it.**
 
@@ -161,7 +161,7 @@ DECA × EHL Hospitality Sustainability Innovation Challenge. Solo video, **3 to 
 
 > It's **ready to pilot**, owned by the Sustainability Manager: one web page, four stickers, six host cards and a screen.
 
-**26** · 4:13 · **Year one**: Half of stays take part · 7 in 10 corals alive · More guests rebook direct
+**26** · 4:14 · **Year one**: Half of stays take part · 7 in 10 corals alive · More guests rebook direct
 
 > Year-one targets: half of stays taking part, seven in ten corals alive after a year, and more guests **rebooking direct**.
 
@@ -169,11 +169,11 @@ DECA × EHL Hospitality Sustainability Innovation Challenge. Solo video, **3 to 
 
 > And Mango? Still growing. Most guests leave with photos. Tidekeeper guests leave something **alive**, and a reason to come back. **Every good choice grows back the reef.** Thank you!
 
-**28** · 4:32 · End card: disclaimer, sources, photo credits
+**28** · 4:33 · End card: disclaimer, sources, photo credits
 
 > (Smile. Hold for 4 seconds, then stop.)
 
-*Ends about 4:36 at 155 words a minute, counting the time the screens need. 673 words.*
+*Ends about 4:37 at 155 words a minute, counting the time the screens need. 674 words.*
 
 ---
 
@@ -183,6 +183,7 @@ The judges include sustainability experts, so the script never claims more than 
 
 - **Guests don't make coral grow; they earn it.** On screen, Mango grows with every good choice. In the sea, each stay that takes part earns a real fragment on a licensed partner's coral tree, paid for by the resort's Regenerative Impact Fund. It's planted when it's strong, months later, and the guest gets a photo, or an honest update if it doesn't survive.
 - **The year build is labelled.** The lobby says *A pilot year, simulated* while it plays, and the script says "simulated and sped up".
+- **Every guest gets a receipt.** At checkout the phone lists each good thing and what proved it: the water station, the host's card, housekeeping, the till.
 - **Nothing is approved by hand, and nothing is taken on trust.** Refills are scanned at the station, outings with the host's card, towels on housekeeping's round, sunscreen and lionfish at the till.
 - **Privacy.** The lobby screen names corals, never guests.
 - **Towels don't cost housekeepers hours.** Rooms are still cleaned; it's fewer loads for a team that's short-staffed, and housekeepers get named credit.
@@ -230,7 +231,7 @@ Everything happens on one computer: no phone, no second screen, nothing printed.
 
 1. Press **Record**, choose **This tab**, and allow the microphone. After 3, 2, 1 it's recording.
 2. Read the script with a smile. Press **→** (or a clicker) for each new line; **←** goes back. The next line waits at the bottom of the column.
-3. Cue keys: **G** on step 1 ("refills a water bottle"), **R** on step 18 if the ray hasn't come back by itself, **L** on step 19 to replay the build.
+3. Cue keys: **G** on step 1 ("refills a water bottle"), **T** on step 17 ("the bill counts it"; it also happens by itself after 9 seconds), **R** on step 18 if the ray hasn't come back by itself, **L** on step 19 to replay the build.
 4. Fluffed a line? **Pause**, step back, **Resume**. Or record each section as its own take.
 5. **Stop**, watch it, **Download**. Trim and add quiet music in Clipchamp (Windows), iMovie (Mac) or CapCut. Export at 1080p, and check it's under 5:00.
 
@@ -240,11 +241,11 @@ Everything happens on one computer: no phone, no second screen, nothing printed.
 | 2–13 | Slides over the reef | Talk |
 | 14 | The objective | Talk; a fresh guest loads on the phone |
 | 15 | The phone | Dive in → What is it? → Next → Next → Name your coral → type Mango, pick a colour → Next → Some → Start |
-| 16 | The phone | Refill your bottle → Scan → Open camera (it reads the POOL sticker) |
-| 17 | Phone and laptop | Keep your towels → Keep them; housekeeping's round counts it about 4 seconds later |
+| 16 | The phone | Refill your bottle → Scan → Open camera (it reads the POOL sticker). The ray is now four good things away |
+| 17 | Phone and laptop | Keep your towels → Keep them; housekeeping's round counts it about 4 seconds later. **T** on "the bill counts it": a guest's lionfish appears on the laptop |
 | 18 | Lobby and phone | Make something at Earth Lab → Scan card → Open camera; the eagle ray comes back |
 | 19 | The lobby | The year builds by itself |
-| 20 | The phone | My stay → Check out → Follow Mango |
+| 20 | The phone | My stay → Check out → Check out again on the card that slides up → Follow Mango |
 | 21–26 | Slides and the laptop | Talk |
 | 27 | The phone | Talk |
 | 28 | End card | Hold 4 seconds, then **Stop** |

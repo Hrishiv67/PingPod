@@ -1221,13 +1221,62 @@ h1.g-dive-end {
 
 .g-out {
   display: grid;
-  gap: 16px;
-  margin: 20px 0 4px;
+  gap: 12px;
+  margin: 8px 0 4px;
 }
 
 .g-out-line {
   font-size: var(--t-lead);
   line-height: 1.4;
+}
+
+/* the reef receipt: what you did, and what proved it */
+.g-receipt {
+  padding: 10px 14px 9px;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.g-receipt-head {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.g-receipt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.g-receipt li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px dotted color-mix(in srgb, var(--ink) 25%, transparent);
+  font-size: 0.95rem;
+}
+
+.g-receipt-what {
+  font-weight: 600;
+}
+
+.g-receipt-proof {
+  flex: none;
+  color: var(--cyan);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.g-receipt-foot {
+  margin-top: 7px;
+  font-size: 0.85rem;
+  color: var(--lime);
+  font-weight: 600;
 }
 
 .g-photos {
