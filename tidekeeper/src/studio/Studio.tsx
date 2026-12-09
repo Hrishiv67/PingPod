@@ -78,16 +78,25 @@ export function Studio() {
   useEffect(() => localStorage.setItem(SIZE_KEY, String(size)), [size]);
 
   // --- the screens follow the beat ---------------------------------------------------
+  // a reef going out of shot keeps moving while it fades (a screen leaving, a photo coming
+  // in over it), and sleeps once it's covered; one coming back wakes at once
+  const naps = useRef<Partial<Record<keyof Frames, number>>>({});
+  const sleep = useCallback((d: "phone" | "tv", on: boolean) => {
+    window.clearTimeout(naps.current[d]);
+    const go = () => void frameApi<FrameApi>(frames.current[d], "__tkFrame").then((a) => a?.sleep(on));
+    if (on) naps.current[d] = window.setTimeout(go, FADED_MS);
+    else go();
+  }, []);
   const apply = useCallback(async (which: keyof Frames | "all" = "all") => {
     const b = beatRef.current;
     const show = SHOWS[b.layout];
     const tvOn = show.tv && b.card?.kind !== "photo";
     const f = frames.current;
-    if (which === "all" || which === "phone") void frameApi<FrameApi>(f.phone, "__tkFrame").then((a) => a?.sleep(!show.phone));
+    if (which === "all" || which === "phone") sleep("phone", !show.phone);
     if (which === "all" || which === "tv") {
       // the phone sits over the lobby's QR code in the corner layout: hide the code there
-      f.tv?.contentDocument?.documentElement.classList.toggle("is-pip", b.layout === "pip");
-      void frameApi<FrameApi>(f.tv, "__tkFrame").then((a) => a?.sleep(!tvOn));
+      f.tv?.contentDocument?.documentElement?.classList.toggle("is-pip", b.layout === "pip");
+      sleep("tv", !tvOn);
       if (tvOn)
         void frameApi<LobbyApi>(f.tv, "__tk").then((a) => {
           a?.shot(b.tv ?? null);
@@ -104,7 +113,7 @@ export function Studio() {
       const to = b.phone;
       void frameApi<FrameApi>(f.phone, "__tkFrame").then((a) => a?.go(to));
     }
-  }, []);
+  }, [sleep]);
   useEffect(() => void apply(), [i, apply]);
 
   // what this take has set up already: each step's setup runs once a take (see take.ts)
@@ -220,7 +229,13 @@ export function Studio() {
   useLayoutEffect(() => {
     const el = room.current;
     if (!el) return;
-    const measure = () => Math.min(el.clientWidth / W, el.clientHeight / H);
+    // the room's inner size: its padding keeps the stage clear of the script column
+    const measure = () => {
+      const cs = getComputedStyle(el);
+      const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      return Math.min(w / W, h / H);
+    };
     // before any frame has started: each reef reads these as it starts, so it draws the
     // right size from its first frame and has its counters to report to
     publishScale(measure());
@@ -601,6 +616,8 @@ function camSpot(b: Beat) {
 
 /** how long words on the stage take to leave (studio.css: .st-card.is-out, .st-lower.is-out) */
 const OUT_MS = 250;
+/** by then a screen that left has faded out, and a photo has faded in over it (studio.css) */
+const FADED_MS = 900;
 
 type Slot<T> = { id: string; item: T; out: boolean };
 
@@ -811,9 +828,13 @@ function Help({ onClose }: { onClose: () => void }) {
             <kbd>⌘</kbd>
             <kbd>F</kbd> (Mac) for full screen. The script runs down the right; <b>A+</b> makes it bigger. Only the stage on the left is recorded.
           </li>
+          <li>
+            Press <b>Check this computer</b> once: it sets the picture quality so the video stays smooth on this computer.
+          </li>
           <li>Type your name for the title slide. Plug in earphones with a mic if you have them.</li>
           <li>
-            Press <b>Record</b>, choose <b>This tab</b>, and allow the microphone. After 3, 2, 1, read the script with a smile: the bright words are the ones to land.
+            Press <b>Start over</b>, wait for the light to say <b>Ready</b>, then press <b>Record</b>. Choose <b>This tab</b> and allow the microphone. After 3,
+            2, 1, read the script with a smile: the bright words are the ones to land.
           </li>
           <li>
             <kbd>→</kbd> or a presentation clicker moves to the next step: the screens move and set themselves up. <kbd>←</kbd> goes back. Some steps have a key

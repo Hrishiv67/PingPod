@@ -341,7 +341,8 @@ html[data-embed="tv"] .lobby {
 }
 
 /* the studio's corner layout puts the phone over the code */
-.is-pip .lobby-join {
+.is-pip .lobby-join,
+.is-clean .lobby-join {
   opacity: 0;
   transition: opacity 0.4s ease;
 }

@@ -96,7 +96,8 @@
   opacity: 0;
   pointer-events: none;
 }
-.st-device.is-jump { transition: opacity 0.6s ease; }
+/* a screen arriving waits for the slide that's leaving (Studio's OUT_MS), so words never sit on it */
+.st-device.is-jump { transition: opacity 0.6s ease 0.25s; }
 .st-device.is-on {
   opacity: 1;
   pointer-events: auto;
@@ -429,11 +430,12 @@
 
 /* a full-screen photograph, slowly pushing in */
 .st-card.is-photo { padding: 0; }
+/* no backdrop of its own: the photo fades in over whatever was on the stage */
 .stc-photo {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #02101f;
+  animation: stc-fade 0.6s ease both;
 }
 .stc-photo img {
   position: absolute;
@@ -442,9 +444,7 @@
   height: 100%;
   object-fit: cover;
   filter: var(--photo-grade);
-  animation:
-    stc-fade 0.6s ease both,
-    stc-push 20s linear both;
+  animation: stc-push 20s linear both;
 }
 @keyframes stc-push {
   from { transform: scale(1); }
