@@ -4,6 +4,7 @@ import { sessionLabel } from "../lib/clock.ts";
 import { useResort } from "../lib/live.ts";
 import { scanCode, type ScanResult, type State } from "../lib/store.ts";
 import { Button, Icon, Sheet } from "../components/ui.tsx";
+import { embed } from "../lib/mode.ts";
 
 // Being somewhere is the proof for two things. Refills: each water station has a QR code
 // with a word printed under it. Outings: the host who leads it carries a card the same
@@ -15,7 +16,7 @@ type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[
 type DetectorCtor = new (o: { formats: string[] }) => Detector;
 
 const Native = () => (typeof window !== "undefined" ? ((window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector ?? null) : null);
-const hasCamera = () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+const hasCamera = () => embed === "phone" || (typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia);
 
 /** The word in a scanned code: its /s/WORD link, or the word itself. */
 export function codeFrom(raw: string) {
@@ -95,13 +96,22 @@ export function ScanSheet({ open, action, onClose }: { open: boolean; action?: A
     if (!camera) return;
     let stream: MediaStream | null = null;
     let stop = false;
+    let film: (() => void) | undefined;
     (async () => {
       try {
         const read = await makeReader();
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        if (embed === "phone") {
+          // the studio's phone films the sticker or card it would be pointed at
+          const { demoCamera } = await import("../studio/demoCamera.ts");
+          const cam = await demoCamera(card?.code ?? "POOL", card ? "card" : "station", card ? host : undefined);
+          stream = cam.stream;
+          film = cam.stop;
+        } else stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
         if (stop || !video.current) return;
         video.current.srcObject = stream;
         await video.current.play();
+        // the studio's card takes a moment to come into focus, as a real one would
+        if (film) await new Promise((r) => setTimeout(r, 1700));
         while (!stop) {
           const raw = await read(video.current).catch(() => null);
           if (raw) {
@@ -117,6 +127,7 @@ export function ScanSheet({ open, action, onClose }: { open: boolean; action?: A
     })();
     return () => {
       stop = true;
+      film?.();
       stream?.getTracks().forEach((t) => t.stop());
     };
   }, [camera]); // eslint-disable-line react-hooks/exhaustive-deps

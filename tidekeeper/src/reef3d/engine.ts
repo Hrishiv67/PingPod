@@ -40,6 +40,8 @@ export class Engine {
   private raf = 0;
   private last = 0;
   private visible = false;
+  /** the studio puts a frame's reef to sleep while that frame is off screen */
+  private asleep = false;
   /** frozen time for posters and tests; null runs live */
   fixedTime: number | null = null;
   timeScale = 1;
@@ -159,7 +161,7 @@ export class Engine {
   }
 
   private kick = () => {
-    if (!this.raf && this.visible && !document.hidden && this.host) {
+    if (!this.raf && this.visible && !this.asleep && !document.hidden && this.host) {
       this.last = performance.now();
       this.raf = requestAnimationFrame(this.tick);
     }
@@ -167,7 +169,7 @@ export class Engine {
 
   private tick = (now: number) => {
     this.raf = 0;
-    if (!this.visible || document.hidden || !this.host) return;
+    if (!this.visible || this.asleep || document.hidden || !this.host) return;
     const ms = now - this.last;
     const dt = Math.min(0.1, ms / 1000);
     this.last = now;
@@ -213,6 +215,15 @@ export class Engine {
     if (this.director.active) this.director.update(dt, t);
     for (const fn of this.frameFns) fn(dt, t);
     this.renderer.render(this.world.scene, this.camera);
+  }
+
+  /** Stop drawing (a studio frame that's out of shot), or start again. */
+  sleep(on: boolean) {
+    this.asleep = on;
+    if (on) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    } else this.kick();
   }
 
   /** Draw a single frame now (posters, reduced motion, after a resize). */

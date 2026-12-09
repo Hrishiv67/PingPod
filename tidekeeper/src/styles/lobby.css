@@ -308,3 +308,21 @@
 .lobby-moment {
   pointer-events: none;
 }
+
+/* the studio's clean reef: the screen's type fades away, only the reef is left */
+.lobby-head,
+.lobby-foot,
+.lobby-shade {
+  transition: opacity 0.8s var(--ease);
+}
+.is-clean .lobby-head,
+.is-clean .lobby-foot,
+.is-clean .lobby-shade {
+  opacity: 0;
+}
+
+/* the studio's corner layout puts the phone over the code */
+.is-pip .lobby-join {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}

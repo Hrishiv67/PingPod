@@ -777,3 +777,55 @@
 @media (prefers-reduced-motion: reduce) {
   .field-card, .field-hover { animation: none; }
 }
+
+/* inside the studio's frames, nothing shows a scrollbar */
+html[data-embed] { scrollbar-width: none; }
+html[data-embed]::-webkit-scrollbar, html[data-embed] *::-webkit-scrollbar { display: none; }
+
+/* ---- studio frames: the touch dot that shows where you tapped (recordings leave the pointer out) */
+.touch-dot,
+.touch-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.touch-dot {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.55) 0 38%, rgb(255 255 255 / 0.22) 60%, transparent 72%);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.55), 0 2px 10px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  transition: opacity 0.2s, scale 0.12s;
+}
+.touch-dot.is-laptop,
+.touch-dot.is-tv {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  background: radial-gradient(circle, rgb(255 214 102 / 0.6) 0 30%, rgb(255 214 102 / 0.2) 55%, transparent 70%);
+  box-shadow: 0 0 0 1.5px rgb(255 214 102 / 0.75);
+}
+.touch-dot.is-tv {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+}
+.touch-dot.is-on { opacity: 1; }
+.touch-dot.is-down { scale: 0.82; }
+.touch-ring {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  animation: touch-ring 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.touch-ring.is-laptop { border-color: rgb(255 214 102 / 0.95); }
+@keyframes touch-ring {
+  from { scale: 0.4; opacity: 1; }
+  to { scale: 1.9; opacity: 0; }
+}
+html[data-embed] { cursor: default; }

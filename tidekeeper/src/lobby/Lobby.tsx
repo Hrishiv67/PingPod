@@ -10,6 +10,7 @@ import { Icon, Wordmark } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
 import { shotFor, type PickInfo, type ReefShot } from "../reef3d/shot.ts";
 import { FieldCard, HoverLabel } from "../components/FieldCard.tsx";
+import { embed } from "../lib/mode.ts";
 
 // The lobby screen. Nobody touches it: the camera drifts round the reef, cuts to a coral
 // the moment its guest's proof is approved, and goes to meet sea life as it comes back.
@@ -69,8 +70,10 @@ export function Lobby() {
   // someone at the screen (in the studio, or a touch screen) tapped something on the reef
   const [pick, setPick] = useState<{ info: PickInfo; shot: ReefShot | null } | null>(null);
   const [hover, setHover] = useState<{ info: PickInfo; at: { x: number; y: number } } | null>(null);
+  // the studio frames the reef itself for some beats, and can hide the screen's type
+  const [studioShot, setStudioShot] = useState<ReefShot | null>(null);
   const busy = useRef(false);
-  busy.current = lapse.running || !!moment || !!pick;
+  busy.current = lapse.running || !!moment || !!pick || !!studioShot;
   const startLapse = useRef(lapse.start);
   startLapse.current = () => {
     // the year takes the screen: whatever moment was on gives way
@@ -96,6 +99,18 @@ export function Lobby() {
       setShot(pool[i % pool.length]);
     }, HOLD);
     return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (!embed) return;
+    const api = {
+      shot: (s: ReefShot | null) => {
+        setPick(null);
+        setStudioShot(s);
+      },
+      clean: (on: boolean) => document.documentElement.classList.toggle("is-clean", on),
+      lapse: () => startLapse.current(),
+    };
+    (window as unknown as { __tk?: typeof api }).__tk = api;
   }, []);
   // staff can start it from the Demo tab, or press Y on the lobby's keyboard
   useEffect(() => {
@@ -168,7 +183,7 @@ export function Lobby() {
               year={reef.year}
               week={reef.week}
               night={night}
-              shot={lapse.running ? { kind: "timelapse", progress: lapse.progress } : (moment?.shot ?? pick?.shot ?? shot)}
+              shot={lapse.running ? { kind: "timelapse", progress: lapse.progress } : (moment?.shot ?? pick?.shot ?? studioShot ?? shot)}
               still={mode === "still"}
               look="free"
               onPick={(info) => {

@@ -8,6 +8,7 @@
  * Without the two VITE_SUPABASE_ variables nothing here runs and every screen keeps its
  * own copy in the browser, as before.
  */
+import { inStudio } from "./mode.ts";
 import type { State } from "./store.ts";
 
 export type Kind = "meta" | "stay" | "party" | "host" | "log";
@@ -20,7 +21,8 @@ export interface Row {
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
 const URL = env.VITE_SUPABASE_URL ?? "";
 const KEY = env.VITE_SUPABASE_ANON_KEY ?? "";
-export const liveSync = !!(URL && KEY);
+// the studio films on this browser alone (see mode.ts)
+export const liveSync = !!(URL && KEY) && !inStudio;
 const TABLE = "tk_rows";
 const BUCKET = "tk-proofs";
 

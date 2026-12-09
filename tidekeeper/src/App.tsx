@@ -9,6 +9,7 @@ const Staff = lazy(() => import("./staff/Staff.tsx").then((m) => ({ default: m.S
 const CoralPage = lazy(() => import("./after/CoralPage.tsx").then((m) => ({ default: m.CoralPage })));
 const RoomCard = lazy(() => import("./card/RoomCard.tsx").then((m) => ({ default: m.RoomCard })));
 const Styleguide = lazy(() => import("./styleguide/Styleguide.tsx").then((m) => ({ default: m.Styleguide })));
+const Studio = lazy(() => import("./studio/Studio.tsx").then((m) => ({ default: m.Studio })));
 // Dev-only 3D bench; the import is dropped from production builds.
 const Lab = import.meta.env.DEV ? lazy(() => import("./lab/Lab.tsx").then((m) => ({ default: m.Lab }))) : null;
 
@@ -36,7 +37,7 @@ export function App() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.surface = surface;
-    if (surface !== "guest" && surface !== "lobby" && surface !== "styleguide") {
+    if (surface !== "guest" && surface !== "lobby" && surface !== "styleguide" && surface !== "studio") {
       root.classList.remove("night");
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#071a33");
     }
@@ -51,6 +52,7 @@ export function App() {
   else if (path === "/staff") view = <Staff />;
   else if (path === "/card") view = <RoomCard />;
   else if (path === "/styleguide") view = <Styleguide />;
+  else if (path === "/studio") view = <Studio />;
   else if (coral) view = <CoralPage tag={Number(coral[1])} />;
   else if (path === "/lab" && Lab) view = <Lab />;
   else view = <NotFound />;

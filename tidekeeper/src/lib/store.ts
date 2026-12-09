@@ -3,6 +3,7 @@
 // lands on the other screens through the `storage` event. A live build swaps this file
 // for a database with the same function names.
 
+import { keyed } from "./mode.ts";
 import { liveSync, pushState, startSync } from "./sync.ts";
 import { ACTION_BY_ID, ACTIONS, cardByCode, checkerOf, CORAL_NAMES, fitsPace, stationByCode, STATIONS, unlocksFor, UNLOCKS, weekShare, YEAR_GOAL, type Action, type Pace } from "./actions.ts";
 import { atHour, dayKey, isNestingSeason, nightAmount, resortClock, sessionHour, sessionLabel } from "./clock.ts";
@@ -88,8 +89,8 @@ export interface State {
   returns: { coralVisits: number; returnStays: number };
 }
 
-const KEY = "tidekeeper-demo-v3";
-const ME_KEY = "tidekeeper-me-v3";
+const KEY = keyed("tidekeeper-demo-v3");
+const ME_KEY = keyed("tidekeeper-me-v3");
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MIN = 60_000;
@@ -141,6 +142,9 @@ const HOSTS: Host[] = [
   { id: "h-rooms", name: "Marcia Pierre", post: "Housekeeping, Ocean Suites" },
 ];
 
+/** The other guests' corals. Mango is kept free for the demo guest (the video names theirs Mango). */
+const SEED_NAMES = CORAL_NAMES.filter((n) => n !== "Mango");
+
 export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 417, companion: "Jordan", companionCoral: "Sorrel" };
 
 /** A guest who stayed in July, so /coral/0212 shows a coral that's already on the reef. */
@@ -177,7 +181,7 @@ export function seed(now: number): State {
       const joined = n++ % 4 !== 3;
       const stay: Stay = {
         id: uid(), tag, first, last, room, partyId: party.id, pace: p.pace, arrived, departs, checkedOut: null,
-        coralName: joined ? CORAL_NAMES[(n * 7) % CORAL_NAMES.length] : null, coralSeed: tag * 37, coralColor: Math.floor(r() * 7),
+        coralName: joined ? SEED_NAMES[(n * 7) % SEED_NAMES.length] : null, coralSeed: tag * 37, coralColor: Math.floor(r() * 7),
       };
       stays.push(stay);
       if (!joined) continue;
@@ -634,6 +638,34 @@ export function resetDemo() {
   }
   clearPhotos();
   commit(seed(Date.now()));
+}
+
+// ------------------------------------------------------------------ the studio
+
+/**
+ * Set the studio up for a take: a fresh resort, mid-morning, nobody else acting and
+ * nothing approving itself (the reef team's laptop does that, on camera). The phone
+ * starts a new stay as soon as it sees the reset.
+ */
+export function studioPrepare() {
+  resetDemo();
+  const real = Date.now();
+  setSettings({ simulate: false, autoApprove: false, clockOffsetMs: atHour(real, 10) - real });
+}
+
+/**
+ * The hook: another guest refills a bottle at the pool right now, so the lobby cuts to
+ * their coral. Returns who it was.
+ */
+export function studioHookGrow(): Stay | null {
+  fresh();
+  const now = resortNow();
+  const guest = state.stays.find((s) => !s.live && !s.checkedOut && s.coralName && s.id !== me && !state.logs.some((l) => l.stayId === s.id && l.actionId === "refill" && dayKey(l.at) === dayKey(now)));
+  if (!guest) return null;
+  const refill = ACTION_BY_ID.refill;
+  const log: Log = { id: uid(), stayId: guest.id, actionId: refill.id, at: now, status: "grown", growth: refill.growth, station: "POOL", resolvedAt: now };
+  commit({ ...state, logs: [...state.logs, log] });
+  return guest;
 }
 
 /** One believable thing another guest did (the lobby runs this while it is open). */

@@ -3,6 +3,7 @@ import { coralGrowth, stageOf, UNLOCKS } from "../lib/actions.ts";
 import { useAutoApprove, useNight, useNow, useResort } from "../lib/live.ts";
 import { pointsOf, reefNow, scanCode, startStay, type State } from "../lib/store.ts";
 import { Link, navigate } from "../lib/router.tsx";
+import { keyed } from "../lib/mode.ts";
 import { Icon, type IconName } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
 import { shotFor, type PickInfo, type ReefShot } from "../reef3d/shot.ts";
@@ -18,7 +19,7 @@ import { scanMessage } from "./Scan.tsx";
 // and each screen tells it what to frame.
 
 const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
-const INTRO_KEY = "tidekeeper-intro-v3";
+const INTRO_KEY = keyed("tidekeeper-intro-v3");
 type Intro = "dive" | "how" | "name" | "pace" | "done";
 
 function readIntro(id: string | undefined): Intro {

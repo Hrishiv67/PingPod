@@ -5,6 +5,11 @@ import { getSnapshot, sendProof, sentHashes, type Log } from "../lib/store.ts";
 import { liveSync, uploadPhoto } from "../lib/sync.ts";
 import { Button, Icon, Sheet } from "../components/ui.tsx";
 import { toneStyle } from "./look.ts";
+import { embed } from "../lib/mode.ts";
+
+/** A computer (or the studio's phone): no camera app to hand off to, so use the webcam here. */
+const onComputer = () => embed === "phone" || (typeof matchMedia !== "undefined" && matchMedia("(pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches);
+const canFilm = () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -24,16 +29,67 @@ export function ProofSheet({ action, log, onClose }: { action: Action | null; lo
   const [photo, setPhoto] = useState<Picked | null>(null);
   const [busy, setBusy] = useState<"" | "opening" | "sending">("");
   const [error, setError] = useState("");
+  const [live, setLive] = useState(false);
+  const [flash, setFlash] = useState(0);
+  const video = useRef<HTMLVideoElement>(null);
+  const webcam = onComputer() && canFilm();
 
   useEffect(() => {
     if (!action) {
       setPhoto(null);
       setError("");
       setBusy("");
+      setLive(false);
     }
   }, [action]);
 
-  const pick = async (file: File | undefined) => {
+  // the webcam, while it's open
+  useEffect(() => {
+    if (!live) return;
+    let stream: MediaStream | null = null;
+    let stop = false;
+    navigator.mediaDevices
+      .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+      .then(async (s) => {
+        stream = s;
+        if (stop || !video.current) return s.getTracks().forEach((t) => t.stop());
+        video.current.srcObject = s;
+        await video.current.play().catch(() => {});
+      })
+      .catch(() => {
+        setLive(false);
+        setError(embed ? "The webcam didn't open. Use the sample photo instead." : "The camera didn't open. Choose a photo instead.");
+      });
+    return () => {
+      stop = true;
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [live]);
+
+  const snap = () => {
+    const v = video.current;
+    if (!v?.videoWidth) return;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d")!.drawImage(v, 0, 0);
+    setFlash(Date.now());
+    c.toBlob((b) => {
+      setLive(false);
+      if (b) void pick(b);
+    }, "image/jpeg", 0.9);
+  };
+
+  /** the studio's stand-in: the same sample photo the seeded guests sent */
+  const sample = async () => {
+    if (!action) return;
+    setLive(false);
+    const r = await fetch(`/proofs/${action.id}.jpg`).catch(() => null);
+    if (r?.ok) await pick(await r.blob());
+    else setError("There's no sample photo for this one.");
+  };
+
+  const pick = async (file: Blob | undefined) => {
     if (!file) return;
     setBusy("opening");
     setError("");
@@ -66,13 +122,24 @@ export function ProofSheet({ action, log, onClose }: { action: Action | null; lo
     onClose();
   };
 
-  const open = () => input.current?.click();
+  const choose = () => input.current?.click();
+  const open = () => {
+    if (!webcam) return choose();
+    setError("");
+    setPhoto(null);
+    setLive(true);
+  };
 
   return (
     <Sheet open={!!action} onClose={onClose} title={action?.title}>
       <div className="g-proof" style={action ? toneStyle(action) : undefined}>
-        {photo ? (
-          <img className={"g-proof-photo" + (photo.problem ? " is-off" : "")} src={photo.url} alt="Your photo" />
+        {live ? (
+          <div className="g-proof-live">
+            <video ref={video} muted playsInline />
+            <span className="g-proof-corners" aria-hidden="true" />
+          </div>
+        ) : photo ? (
+          <img key={flash} className={"g-proof-photo" + (photo.problem ? " is-off" : "") + (flash ? " is-new" : "")} src={photo.url} alt="Your photo" />
         ) : (
           <button type="button" className="g-proof-frame" onClick={open} disabled={!!busy}>
             <span className="g-proof-icon">
@@ -98,7 +165,16 @@ export function ProofSheet({ action, log, onClose }: { action: Action | null; lo
           </p>
         )}
         <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={(e) => pick(e.target.files?.[0])} />
-        {photo && !photo.problem ? (
+        {live ? (
+          <div className="g-proof-acts">
+            <Button kind="tone" wide onClick={snap}>
+              <Icon name="camera" size={18} /> Take the photo
+            </Button>
+            <Button kind="quiet" wide onClick={() => setLive(false)}>
+              Cancel
+            </Button>
+          </div>
+        ) : photo && !photo.problem ? (
           <div className="g-proof-acts">
             <Button kind="tone" wide onClick={send} disabled={!!busy}>
               {busy === "sending" ? "Sending…" : "Send to the reef team"}
@@ -111,6 +187,19 @@ export function ProofSheet({ action, log, onClose }: { action: Action | null; lo
           <Button kind="tone" wide onClick={open} disabled={!!busy}>
             <Icon name="camera" size={18} /> {busy === "opening" ? "Checking…" : photo ? "Take another" : "Take photo"}
           </Button>
+        )}
+        {webcam && !live && !(photo && !photo.problem) && (
+          <p className="g-proof-alt">
+            {embed === "phone" ? (
+              <button type="button" onClick={sample} disabled={!!busy}>
+                Use the sample photo
+              </button>
+            ) : (
+              <button type="button" onClick={choose} disabled={!!busy}>
+                Choose a photo instead
+              </button>
+            )}
+          </p>
         )}
       </div>
     </Sheet>

@@ -3,9 +3,10 @@
 // With live sync on, the same small JPEG is uploaded so the other screens can show it.
 
 import { sharedPhotoUrl } from "./sync.ts";
+import { keyed } from "./mode.ts";
 
-const PREFIX = "tidekeeper-photo-";
-const INDEX = "tidekeeper-photos";
+const PREFIX = keyed("tidekeeper-photo") + "-";
+const INDEX = keyed("tidekeeper-photos");
 export const MAX_SIDE = 480;
 export const MAX_PHOTOS = 40;
 /** a 480 px JPEG is 20–60 KB; anything far bigger isn't one of ours */

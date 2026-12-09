@@ -30,7 +30,7 @@ npm run build      # typecheck + production build
 | `/staff` | Reef team | Check photo proofs, confirm sessions, Impact, Who it helps, Program (the research), and Demo controls |
 | `/coral/0417` | Guest, after they leave | Their coral on the reef, grown by the months since the stay, and a reason to come back |
 
-Also: `/card` (the room card with its QR code, print-ready) and `/styleguide` (the rules, and the pieces in their states).
+Also: `/studio` (film the whole demo on one computer, below), `/card` (the room card with its QR code, print-ready) and `/styleguide` (the rules, and the pieces in their states).
 
 ## How a coral grows
 
@@ -53,7 +53,13 @@ With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set (see `.env.example`), 
 
 ## Filming the demo
 
-The full script, shot list and checklist are in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md).
+The full script and the recording guide are in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md).
+
+**The studio (`/studio`)** films the whole video on one computer. A 1920×1080 stage holds the guest's phone, the reef team's laptop and the lobby screen. Each is the real app in its own frame (`?embed=phone|laptop|tv`), and they share one resort. The stage also holds the title, stat, photo and end cards over the live reef. The arrow keys step through the narration (`src/studio/beats.ts`): the screens glide into place and set themselves up. One step starts a fresh guest; another leaves the eagle ray three good things away. A prompter shows each line and what to click. **Record** films just the stage with the mic, using Element Capture in Chrome and Edge (Region Capture, or the whole tab, elsewhere). Two stand-ins replace the phone's hardware:
+- **Scanning** films a drawn sticker or host card that drifts into focus. The app reads it with its real QR reader.
+- **Photos** use the webcam, or a sample photo.
+
+The studio keeps its own copy of the resort under separate storage keys and never touches live sync, so a take can't be spoiled and the shared demo isn't touched.
 
 With live sync on, open the phone, `/staff` and `/lobby` on any devices. Without it, open them as windows in the **same browser**. What you do on the phone shows on the other screens within a second. The lobby also adds another guest's action every 7–12 seconds. Under `/staff` → Demo you can:
 - approve your own photos after 5 seconds, so one person can film a coral growing

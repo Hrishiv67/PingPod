@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { embed } from "../lib/mode.ts";
 import "../styles/staff.css";
 import { ACTION_BY_ID, HOST_CARDS, PACES, RETAKE_REASONS, STATIONS, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { ago, dayKey, formatDay, formatTime, sessionLabel } from "../lib/clock.ts";
@@ -57,6 +58,10 @@ export function Staff() {
   const now = useNow(10_000);
   useTitle("Reef team · Six Senses La Sagesse");
   const [tab, setTab] = useState<Tab>("queue");
+  // the studio turns the laptop to the right tab for each beat
+  useEffect(() => {
+    if (embed) (window as unknown as { __tk?: { tab: (t: Tab) => void } }).__tk = { tab: setTab };
+  }, []);
   const [hostId, setHostId] = useState(() => readHost(state));
   const { photos, sessions } = queue(state);
   const waiting = photos.length + sessions.length;

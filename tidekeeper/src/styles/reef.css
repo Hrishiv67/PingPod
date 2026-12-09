@@ -867,6 +867,60 @@ h1.g-dive-end {
   background: var(--paper-2);
 }
 
+.g-proof-photo.is-new {
+  animation: g-proof-flash 0.5s ease-out;
+}
+@keyframes g-proof-flash {
+  from { filter: brightness(2.6); scale: 0.97; }
+  to { filter: none; scale: 1; }
+}
+
+.g-proof-live {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+}
+.g-proof-live video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.g-proof-corners {
+  position: absolute;
+  inset: 12%;
+  border-radius: 18px;
+  background:
+    linear-gradient(#fff, #fff) top left / 28px 3px no-repeat,
+    linear-gradient(#fff, #fff) top left / 3px 28px no-repeat,
+    linear-gradient(#fff, #fff) top right / 28px 3px no-repeat,
+    linear-gradient(#fff, #fff) top right / 3px 28px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 28px 3px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 3px 28px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 28px 3px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 3px 28px no-repeat;
+  opacity: 0.85;
+}
+
+.g-proof-alt {
+  text-align: center;
+  margin: 0;
+}
+.g-proof-alt button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--ink-2, var(--ink));
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
 .g-proof-photo.is-off {
   filter: saturate(0.4);
   opacity: 0.7;
