@@ -8,6 +8,8 @@ import { UNLOCKS, unlocksFor } from "../lib/actions.ts";
 import { PHOTOS } from "../lib/places.ts";
 import { useResort } from "../lib/live.ts";
 import type { ReefShot } from "../reef3d/shot.ts";
+import { DEVICES, place, publishScale, studioPerf, transformOf } from "./perf.ts";
+import { Check, useReady } from "./Check.tsx";
 
 /**
  * The studio: film the whole demo on one computer.
@@ -204,10 +206,37 @@ export function Studio() {
   useLayoutEffect(() => {
     const el = room.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setFit(Math.min(el.clientWidth / W, el.clientHeight / H)));
+    const measure = () => Math.min(el.clientWidth / W, el.clientHeight / H);
+    // before any frame has started: each reef reads these as it starts, so it draws the
+    // right size from its first frame and has its counters to report to
+    publishScale(measure());
+    studioPerf();
+    const ro = new ResizeObserver(() => setFit(measure()));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // each reef draws only the pixels its screen shows at its biggest on the stage; a window
+  // resize tells the frames once it has settled, never in the middle of a drag
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const scale = publishScale(fit);
+      for (const d of DEVICES) frames.current[d]?.contentWindow?.postMessage({ tk: "scale", value: scale[d] }, window.location.origin);
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [fit]);
+  const ready = useReady(frames);
+  const loaded = (d: keyof Frames) => {
+    studioPerf()!.loads[d]++;
+    void apply(d);
+  };
+
+  // --- what the stage shows: the beat's layout, or one "Check this computer" borrows --------
+  const [borrowed, setBorrowed] = useState<Beat | null>(null);
+  const view = borrowed ?? beat;
+  const [placing, setPlacing] = useState(() => place(view.layout, null));
+  if (placing.layout !== view.layout) setPlacing(place(view.layout, placing));
+  const device = (d: keyof Frames) => `st-device st-${d}${placing.on[d] ? " is-on" : ""}${placing.jump[d] ? " is-jump" : ""}`;
+  const lowers = useLeaving(view.lower ? `${view.layout}|${view.lower.label}|${view.lower.line}` : null, view, false);
 
   // --- recording ------------------------------------------------------------------------
   const stage = useRef<HTMLDivElement>(null);
@@ -295,8 +324,9 @@ export function Studio() {
   useEffect(() => {
     if (!cam) return;
     let stream: MediaStream | null = null;
+    // a 240px bubble: more than this only costs the shared main thread decoding frames
     navigator.mediaDevices
-      .getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 640 }, facingMode: "user" }, audio: false })
+      .getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 }, facingMode: "user" }, audio: false })
       .then((s) => {
         stream = s;
         if (camVideo.current) {
@@ -310,6 +340,10 @@ export function Studio() {
       });
     return () => stream?.getTracks().forEach((t) => t.stop());
   }, [cam]);
+  // the bubble fades where it is when it goes, and moves only while it's out of sight
+  const camAt = cam ? camSpot(view) : "off";
+  const [bubble, setBubble] = useState({ spot: camAt, at: camAt === "off" ? "left" : camAt, jump: true });
+  if (bubble.spot !== camAt) setBubble({ spot: camAt, at: camAt === "off" ? bubble.at : camAt, jump: bubble.spot === "off" });
 
   // --- where the week stands (so you know when the ray will come) ---------------------------
   const { state } = useResort();
@@ -325,22 +359,22 @@ export function Studio() {
     <div className="studio" style={{ ["--prompt-size" as string]: `${size}` }}>
       <div className="st-room" ref={room}>
         <div className="st-fit" style={{ width: W * fit, height: H * fit }}>
-          <div ref={stage} className="st-stage" data-layout={beat.layout} data-cam={cam ? camSpot(beat) : "off"} style={{ transform: `scale(${fit})` }}>
+          <div ref={stage} className="st-stage" data-layout={view.layout} data-cam={camAt} style={{ transform: `scale(${fit})` }}>
             <div className="st-sea" aria-hidden="true" />
 
-            <div className="st-device st-tv">
-              <iframe key={`tv${frameKey}`} ref={(el) => void (frames.current.tv = el)} src="/lobby?embed=tv" title="The lobby screen" onLoad={() => void apply("tv")} />
+            <div className={device("tv")} style={{ transform: transformOf("tv", placing.at.tv) }}>
+              <iframe key={`tv${frameKey}`} ref={(el) => void (frames.current.tv = el)} src="/lobby?embed=tv" title="The lobby screen" onLoad={() => loaded("tv")} />
             </div>
             <div className="st-scrim" aria-hidden="true" />
 
-            <div className="st-device st-laptop">
+            <div className={device("laptop")} style={{ transform: transformOf("laptop", placing.at.laptop) }}>
               <div className="st-laptop-screen">
-                <iframe key={`laptop${frameKey}`} ref={(el) => void (frames.current.laptop = el)} src="/staff?embed=laptop" title="The reef team's laptop" onLoad={() => void apply("laptop")} />
+                <iframe key={`laptop${frameKey}`} ref={(el) => void (frames.current.laptop = el)} src="/staff?embed=laptop" title="The reef team's laptop" onLoad={() => loaded("laptop")} />
               </div>
               <div className="st-laptop-base" />
             </div>
 
-            <div className="st-device st-phone">
+            <div className={device("phone")} style={{ transform: transformOf("phone", placing.at.phone) }}>
               <div className="st-phone-screen">
                 <iframe
                   key={`phone${frameKey}.${phoneKey}`}
@@ -348,21 +382,21 @@ export function Studio() {
                   src="/?embed=phone"
                   title="The guest's phone"
                   allow="camera; microphone"
-                  onLoad={() => void apply("phone")}
+                  onLoad={() => loaded("phone")}
                 />
               </div>
             </div>
 
-            <Cards beat={beat} name={showName} />
+            <Cards beat={view} name={showName} />
 
-            {beat.lower && (
-              <div key={beat.id} className="st-lower">
-                {beat.layout === "phone" && <span className="st-lower-label">{beat.lower.label}</span>}
-                <span className="st-lower-line">{beat.lower.line}</span>
+            {lowers.map(({ id, item: b, out }) => (
+              <div key={id} className={`st-lower${out ? " is-out" : ""}`} data-layout={b.layout}>
+                {b.layout === "phone" && <span className="st-lower-label">{b.lower!.label}</span>}
+                <span className="st-lower-line">{b.lower!.line}</span>
               </div>
-            )}
+            ))}
 
-            <div className="st-cam" aria-hidden="true">
+            <div className={`st-cam${camAt !== "off" ? " is-on" : ""}${bubble.jump ? " is-jump" : ""}`} data-at={bubble.at} aria-hidden="true">
               {cam && <video ref={camVideo} muted playsInline />}
             </div>
           </div>
@@ -417,7 +451,7 @@ export function Studio() {
         <div className="st-rec">
           <p className="st-week">{week.next ? `${week.next.name}: ${week.next.left} good thing${week.next.left === 1 ? "" : "s"} away` : "All the sea life is back"}</p>
           {rec === "idle" || rec === "arming" || rec === "saving" ? (
-            <button type="button" className="st-btn is-rec" onClick={record} disabled={!canRecord() || rec !== "idle"}>
+            <button type="button" className="st-btn is-rec" onClick={record} disabled={!canRecord() || rec !== "idle" || !ready || !!borrowed}>
               <span className="st-dot" /> {rec === "saving" ? "Saving…" : rec === "arming" ? "Choose “This tab”…" : "Record"}
             </button>
           ) : (
@@ -455,6 +489,12 @@ export function Studio() {
             <button type="button" className="st-btn is-quiet" onClick={startOver} disabled={recording}>
               Start over
             </button>
+          </div>
+          <div className="st-row st-checks">
+            <span className={`st-ready${ready ? " is-ready" : ""}`} role="status">
+              <span className="st-dot" /> {ready ? "Ready" : "Getting ready…"}
+            </span>
+            <Check frames={frames} beat={beat} onShow={setBorrowed} disabled={rec !== "idle"} />
           </div>
           {note && <p className="st-note">{note}</p>}
           {takes.length > 0 && (
@@ -511,20 +551,45 @@ function camSpot(b: Beat) {
 
 // --- the cards ---------------------------------------------------------------------------
 
-type Slot = { beat: Beat; out: boolean };
+/** how long words on the stage take to leave (studio.css: .st-card.is-out, .st-lower.is-out) */
+const OUT_MS = 250;
 
-/** The current card, with the last one fading out under it. */
-function Cards({ beat, name }: { beat: Beat; name: string }) {
-  const [slots, setSlots] = useState<Slot[]>(() => (beat.card ? [{ beat, out: false }] : []));
+type Slot<T> = { id: string; item: T; out: boolean };
+
+/**
+ * What's on the stage now, and for a moment what was there before, on its way out. With
+ * `wait`, the new one comes in only once the old one has gone, so two never show at once.
+ */
+function useLeaving<T>(id: string | null, item: T, wait: boolean): Slot<T>[] {
+  const [slots, setSlots] = useState<Slot<T>[]>(() => (id ? [{ id, item, out: false }] : []));
+  const live = useRef(slots);
+  live.current = slots;
+  const was = useRef(id);
+  const latest = useRef(item);
+  latest.current = item;
   useEffect(() => {
-    setSlots((s) => [...s.filter((x) => !x.out && x.beat.id !== beat.id).map((x) => ({ ...x, out: true })), ...(beat.card ? [{ beat, out: false }] : [])]);
-    const t = window.setTimeout(() => setSlots((s) => s.filter((x) => !x.out)), 700);
-    return () => window.clearTimeout(t);
-  }, [beat]);
+    if (was.current === id) return;
+    was.current = id;
+    const leaving = live.current.some((s) => !s.out);
+    setSlots((s) => s.map((x) => (x.out ? x : { ...x, out: true })));
+    const enter = () => id && setSlots((s) => [...s.filter((x) => x.id !== id), { id, item: latest.current, out: false }]);
+    const t = leaving && wait ? window.setTimeout(enter, OUT_MS) : (enter(), 0);
+    const gone = window.setTimeout(() => setSlots((s) => s.filter((x) => !x.out)), OUT_MS + 50);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(gone);
+    };
+  }, [id, wait]);
+  return slots;
+}
+
+/** The current card; the last one leaves first, then this one comes in. */
+function Cards({ beat, name }: { beat: Beat; name: string }) {
+  const slots = useLeaving(beat.card ? beat.id : null, beat, true);
   return (
     <>
-      {slots.map(({ beat: b, out }) => (
-        <div key={b.id} className={`st-card is-${b.card!.kind}${out ? " is-out" : ""}`}>
+      {slots.map(({ id, item: b, out }) => (
+        <div key={id} className={`st-card is-${b.card!.kind}${out ? " is-out" : ""}`}>
           <CardBody card={b.card!} name={name} />
         </div>
       ))}

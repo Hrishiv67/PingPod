@@ -1466,3 +1466,12 @@ h1.g-dive-end {
   left: 50%;
   translate: -50% 0;
 }
+
+/* In the studio's frames the glass is a plain see-through fill: a blur over the live reef
+   is redrawn with every frame of it, on a computer already drawing two reefs. */
+html[data-embed] .g-paper,
+html[data-embed] .g-caption,
+html[data-embed] .g-tabs {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
