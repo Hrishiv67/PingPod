@@ -781,6 +781,12 @@
 /* inside the studio's frames, nothing shows a scrollbar */
 html[data-embed] { scrollbar-width: none; }
 html[data-embed]::-webkit-scrollbar, html[data-embed] *::-webkit-scrollbar { display: none; }
+/* ...and glass over the live reef is a plain see-through fill: a blur behind it would be
+   redrawn with every frame of the reef */
+html[data-embed] .field-card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
 /* ---- studio frames: the touch dot that shows where you tapped (recordings leave the pointer out) */
 .touch-dot,

@@ -177,7 +177,9 @@ export default function ReefView(props: ReefViewProps) {
     site.setTag(s.kind === "planted" ? s.spot : null, s.kind === "planted" ? String(s.tag).padStart(4, "0") : "");
     if (s.kind === "dive" || s.kind === "timelapse") return; // the frame loop scrubs it
     const d = engine.director;
-    const go = (to: CameraKey | (() => CameraKey), seconds = 2.4) => (first || latest.current.still ? d.cut(to) : d.move(to, seconds));
+    // a screen that was out of shot when its shot changed comes back on the new one, not
+    // gliding over from where it fell asleep
+    const go = (to: CameraKey | (() => CameraKey), seconds = 2.4) => (first || latest.current.still || engine.waking ? d.cut(to) : d.move(to, seconds));
     if (s.kind === "shot") go(SHOTS[s.name]);
     else if (s.kind === "coral") {
       const slot = engine.world.nursery?.slotOf(s.tag);

@@ -68,18 +68,35 @@
   from { transform: translateX(-80px); }
   to { transform: translateX(80px); }
 }
+/* under the lobby screen nobody sees the light move: hold it still there */
+[data-layout="card"] .st-sea::before,
+[data-layout="card"] .st-sea::after,
+[data-layout="tv"] .st-sea::before,
+[data-layout="tv"] .st-sea::after,
+[data-layout="pip"] .st-sea::before,
+[data-layout="pip"] .st-sea::after {
+  animation-play-state: paused;
+}
 
-/* ---- the screens */
+/* ---- the screens
+   Each sits where Studio puts it (perf.ts SPOTS). One that leaves fades out where it is;
+   one that arrives jumps to its place while invisible (.is-jump), then fades in; one
+   that stays on screen glides to its new place. */
 .st-device {
   position: absolute;
   left: 0;
   top: 0;
   transform-origin: 0 0;
   transition:
-    transform 0.9s var(--ease-glide),
+    transform 0.6s ease,
     opacity 0.6s ease;
   opacity: 0;
   pointer-events: none;
+}
+.st-device.is-jump { transition: opacity 0.6s ease; }
+.st-device.is-on {
+  opacity: 1;
+  pointer-events: auto;
 }
 .st-device iframe {
   display: block;
@@ -106,7 +123,6 @@
     inset 0 0 0 2px rgb(255 255 255 / 0.08),
     0 40px 80px rgb(0 0 0 / 0.55),
     0 0 0 1px rgb(0 0 0 / 0.6);
-  transform: translate(400px, 1180px) scale(1.11);
 }
 .st-phone-screen {
   position: relative;
@@ -136,7 +152,6 @@
 
 .st-laptop {
   width: 1316px;
-  transform: translate(2000px, 150px) scale(0.92);
 }
 .st-laptop-screen {
   padding: 18px 18px 22px;
@@ -169,40 +184,8 @@
   background: #7b828c;
 }
 
-/* ---- layouts */
-[data-layout="card"] .st-tv,
-[data-layout="tv"] .st-tv,
-[data-layout="pip"] .st-tv {
-  opacity: 1;
-  pointer-events: auto;
-}
+/* ---- layouts (which screens show, and where, is in perf.ts) */
 [data-layout="card"] .st-tv { pointer-events: none; }
-
-[data-layout="phone"] .st-phone {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(400px, 56px) scale(1.11);
-}
-[data-layout="duo"] .st-phone {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(110px, 91px) scale(1.03);
-}
-[data-layout="duo"] .st-laptop {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(630px, 140px) scale(0.92);
-}
-[data-layout="pip"] .st-phone {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(1540px, 196px) scale(0.76);
-}
-[data-layout="laptop"] .st-laptop {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(302px, 64px) scale(1);
-}
 
 /* cards sit over the reef with the water darkened behind the words */
 .st-scrim {
@@ -215,7 +198,9 @@
 }
 [data-layout="card"] .st-scrim { opacity: 1; }
 
-/* ---- the words on the stage */
+/* ---- the words on the stage
+   Over the live reef, glass is a plain see-through fill: a blur behind it would be
+   redrawn with every frame of the reef. */
 .st-section {
   position: absolute;
   top: 44px;
@@ -223,8 +208,7 @@
   z-index: 5;
   padding: 10px 20px 10px 14px;
   border-radius: 999px;
-  background: rgb(4 18 40 / 0.62);
-  backdrop-filter: blur(8px);
+  background: rgb(4 18 40 / 0.72);
   color: var(--ink-2);
   font-family: var(--font-label);
   font-size: 22px;
@@ -253,9 +237,13 @@
   max-width: 900px;
   padding: 22px 30px 24px;
   border-radius: 24px;
-  background: rgb(4 18 40 / 0.72);
-  backdrop-filter: blur(10px);
+  background: rgb(4 18 40 / 0.8);
   animation: st-in 0.8s var(--ease-glide) 0.25s both;
+}
+/* the last caption fades out where it was while the next one comes in */
+.st-lower.is-out { animation: st-out 0.25s ease both; }
+@keyframes st-out {
+  to { opacity: 0; }
 }
 .st-lower-label {
   color: var(--cyan);
@@ -270,7 +258,8 @@
   font-size: 40px;
   line-height: 1.2;
 }
-[data-layout="phone"] .st-lower {
+/* each caption is laid out for its own step's layout, so one leaving stays put */
+.st-lower[data-layout="phone"] {
   left: 1000px;
   right: 120px;
   bottom: auto;
@@ -280,15 +269,14 @@
   gap: 18px;
   padding: 0;
   background: none;
-  backdrop-filter: none;
 }
-[data-layout="phone"] .st-lower-label { font-size: 28px; }
-[data-layout="phone"] .st-lower-line {
+.st-lower[data-layout="phone"] .st-lower-label { font-size: 28px; }
+.st-lower[data-layout="phone"] .st-lower-line {
   font-size: 76px;
   line-height: 1.08;
   text-wrap: balance;
 }
-[data-layout="duo"] .st-lower {
+.st-lower[data-layout="duo"] {
   left: 630px;
   bottom: 34px;
   max-width: 1180px;
@@ -297,8 +285,8 @@
   align-items: baseline;
   gap: 18px;
 }
-[data-layout="duo"] .st-lower-line { font-size: 32px; }
-[data-layout="laptop"] .st-lower {
+.st-lower[data-layout="duo"] .st-lower-line { font-size: 32px; }
+.st-lower[data-layout="laptop"] {
   left: 302px;
   bottom: 30px;
   padding: 14px 24px 16px;
@@ -307,7 +295,7 @@
   gap: 18px;
   max-width: 1330px;
 }
-[data-layout="laptop"] .st-lower-line { font-size: 32px; }
+.st-lower[data-layout="laptop"] .st-lower-line { font-size: 32px; }
 
 @keyframes st-in {
   from { opacity: 0; transform: translateY(24px); }
@@ -323,7 +311,8 @@
   align-items: center;
   padding: 120px 140px;
   pointer-events: none;
-  transition: opacity 0.6s ease;
+  /* the old card is gone (Studio's OUT_MS) before the next one comes in */
+  transition: opacity 0.25s ease;
 }
 .st-card.is-out { opacity: 0; }
 .st-card > * > * {
@@ -596,14 +585,20 @@
   background: #0e2749;
   opacity: 0;
   scale: 0.8;
-  left: 60px;
-  top: 780px;
+  left: 0;
+  top: 0;
+  translate: 60px 780px;
   transition:
     opacity 0.5s ease,
     scale 0.5s var(--ease-glide),
-    left 0.9s var(--ease-glide),
-    top 0.9s var(--ease-glide);
+    translate 0.6s ease;
   pointer-events: none;
+}
+/* it moves only while it's out of sight; it fades in and out where it is */
+.st-cam.is-jump {
+  transition:
+    opacity 0.5s ease,
+    scale 0.5s var(--ease-glide);
 }
 .st-cam video {
   width: 100%;
@@ -611,14 +606,12 @@
   object-fit: cover;
   transform: scaleX(-1);
 }
-[data-cam="left"] .st-cam,
-[data-cam="right"] .st-cam,
-[data-cam="right-top"] .st-cam {
+.st-cam.is-on {
   opacity: 1;
   scale: 1;
 }
-[data-cam="right"] .st-cam { left: 1620px; top: 780px; }
-[data-cam="right-top"] .st-cam { left: 1620px; top: 60px; }
+.st-cam[data-at="right"] { translate: 1620px 780px; }
+.st-cam[data-at="right-top"] { translate: 1620px 60px; }
 
 /* ---- the countdown (over the stage, never in the video) */
 .st-count {
@@ -870,6 +863,29 @@
   font-size: 12px;
   color: var(--gold);
 }
+.st-checks {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+.st-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.st-ready .st-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+}
+.st-ready.is-ready { color: #5fd38d; }
+.st-ready.is-ready .st-dot { background: #5fd38d; }
+.st-check { font-weight: 600; }
+.st-check.is-good { color: #5fd38d; }
+.st-check.is-fair { color: var(--gold); }
+.st-check.is-poor { color: #ff7a7f; }
 .st-takes {
   display: grid;
   gap: 4px;
@@ -903,8 +919,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgb(1 6 14 / 0.72);
-  backdrop-filter: blur(6px);
+  /* no blur: it would redraw the live reefs behind it every frame */
+  background: rgb(1 6 14 / 0.84);
 }
 .st-modal-box {
   display: grid;
@@ -964,12 +980,4 @@
     grid-template-rows: minmax(0, 1fr) minmax(260px, 42%);
   }
   .st-panel { border-left: 0; border-top: 1px solid rgb(168 191 220 / 0.14); }
-}
-
-/* Chromium can skip drawing the part of a WebGL canvas that an opaque layer covers,
-   and get the covered part wrong: nothing here is ever quite opaque */
-.st-panel,
-.st-lower,
-.st-count {
-  opacity: 0.999;
 }
