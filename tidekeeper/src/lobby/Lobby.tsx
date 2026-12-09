@@ -80,6 +80,8 @@ export function Lobby() {
     setMoment(null);
     lapse.start();
   };
+  const stopLapse = useRef(lapse.stop);
+  stopLapse.current = lapse.stop;
   const lapsing = useRef(false);
   lapsing.current = lapse.running;
   useEffect(() => {
@@ -109,6 +111,7 @@ export function Lobby() {
       },
       clean: (on: boolean) => document.documentElement.classList.toggle("is-clean", on),
       lapse: () => startLapse.current(),
+      stopLapse: () => stopLapse.current(),
     };
     (window as unknown as { __tk?: typeof api }).__tk = api;
   }, []);

@@ -105,11 +105,11 @@ export const BEATS: Beat[] = [
     card: {
       kind: "list",
       title: "Who stays here",
-      items: [{ head: "Well-travelled couples and families" }, { head: "Mostly from the US and UK" }, { head: "Here for wellness" }],
+      items: [{ head: "Well-travelled couples and families" }, { head: "Mostly from the US and UK" }, { head: "Here for wellness and nature" }],
     },
     clean: true,
     tv: { kind: "shot", name: "reef" },
-    say: "Its **guests**: well-travelled couples and families from the US and UK, here for wellness. No one wants a lecture on holiday, and Earth Lab never shows them **their own** impact.",
+    say: "Its **guests**: well-travelled couples and families from the US and UK, here for wellness and nature. No one wants a lecture on holiday, but they'd love to see **their own** impact.",
   },
 
   // 3. Sustainability issues in hospitality and tourism -------------------------------
@@ -124,7 +124,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: { kind: "shot", name: "reef" },
-    say: "Second, **the environmental issue**. Resorts lean on what they love: plastic bottles, daily laundry, sunscreen chemicals, reef fish on the menu. On an island, it all reaches **the reef**.",
+    say: "Second, **the environmental issue**. Resorts can harm what guests come for: plastic bottles, daily laundry, sunscreen chemicals, reef fish on the menu. On an island, it all reaches **the reef**.",
   },
   {
     id: "lost",
@@ -133,16 +133,16 @@ export const BEATS: Beat[] = [
     card: { kind: "stat", big: "97%", line: "of Caribbean staghorn coral lost since the 1980s", source: "NOAA Fisheries · IUCN Red List · GCRMN 2025" },
     clean: true,
     tv: { kind: "shot", name: "outplant" },
-    say: "That's NOAA's number, lost to disease and now **heat**. Caribbean coral cover has nearly **halved** since 1980. Staghorn is **Critically Endangered**.",
+    say: "That ninety-seven percent? NOAA blames disease, and now **heat**. Caribbean coral cover has nearly **halved** since 1980. Staghorn is **Critically Endangered**.",
   },
   {
     id: "worth",
     section: 3,
     layout: "card",
-    card: { kind: "stat", big: "$36bn", line: "a year: what coral reefs are worth to tourism", source: "Spalding et al., Marine Policy, 2017" },
+    card: { kind: "stat", big: "$36bn", line: "a year: what coral reefs are worth to tourism worldwide", source: "Spalding et al., Marine Policy, 2017" },
     clean: true,
     tv: { kind: "shot", name: "reef" },
-    say: "That's a **business risk**: reefs bring tourism **36 billion dollars a year**. No reef, fewer reasons to come.",
+    say: "That's a **business risk**: worldwide, reefs bring tourism **36 billion dollars a year**. No reef, fewer reasons to come.",
   },
   {
     id: "nursery",
@@ -160,7 +160,7 @@ export const BEATS: Beat[] = [
     card: { kind: "stat", big: "93%", line: "of travellers want to travel more sustainably", source: "Booking.com Sustainable Travel Research, 2025" },
     clean: true,
     tv: { kind: "shot", name: "nursery" },
-    say: "Third, **what's changing in hotels**. Booking.com's 2025 survey: **93 percent** of travellers want to travel more sustainably, but they're tired of green claims **they can't check**.",
+    say: "Third, **hotel trends**. Booking.com's 2025 survey: **93 percent** of travellers want to travel more sustainably, but they're tired of green claims **they can't check**.",
   },
   {
     id: "trend-law",
@@ -187,7 +187,7 @@ export const BEATS: Beat[] = [
     card: { kind: "stat", big: "Over half", line: "of US hotels are still short-staffed", source: "American Hotel & Lodging Association, March 2026" },
     clean: true,
     tv: { kind: "shot", name: "nursery" },
-    say: "Meanwhile, over half of US hotels are **still short-staffed**, says AHLA: nothing new can land on the team. And every hotel wants **direct** bookings.",
+    say: "Meanwhile, over half of US hotels are **still short-staffed**, says AHLA, so teams can't take on more. And every hotel wants **direct** bookings: no commission.",
   },
   {
     id: "answer",
@@ -221,7 +221,7 @@ export const BEATS: Beat[] = [
     layout: "phone",
     hold: 16,
     lower: { label: "Check-in", line: "No app. No download. Name your coral." },
-    say: "At check-in, your GEM hands you a card. **No app, no download.** Taking part earns a real fragment on a partner's coral tree in the bay. You name it. Mine's **Mango**.",
+    say: "At check-in, your Guest Experience Maker hands you a card. **No app, no download.** Taking part earns a real fragment on a partner's coral tree in the bay. You name it. Mine's **Mango**.",
     todo: "Dive in → What is it? → Next… → Name your coral → type Mango, pick a colour → Next → Some → Start.",
   },
   {
@@ -251,7 +251,7 @@ export const BEATS: Beat[] = [
     layout: "pip",
     tv: null,
     hold: 15,
-    say: "Outings count with the host's card. Every good thing from every guest brings life back to the lobby reef, because **guests copy guests**. That's my third… and look! The **eagle ray** is back!",
+    say: "Outings count with the host's card. Every guest's good choices bring life back to the lobby reef, and a famous hotel study showed **guests copy guests**. And look! The **eagle ray** is back!",
     todo: "Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the ray comes back on both screens.",
     cue: { kind: "ray", label: "Bring the ray back now", key: "r" },
   },
@@ -293,11 +293,11 @@ export const BEATS: Beat[] = [
     card: {
       kind: "list",
       title: "Who wins",
-      items: [{ head: "Guests" }, { head: "Employees" }, { head: "Grenada" }],
+      items: [{ head: "Guests" }, { head: "Employees" }, { head: "Grenada's community" }],
     },
     clean: true,
     tv: { kind: "shot", name: "outplant" },
-    say: "Fifth, **the impact**. **Guests** get something meaningful every day, proof it mattered, and a story to share.",
+    say: "Fifth, **the impact**. **Guests** get a holiday that gives back, proof it mattered, and a story to share.",
   },
   {
     id: "stake-staff",
@@ -305,14 +305,14 @@ export const BEATS: Beat[] = [
     layout: "laptop",
     laptop: "people",
     lower: { label: "Employees", line: "Named credit. No new task." },
-    say: "**Employees** get named credit on the lobby screen for their rounds and outings. No new task, and fewer loads for a **stretched** team.",
+    say: "**Employees** get named credit on the lobby screen for their rounds and outings, and fewer laundry loads for a **stretched** team.",
   },
   {
     id: "stake-grenada",
     section: 6,
     layout: "card",
-    card: { kind: "photo", photo: "market", title: "Grenada", line: "Paid nurseries · local makers · more fish" },
-    say: "And **Grenada**: the **Regenerative Impact Fund**, half a percent of revenue, pays local nurseries for every coral, guests buy from local makers, and a healthier reef means **more fish for fishers**.",
+    card: { kind: "photo", photo: "market", title: "Grenada", line: "Paid nurseries · more fish for fishers" },
+    say: "And **Grenada's community**: the **Regenerative Impact Fund**, half a percent of revenue, pays local nurseries for every coral, and a healthier reef means **more fish for fishers**.",
   },
 
   // 7. Feasibility and close ------------------------------------------------------------------
@@ -323,11 +323,11 @@ export const BEATS: Beat[] = [
     card: {
       kind: "list",
       title: "What it takes",
-      items: [{ head: "One web page" }, { head: "4 stickers, 6 host cards" }, { head: "One lobby screen" }],
+      items: [{ head: "One web page" }, { head: "4 stickers, 6 host cards" }, { head: "One lobby screen" }, { head: "Links to the till and housekeeping" }],
     },
     clean: true,
     tv: { kind: "shot", name: "nursery" },
-    say: "It's **ready to pilot**, owned by the Sustainability Manager: one web page, four stickers, six host cards and a screen.",
+    say: "It's **ready to pilot**, owned by the Sustainability Manager: one web page, four stickers, host cards and a screen.",
   },
   {
     id: "targets",

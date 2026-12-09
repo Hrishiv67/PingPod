@@ -25,10 +25,12 @@ const NAME_KEY = "tk-studio-name";
 const SIZE_KEY = "tk-studio-size";
 /** reading pace: an enthusiastic presenter, a little quicker than conversation */
 const WPM = 155;
+/** inputs that don't take typing, so the step keys still work while they have focus */
+const NOT_TYPING = new Set(["checkbox", "radio", "button", "range", "submit", "reset"]);
 const W = 1920;
 const H = 1080;
 
-type LobbyApi = { shot: (s: ReefShot | null) => void; clean: (on: boolean) => void; lapse: () => void };
+type LobbyApi = { shot: (s: ReefShot | null) => void; clean: (on: boolean) => void; lapse: () => void; stopLapse: () => void };
 type StaffApi = { tab: (t: NonNullable<Beat["laptop"]>) => void };
 type Frames = { phone: HTMLIFrameElement | null; laptop: HTMLIFrameElement | null; tv: HTMLIFrameElement | null };
 
@@ -88,6 +90,8 @@ export function Studio() {
         void frameApi<LobbyApi>(f.tv, "__tk").then((a) => {
           a?.shot(b.tv ?? null);
           a?.clean(!!b.clean);
+          // a slide never sits on a year that's still building (stepping back, or going fast)
+          if (b.card) a?.stopLapse();
         });
     }
     if ((which === "all" || which === "laptop") && b.laptop) {
@@ -171,7 +175,12 @@ export function Studio() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      // typing your name keeps its keys (Enter or Esc hands them back); a ticked box doesn't
+      const typing = t && (t.tagName === "TEXTAREA" || t.isContentEditable || (t instanceof HTMLInputElement && !NOT_TYPING.has(t.type)));
+      if (typing) {
+        if (e.key === "Enter" || e.key === "Escape") t.blur();
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (STUDIO_KEYS.has(e.key) || e.key.length === 1) {
         if (STUDIO_KEYS.has(e.key)) e.preventDefault();
@@ -586,7 +595,7 @@ function CardBody({ card, name }: { card: Card; name: string }) {
             <p>
               <b>Sources</b> Six Senses, Regenerative Impact Fund · NOAA Fisheries, staghorn coral · IUCN Red List · GCRMN, Caribbean coral reefs 1970–2024 · Spalding et
               al., Marine Policy 2017 · Booking.com Sustainable Travel Research 2025 · EU Directive 2024/825 · UK DMCC Act 2024 · EHL Hospitality Outlook 2026 · AHLA,
-              March 2026 · Goldstein, Cialdini &amp; Griskevicius 2008 · Reef Rescue Network and Grenada Coral Reef Foundation
+              March 2026 · Goldstein, Cialdini &amp; Griskevicius 2008 · Four Seasons Maldives, coral frame sponsorships · Reef Rescue Network and Grenada Coral Reef Foundation
             </p>
             <p>
               <b>Photos</b> Wikimedia Commons: Stefan und Bille (CC BY-SA 3.0), NOAA (public domain) and others. The reef is drawn live in the browser.
