@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import "../styles/studio.css";
-import { BEATS, beatSecs, CHAPTERS, SECTIONS, SHOWS, spoken, type Beat, type Card } from "./beats.ts";
+import { BEATS, beatSecs, SECTIONS, SHOWS, spoken, tourStops, type Beat, type Card } from "./beats.ts";
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
 import { TakeLog, TILL, towelsCounted } from "./take.ts";
@@ -8,7 +8,7 @@ import { studioGuestTill, studioHookGrow, studioPrepare, studioRayNow, studioRay
 import { unlocksFor } from "../lib/actions.ts";
 import { PHOTOS } from "../lib/places.ts";
 import { useResort } from "../lib/live.ts";
-import type { ReefShot } from "../reef3d/shot.ts";
+import type { ReefShot, TourStop } from "../reef3d/shot.ts";
 import { DEVICES, place, publishScale, studioPerf, transformOf } from "./perf.ts";
 import { Check, useReady } from "./Check.tsx";
 
@@ -18,9 +18,9 @@ import { Check, useReady } from "./Check.tsx";
  * One 1920×1080 stage holds the guest's phone, the reef team's laptop and the lobby
  * screen, each a real copy of the app in its own frame, all sharing one resort. You step
  * through the script with the arrow keys (or a presentation clicker); each step moves the
- * screens into place, shows its slide, and sets up what's about to happen. The script runs
- * down a column on the right, big enough to read from. Record straight from here: the video
- * is just the stage, never the script.
+ * screens into place, shows its slide, and sets up what's about to happen. The line to say
+ * sits top and centre, right under the webcam, so you read it looking at the camera. Record
+ * straight from here: the video is just the stage, never the script.
  */
 
 const BEAT_KEY = "tk-studio-beat";
@@ -33,7 +33,15 @@ const NOT_TYPING = new Set(["checkbox", "radio", "button", "range", "submit", "r
 const W = 1920;
 const H = 1080;
 
-type LobbyApi = { shot: (s: ReefShot | null) => void; clean: (on: boolean) => void; lapse: () => void; stopLapse: () => void; expectGrow: () => void };
+type LobbyApi = {
+  shot: (s: ReefShot | null) => void;
+  clean: (on: boolean) => void;
+  lapse: () => void;
+  stopLapse: () => void;
+  expectGrow: () => void;
+  tour: (stops: TourStop[] | null) => void;
+  touch: (on: boolean) => void;
+};
 type StaffApi = { tab: (t: NonNullable<Beat["laptop"]>) => void };
 type Frames = { phone: HTMLIFrameElement | null; laptop: HTMLIFrameElement | null; tv: HTMLIFrameElement | null };
 
@@ -70,6 +78,8 @@ export function Studio() {
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 1);
 
   const frames = useRef<Frames>({ phone: null, laptop: null, tv: null });
+  /** the studio guest's coral (its tag), for the reef tour */
+  const mineTag = useRef<number | null>(null);
   const beatRef = useRef(beat);
   beatRef.current = beat;
 
@@ -101,6 +111,9 @@ export function Studio() {
         void frameApi<LobbyApi>(f.tv, "__tk").then((a) => {
           a?.shot(b.tv ?? null);
           a?.clean(!!b.clean);
+          // the reef tour: the camera goes from one thing to the next, and the mouse can explore
+          a?.touch(!!b.tour);
+          if (b.tour) a?.tour(tourStops(b.tour, mineTag.current));
           // a slide never sits on a year that's still building (stepping back, or going fast)
           if (b.card) a?.stopLapse();
         });
@@ -125,6 +138,7 @@ export function Studio() {
   }, []);
   // ...3 s after the guest's towels are counted on that step, or on T, whichever comes first
   const { state: resort, me } = useResort();
+  mineTag.current = resort.stays.find((s) => s.id === me)?.tag ?? null;
   const towels = beat.cue?.kind === "till" && towelsCounted(resort.logs, me);
   useEffect(() => {
     if (!towels) return;
@@ -265,7 +279,7 @@ export function Studio() {
   const [placing, setPlacing] = useState(() => place(view.layout, null));
   if (placing.layout !== view.layout) setPlacing(place(view.layout, placing));
   const device = (d: keyof Frames) => `st-device st-${d}${placing.on[d] ? " is-on" : ""}${placing.jump[d] ? " is-jump" : ""}`;
-  const lowers = useLeaving(view.lower ? `${view.layout}|${view.lower.label}|${view.lower.line}` : null, view, false);
+  const lowers = useLeaving(view.lower ? `${view.layout}|${view.lower}` : null, view, false);
 
   // --- recording ------------------------------------------------------------------------
   const stage = useRef<HTMLDivElement>(null);
@@ -451,8 +465,7 @@ export function Studio() {
 
             {lowers.map(({ id, item: b, out }) => (
               <div key={id} className={`st-lower${out ? " is-out" : ""}`} data-layout={b.layout}>
-                {b.layout === "phone" && <span className="st-lower-label">{b.lower!.label}</span>}
-                <span className="st-lower-line">{b.lower!.line}</span>
+                <span className="st-lower-line">{b.lower}</span>
               </div>
             ))}
 
@@ -468,7 +481,29 @@ export function Studio() {
         </div>
       </div>
 
-      <section className="st-panel" aria-label="Script and recorder">
+      {/* the line to say, top and centre: right under the webcam, so your eyes stay on it */}
+      <section className="st-prompt" aria-label="Script">
+        <div className="st-script" key={beat.id}>
+          <p className="st-say">{bold(spoken(beat.say, showName))}</p>
+          {(beat.todo || beat.cue || beat.setup) && (
+            <div className="st-acts">
+              {beat.todo && <p className="st-todo">{beat.todo}</p>}
+              {beat.cue && (
+                <button type="button" className="st-btn is-cue" onClick={cue}>
+                  <kbd>{beat.cue.key.toUpperCase()}</kbd> {beat.cue.label}
+                </button>
+              )}
+              {beat.setup && (
+                <button type="button" className="st-btn is-quiet" onClick={() => setup(beat)} title="Set this step up again">
+                  ↺ Redo this step
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="st-side st-left" aria-label="Steps">
         <div className="st-nav">
           <button type="button" className="st-btn" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Back a step">
             ‹
@@ -483,34 +518,17 @@ export function Studio() {
             ›
           </button>
         </div>
+        {BEATS[i + 1] && (
+          <p className="st-next">
+            <span>Next:</span> {strip(spoken(BEATS[i + 1].say, showName))}
+          </p>
+        )}
+        <p className="st-week">{week.next ? `${week.next.name}: ${week.next.left} good thing${week.next.left === 1 ? "" : "s"} away` : "All the sea life is back"}</p>
+      </section>
 
-        <div className="st-script" key={beat.id}>
-          <p className="st-say">{bold(spoken(beat.say, showName))}</p>
-          {beat.todo && <p className="st-todo">{beat.todo}</p>}
-          {(beat.cue || beat.setup) && (
-            <div className="st-acts">
-              {beat.cue && (
-                <button type="button" className="st-btn is-cue" onClick={cue}>
-                  <kbd>{beat.cue.key.toUpperCase()}</kbd> {beat.cue.label}
-                </button>
-              )}
-              {beat.setup && (
-                <button type="button" className="st-btn is-quiet" onClick={() => setup(beat)} title="Set this step up again">
-                  ↺ Redo this step
-                </button>
-              )}
-            </div>
-          )}
-          {BEATS[i + 1] && (
-            <p className="st-next">
-              <span>Next</span> {strip(spoken(BEATS[i + 1].say, showName))}
-            </p>
-          )}
-        </div>
-
+      <section className="st-side st-right" aria-label="Recorder">
         <div className="st-rec">
-          <p className="st-week">{week.next ? `${week.next.name}: ${week.next.left} good thing${week.next.left === 1 ? "" : "s"} away` : "All the sea life is back"}</p>
-          {rec === "idle" || rec === "arming" || rec === "saving" ? (
+          {rec ==="idle" || rec === "arming" || rec === "saving" ? (
             <button type="button" className="st-btn is-rec" onClick={record} disabled={!canRecord() || rec !== "idle" || !ready || !!borrowed || !name.trim()}>
               <span className="st-dot" /> {rec === "saving" ? "Saving…" : rec === "arming" ? "Choose “This tab”…" : "Record"}
             </button>
@@ -655,15 +673,12 @@ function Cards({ beat, name }: { beat: Beat; name: string }) {
     <>
       {slots.map(({ id, item: b, out }) => (
         <div key={id} className={`st-card is-${b.card!.kind}${out ? " is-out" : ""}`}>
-          <CardBody card={b.card!} name={name} chapter={opensChapter(b) ? CHAPTERS[b.section] : ""} />
+          <CardBody card={b.card!} name={name} />
         </div>
       ))}
     </>
   );
 }
-
-/** the first slide of each judged chapter carries its name */
-const opensChapter = (b: Beat) => b.section >= 2 && BEATS.find((x) => x.section === b.section && x.card)?.id === b.id;
 
 /** Slide words: each word rises in turn, and the one between **two stars** lands in colour. */
 function Rise({ text, from = 0 }: { text: string; from?: number }) {
@@ -713,24 +728,30 @@ function CountUp({ value, prefix = "", suffix = "" }: { value: number; prefix?: 
 }
 
 const SEQ_TONES = ["var(--coral)", "var(--cyan)", "var(--gold)", "var(--lime)"];
+/** what Tidekeeper is, in three steps, under its name */
+const TITLE_STEPS = ["Easy green choices", "Grow your own coral", "Bring the reef back"];
 
-function CardBody({ card, name, chapter }: { card: Card; name: string; chapter: string }) {
-  const head = chapter ? <p className="stc-chapter">{chapter}</p> : null;
+function CardBody({ card, name }: { card: Card; name: string }) {
   switch (card.kind) {
     case "title":
       return (
         <div className="stc-title">
-          <p className="stc-chapter">Six Senses La Sagesse · Grenada</p>
           <h1>
             <Rise text="Tidekeeper" />
           </h1>
+          <ol className="stc-how">
+            {TITLE_STEPS.map((t, n) => (
+              <li key={t} style={{ ["--i" as string]: n, ["--tone" as string]: SEQ_TONES[n] }}>
+                {t}
+              </li>
+            ))}
+          </ol>
           <p className="stc-by">{name}</p>
         </div>
       );
     case "number":
       return (
         <div className="stc-number">
-          {head}
           <CountUp value={card.value} prefix={card.prefix} suffix={card.suffix} />
           <p className="stc-line">
             <Rise text={card.line} from={4} />
@@ -741,7 +762,6 @@ function CardBody({ card, name, chapter }: { card: Card; name: string; chapter: 
     case "reef":
       return (
         <div className={`stc-${card.kind}`}>
-          {head}
           <p className="stc-big">
             <Rise text={card.text} />
           </p>
@@ -750,7 +770,6 @@ function CardBody({ card, name, chapter }: { card: Card; name: string; chapter: 
     case "sequence":
       return (
         <div className="stc-seq">
-          {head}
           {card.items.map((it, n) => (
             <p key={it} style={{ ["--i" as string]: n, ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] }}>
               {it}
@@ -764,8 +783,7 @@ function CardBody({ card, name, chapter }: { card: Card; name: string; chapter: 
         <div className="stc-photo">
           <img src={p.src} alt={p.alt} />
           <div className="stc-photo-words">
-            {head}
-            <h2>
+              <h2>
               <Rise text={card.title} />
             </h2>
             {card.line && <p className="stc-sub">{card.line}</p>}
@@ -807,7 +825,6 @@ const SOURCES = [
   "EU Directive 2024/825; UK DMCC Act 2024",
   "EHL Hospitality Outlook 2026",
   "AHLA, March 2026",
-  "Spafinder: Six Senses Guest Experience Makers",
   "Goldstein, Cialdini & Griskevicius 2008",
   "Four Seasons Maldives: coral frame sponsorships",
   "Six Senses Regenerative Impact Fund",
@@ -826,7 +843,7 @@ function Help({ onClose }: { onClose: () => void }) {
           <li>
             Use <b>Chrome</b> or <b>Edge</b> on a computer, plugged in. Close other tabs. Press <kbd>F11</kbd> (Windows) or <kbd>Ctrl</kbd>
             <kbd>⌘</kbd>
-            <kbd>F</kbd> (Mac) for full screen. The script runs down the right; <b>A+</b> makes it bigger. Only the stage on the left is recorded.
+            <kbd>F</kbd> (Mac) for full screen. The line to say is at the top, right under your camera; <b>A+</b> makes it bigger. The steps are on the left, the recorder on the right. Only the stage in the middle is recorded.
           </li>
           <li>
             Press <b>Check this computer</b> once: it sets the picture quality so the video stays smooth on this computer.
@@ -841,6 +858,7 @@ function Help({ onClose }: { onClose: () => void }) {
             for something to happen on cue (like <kbd>G</kbd>).
           </li>
           <li>Click and type on the phone and the laptop as you would on a real one. A dot shows the viewer where you tapped.</li>
+          <li>On the two steps that tour the reef, the camera goes from one thing to the next by itself. You can also drag the lobby screen to turn the reef, and click any fish or coral to open its card.</li>
           <li>
             Fluffed a line? <b>Pause</b>, go back a step, <b>Resume</b>. Cut the pause out later, or record each section as its own take.
           </li>

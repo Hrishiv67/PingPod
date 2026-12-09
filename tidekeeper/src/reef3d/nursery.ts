@@ -14,6 +14,8 @@ export const TREES = [
   { x: 2.8, z: -0.8, turn: 0.7 },
 ];
 const TIERS = 5;
+/** where fragments hang along each arm, out from the trunk: three to an arm, as a full tree is */
+const REACHES = [0.2, 0.37, 0.54];
 const ANCHOR_H = 0.55; // tether length from the sand to the bottom of the trunk
 const TRUNK = 2.5;
 
@@ -35,11 +37,11 @@ export function nurserySlots(): Slot[] {
       const turn = t.turn + (k % 2) * (Math.PI / 4);
       for (let a = 0; a < 4; a++) {
         const ang = turn + (a * Math.PI) / 2;
-        for (const reach of [0.27, 0.53]) {
+        REACHES.forEach((reach, ri) => {
           const attach = new THREE.Vector3(t.x + Math.cos(ang) * reach, y, t.z + Math.sin(ang) * reach);
-          const drop = 0.13 + ((k + a) % 3) * 0.02;
+          const drop = 0.12 + ((k + a + ri) % 3) * 0.025;
           slots.push({ tree: ti, attach, hang: attach.clone().setY(y - drop), phase: ti * 2.1, anchor });
-        }
+        });
       }
     }
   });

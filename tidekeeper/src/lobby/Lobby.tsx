@@ -8,7 +8,7 @@ import { lapseCaption, useTimelapse } from "../lib/timelapse.ts";
 import { useQr, useTitle, useWakeLock } from "../lib/hooks.ts";
 import { Icon, Wordmark } from "../components/ui.tsx";
 import { sceneMode } from "../reef3d/support.ts";
-import { shotFor, type PickInfo, type ReefShot } from "../reef3d/shot.ts";
+import { shotFor, type PickInfo, type ReefShot, type TourStop } from "../reef3d/shot.ts";
 import { FieldCard, HoverLabel } from "../components/FieldCard.tsx";
 import { embed } from "../lib/mode.ts";
 
@@ -117,11 +117,41 @@ export function Lobby() {
     }, HOLD);
     return () => window.clearInterval(id);
   }, []);
+  // the studio's tour of the reef: the camera goes to each thing in turn and its card opens
+  // (sea life that isn't back this week is skipped); a click of your own ends it
+  const [touch, setTouch] = useState(!studio);
+  const tourTimer = useRef(0);
+  // a card the tour opened stays up until the step changes (a tap of your own still times out)
+  const touring = useRef(false);
+  const tour = useRef((stops: TourStop[] | null) => {
+    window.clearTimeout(tourTimer.current);
+    touring.current = !!stops;
+    if (!stops) return;
+    const back = (s: TourStop) => {
+      const u = UNLOCKS.findIndex((x) => x.step === s.info?.swimmer);
+      return u < 0 || u < life.current;
+    };
+    const live = stops.filter(back);
+    const step = (n: number) => {
+      const s = live[n];
+      if (!s) return;
+      setMoment(null);
+      if (s.info) setPick({ info: { ...s.info, at: [n, 0, 0] }, shot: s.shot });
+      else {
+        setPick(null);
+        setStudioShot(s.shot);
+      }
+      if (n + 1 < live.length) tourTimer.current = window.setTimeout(() => step(n + 1), s.ms);
+    };
+    step(0);
+  });
+  useEffect(() => () => window.clearTimeout(tourTimer.current), []);
   useEffect(() => {
     if (!embed) return;
     // each step frames the screen afresh: whatever moment was on gives way
     const api = {
       shot: (s: ReefShot | null) => {
+        tour.current(null);
         setPick(null);
         setMoment(null);
         setStudioShot(s);
@@ -134,6 +164,13 @@ export function Lobby() {
       stopLapse: () => stopLapse.current(),
       expectGrow: () => {
         expectGrow.current = performance.now() + EXPECT_MS;
+      },
+      tour: (stops: TourStop[] | null) => tour.current(stops),
+      /** let the mouse pick things on the reef (and name what it's over) */
+      touch: (on: boolean) => {
+        setTouch(on);
+        document.documentElement.classList.toggle("is-touch", on);
+        if (!on) setHover(null);
       },
     };
     (window as unknown as { __tk?: typeof api }).__tk = api;
@@ -202,7 +239,7 @@ export function Lobby() {
 
   // a tap holds the camera on what was tapped for a while, then the drift carries on
   useEffect(() => {
-    if (!pick) return;
+    if (!pick || touring.current) return;
     const t = window.setTimeout(() => setPick(null), 20_000);
     return () => window.clearTimeout(t);
   }, [pick]);
@@ -231,14 +268,15 @@ export function Lobby() {
               still={mode === "still"}
               look="free"
               onPick={
-                studio
-                  ? undefined
-                  : (info) => {
+                touch
+                  ? (info) => {
+                      tour.current(null);
                       setMoment(null);
                       setPick({ info, shot: shotFor(info) });
                     }
+                  : undefined
               }
-              onHover={studio ? undefined : (info, at) => setHover(info ? { info, at } : null)}
+              onHover={touch ? (info, at) => setHover(info ? { info, at } : null) : undefined}
             />
           </Suspense>
         )}

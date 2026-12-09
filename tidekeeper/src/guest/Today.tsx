@@ -5,6 +5,7 @@ import { askFor, cancel, pointsOf, todayFor, type State, type Stay, type Suggest
 import { ACTION_PHOTO, PHOTOS } from "../lib/places.ts";
 import { Button, Icon, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
+import { Link } from "../lib/router.tsx";
 import { iconOf, toneStyle } from "./look.ts";
 import { hostFirst, ScanSheet } from "./Scan.tsx";
 
@@ -149,6 +150,29 @@ export function Today({ stay }: { stay: Stay }) {
     setShowMore(false);
     open();
   };
+
+  // checked out: nothing more to do here, but the receipt and the coral are a tap away
+  if (stay.checkedOut) {
+    return (
+      <main className="g-screen g-today">
+        <CoralHead stay={stay} />
+        <section className="g-paper" aria-labelledby="today-h">
+          <h2 id="today-h" className="t-h">
+            Thanks for staying
+          </h2>
+          <p className="t-out">{stay.coralName ?? "Your coral"} keeps growing in the nursery. You'll get its photo once it's planted.</p>
+          <div className="t-out-acts">
+            <Link to={`/coral/${stay.tag}`} className="btn btn-primary btn-wide">
+              Follow {stay.coralName ?? "your coral"}
+            </Link>
+            <Link to="/stay" className="btn btn-secondary btn-wide">
+              See your receipt
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="g-screen g-today">

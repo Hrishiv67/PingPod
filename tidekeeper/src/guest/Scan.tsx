@@ -101,8 +101,8 @@ export function ScanSheet({ open, action, onClose }: { open: boolean; action?: A
       try {
         if (embed === "phone") {
           // the studio's phone films the sticker or card it would be pointed at, and knows
-          // what it filmed: once it's in frame, that's the scan (no decoding on the one
-          // computer that's also drawing three screens)
+          // what it filmed: once it's in frame and the camera has locked onto it (about 3 s),
+          // that's the scan (no decoding on the one computer that's also drawing three screens)
           const code = card?.code ?? "POOL";
           const { demoCamera, FRAMED_MS } = await import("../studio/demoCamera.ts");
           const cam = await demoCamera(code, card ? "card" : "station", card ? host : undefined);

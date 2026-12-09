@@ -51,6 +51,13 @@ export interface PickInfo {
   school?: number;
 }
 
+/** a stop on a guided tour of the reef: where the camera goes, the thing whose card opens (if any), and for how long */
+export interface TourStop {
+  info?: Omit<PickInfo, "at">;
+  shot: ReefShot | null;
+  ms: number;
+}
+
 /** the shot that goes with a tap: follow what swims, go up close to what doesn't */
 export function shotFor(p: PickInfo): ReefShot | null {
   if (p.swimmer) return { kind: "follow", step: p.swimmer, school: p.school };

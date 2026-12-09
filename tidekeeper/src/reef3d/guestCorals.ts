@@ -1,5 +1,6 @@
 /**
- * Every guest's coral, hanging in the nursery, in one mesh. Each fragment is grown from
+ * Every guest's coral, hanging in the nursery, in one mesh, with the reef team's own
+ * fragments filling the rest of the trees. Each fragment is grown from
  * its own seed (so no two are alike) and placed in a slot on a tree; its growth is one
  * number in a uniform array, so a coral can grow on screen without rebuilding anything.
  */
@@ -17,6 +18,9 @@ export interface GuestCoral {
   tint?: number;
 }
 
+/** seeds for the reef team's own fragments, well clear of any guest's */
+const STOCK_SEED = 70_001;
+
 export const STAGHORN_LOOK = { base: "#a8743a", tip: "#ebdcbc", bump: 1, pits: 230, roughness: 0.78 };
 
 export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
@@ -25,17 +29,27 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
   const used: Slot[] = [];
   const bySlot = new Map<number, Slot>();
   const sway: number[] = [];
-  const list = corals.slice(0, Math.min(MAX_CORALS, slots.length));
-  list.forEach((c, i) => {
+  const room = Math.min(MAX_CORALS, slots.length);
+  const list = corals.slice(0, room);
+  // the guests' corals take the front of the trees; the reef team's own fragments fill every
+  // other line, each slot always growing the same one (so a new guest only takes a slot)
+  const stock = Array.from({ length: room - list.length }, (_, k) => {
+    const at = list.length + k;
+    const r = rng(STOCK_SEED + at * 31);
+    return { seed: STOCK_SEED + at, growth: 0.7 + r() * 0.3 };
+  });
+  [...list, ...stock].forEach((c, i) => {
     const slot = slots[i];
     used.push(slot);
-    bySlot.set(c.tag, slot);
+    if (i < list.length) bySlot.set(list[i].tag, slot);
     const r = rng(c.seed);
     const m = new THREE.Matrix4().makeRotationY(r() * Math.PI * 2).setPosition(slot.hang);
     const before = out.position.length / 3;
     // the first rows (where guests' own corals hang) get rounder branches than the back
-    const radial = i < 30 ? (small ? 5 : 6) : small ? 3 : 5;
-    tubes(staghorn(c.seed, 1, true), out, { radial, id: i, transform: m, tipLength: 0.016 });
+    // (the reef team's, further back still, are the thinnest: there are a lot of them)
+    const radial = i >= list.length ? 3 : i < 30 ? (small ? 5 : 6) : small ? 3 : 5;
+    // the reef team's fragments have been on the trees longer: a little bigger than a new cutting
+    tubes(staghorn(c.seed, i < list.length ? 1 : 1.2, true), out, { radial, id: i, transform: m, tipLength: 0.016 });
     const after = out.position.length / 3;
     for (let k = before; k < after; k++) sway.push(slot.anchor.x, slot.anchor.y, slot.anchor.z, slot.phase);
   });
@@ -45,6 +59,10 @@ export function makeNurseryCorals(corals: GuestCoral[], small: boolean) {
   list.forEach((c, i) => {
     setGrowth(uniforms, i, c.growth);
     setTint(uniforms, i, c.tint ?? 0);
+  });
+  stock.forEach((c, k) => {
+    setGrowth(uniforms, list.length + k, c.growth);
+    setTint(uniforms, list.length + k, 0);
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = "nursery-corals";

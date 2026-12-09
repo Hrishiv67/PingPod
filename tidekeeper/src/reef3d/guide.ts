@@ -110,7 +110,7 @@ export const GUIDE: Record<GuideId, GuideEntry> = {
   staghorn: {
     name: "Staghorn coral",
     latin: "Acropora cervicornis",
-    line: "One of the fastest-growing corals, and almost gone from the Caribbean since the 1980s. Every fragment here is a guest's.",
+    line: "One of the fastest-growing corals, and almost gone from the Caribbean since the 1980s. Guests' fragments hang at the front, the reef team's own behind them.",
     status: "Critically Endangered",
     icon: "coral",
   },

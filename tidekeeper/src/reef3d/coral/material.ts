@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { patch } from "../materials.ts";
 import { SWAY_GLSL } from "../nursery.ts";
 
-export const MAX_CORALS = 128;
+export const MAX_CORALS = 192;
 
 /**
  * Colours a guest can give their coral, as [tissue, growing tip] pairs. Index 0 is

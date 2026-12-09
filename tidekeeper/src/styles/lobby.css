@@ -82,10 +82,8 @@
   margin-bottom: 14px;
   font-family: var(--font-label);
   font-weight: 600;
-  font-size: clamp(0.8rem, 0.95vw, 1.1rem);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  font-size: clamp(0.95rem, 1.1vw, 1.3rem);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .lobby-track {
@@ -252,10 +250,8 @@
   border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
-  font-size: clamp(0.8rem, 0.95vw, 1.05rem);
+  font-size: clamp(0.9rem, 1.05vw, 1.2rem);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 @keyframes lobby-lapse {
@@ -338,6 +334,10 @@
 /* in the studio the lobby screen is a set: the pointer passing over it changes nothing */
 html[data-embed="tv"] .lobby {
   pointer-events: none;
+}
+/* ...except on the steps that tour the reef: there you can turn it and click on anything */
+html[data-embed="tv"].is-touch .lobby {
+  pointer-events: auto;
 }
 
 /* the studio's corner layout puts the phone over the code */

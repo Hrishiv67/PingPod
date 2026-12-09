@@ -127,3 +127,31 @@ test("a fresh studio take forgets the last one's clock and boost", () => {
   assert.equal(s.settings.pin?.rate, STUDIO_CLOCK_RATE);
   assert.equal(getMe(), null, "the phone checks a new guest in");
 });
+
+test("the reef tours stop only on things the field guide knows, and the sea life in the order it comes back", async () => {
+  const { BEATS, tourStops } = await import("../src/studio/beats.ts");
+  const { GUIDE } = await import("../src/reef3d/guide.ts");
+  for (const b of BEATS.filter((x) => x.tour)) {
+    for (const mine of [417, null]) {
+      const stops = tourStops(b.tour!, mine);
+      assert.ok(stops.length >= 2, `${b.id} has stops`);
+      for (const s of stops) {
+        assert.ok(s.shot, `${b.id}: every stop moves the camera`);
+        assert.ok(s.ms > 0);
+        if (s.info) assert.ok(GUIDE[s.info.id], `${b.id}: ${s.info.id} is in the field guide`);
+        if (s.info?.tag !== undefined) assert.equal(s.info.tag, mine);
+      }
+    }
+  }
+  const life = tourStops("life", 417).flatMap((s) => (s.info?.swimmer ? [s.info.swimmer] : []));
+  assert.deepEqual(life, UNLOCKS.slice(0, 4).map((u) => u.step));
+});
+
+test("the script fits well inside five minutes, and every judged row is named", async () => {
+  const { BEATS, beatSecs, SECTIONS } = await import("../src/studio/beats.ts");
+  const total = BEATS.reduce((t, b) => t + beatSecs(b, 155), 0);
+  assert.ok(total <= 4 * 60 + 46, `runs ${total.toFixed(0)} s`);
+  for (let n = 2; n < SECTIONS.length; n++) assert.ok(BEATS.some((b) => b.section === n), `section ${n} has a step`);
+  // the slides and captions carry no all-caps labels any more: captions are plain lines
+  for (const b of BEATS) if (b.lower !== undefined) assert.equal(typeof b.lower, "string");
+});

@@ -36,7 +36,7 @@ export function coralLater(points: number, months: number) {
 }
 
 export function CoralPage({ tag }: { tag: number }) {
-  const { state } = useResort();
+  const { state, me } = useResort();
   const now = useNow();
   const stay = stayByTag(state, tag);
   useTitle(stay?.coralName ? `${stay.coralName} · ${tagLabel(tag)}` : tagLabel(tag));
@@ -114,6 +114,12 @@ export function CoralPage({ tag }: { tag: number }) {
 
       <main className="g-screen">
         <header className="g-coral-head">
+          {/* the guest who grew it, on their own phone: back into the app (the receipt, the reef) */}
+          {me === stay.id && (
+            <Link to="/stay" className="a-back">
+              <span aria-hidden="true">‹</span> Back to my stay
+            </Link>
+          )}
           <p className="eyebrow">{tagLabel(stay.tag)}</p>
           <h1 className="g-coral-name">{stay.coralName}</h1>
           <p className="g-coral-stage">{c.planted ? "On the reef" : stage.name}</p>

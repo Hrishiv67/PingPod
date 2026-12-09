@@ -64,8 +64,6 @@
   font-family: var(--font-label);
   font-weight: 600;
   font-size: var(--t-small);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   cursor: pointer;
   transition: color var(--t-fast) var(--ease);
 }
@@ -258,9 +256,7 @@
 .kpis dt {
   font-family: var(--font-label);
   font-weight: 600;
-  font-size: var(--t-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--t-small);
   color: var(--ink-2);
 }
 
@@ -390,8 +386,6 @@
   font-family: var(--font-label);
   font-weight: 600;
   font-size: var(--t-small);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--ink-2);
 }
 

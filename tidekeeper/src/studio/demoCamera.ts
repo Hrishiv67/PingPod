@@ -1,9 +1,11 @@
 import QRCode from "qrcode";
 
 /** how long the sticker or card takes to drift in and come into focus */
-const SETTLE_S = 1.3;
-/** when it's framed well enough to count as read (sharp from about 0.9 s, still from 1.3 s) */
-export const FRAMED_MS = 1200;
+const SETTLE_S = 2.2;
+/** when the camera finds the code: a green frame locks onto it */
+const LOCK_S = 2.35;
+/** when it counts as read: a beat after the lock, so you see it find the code first */
+export const FRAMED_MS = 2900;
 
 /**
  * The studio phone's camera. A computer can't point a phone at a sticker, so this films
@@ -102,6 +104,27 @@ export async function demoCamera(code: string, kind: "station" | "card", host?: 
     ctx.scale(s, s);
     ctx.filter = k < 0.97 ? `blur(${((1 - k) * 7).toFixed(1)}px)` : "none";
     drawThing();
+    ctx.filter = "none";
+    // found it: green corners close in on the code
+    if (t > LOCK_S) {
+      const p = ease(Math.min(1, (t - LOCK_S) / 0.3));
+      const pad = 14 + (1 - p) * 40;
+      const top = -H / 2 + 86;
+      const x0 = -side / 2 - pad, y0 = top - pad, x1 = side / 2 + pad, y1 = top + side + pad;
+      const arm = 46;
+      ctx.globalAlpha = p;
+      ctx.strokeStyle = "#3ddc84";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (const [cx, cy, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]] as const) {
+        ctx.moveTo(cx, cy + dy * arm);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx + dx * arm, cy);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
     ctx.filter = "none";
     // the lens: a soft vignette
