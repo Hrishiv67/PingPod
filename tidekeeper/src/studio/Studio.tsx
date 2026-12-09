@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import "../styles/studio.css";
 import { BEATS, SECTIONS, SHOWS, spoken, words, type Beat, type Card } from "./beats.ts";
-import { canKeepOut, canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
+import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
 import { nextSeaLife, studioHookGrow, studioPrepare, setWeekTotal, weekTotal, WEEK_PRESETS, resortNow } from "../lib/store.ts";
 import { unlocksFor } from "../lib/actions.ts";
@@ -15,14 +15,16 @@ import type { ReefShot } from "../reef3d/shot.ts";
  * One 1920×1080 stage holds the guest's phone, the reef team's laptop and the lobby
  * screen, each a real copy of the app in its own frame, all sharing one resort. You step
  * through the script with the arrow keys (or a presentation clicker); each step moves the
- * screens into place, shows its card, and sets up what's about to happen. The prompter
- * below shows what to say and what to click. Record straight from here: the video is just
- * the stage, never the prompter.
+ * screens into place, shows its slide, and sets up what's about to happen. The script runs
+ * down a column on the right, big enough to read from. Record straight from here: the video
+ * is just the stage, never the script.
  */
 
 const BEAT_KEY = "tk-studio-beat";
 const NAME_KEY = "tk-studio-name";
-const OVER_KEY = "tk-studio-big";
+const SIZE_KEY = "tk-studio-size";
+/** reading pace: an enthusiastic presenter, a little quicker than conversation */
+const WPM = 155;
 const W = 1920;
 const H = 1080;
 
@@ -59,12 +61,9 @@ export function Studio() {
   const beat = BEATS[i];
   const [phoneKey, setPhoneKey] = useState(0);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? "");
-  // Big stage (the sharpest recording) wherever the prompter can stay out of the video
-  const [over, setOver] = useState(() => canKeepOut() && localStorage.getItem(OVER_KEY) !== "0");
-  const [up, setUp] = useState(false);
-  const [labels, setLabels] = useState(true);
   const [help, setHelp] = useState(firstOpen);
-  const [size, setSize] = useState(1); // the prompter's text
+  // the script's text size
+  const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 1);
 
   const frames = useRef<Frames>({ phone: null, laptop: null, tv: null });
   const beatRef = useRef(beat);
@@ -72,7 +71,7 @@ export function Studio() {
 
   useEffect(() => sessionStorage.setItem(BEAT_KEY, String(i)), [i]);
   useEffect(() => localStorage.setItem(NAME_KEY, name), [name]);
-  useEffect(() => localStorage.setItem(OVER_KEY, over ? "1" : "0"), [over]);
+  useEffect(() => localStorage.setItem(SIZE_KEY, String(size)), [size]);
 
   // --- the screens follow the beat ---------------------------------------------------
   const apply = useCallback(async (which: keyof Frames | "all" = "all") => {
@@ -181,7 +180,7 @@ export function Studio() {
     const ro = new ResizeObserver(() => setFit(Math.min(el.clientWidth / W, el.clientHeight / H)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [over]);
+  }, []);
 
   // --- recording ------------------------------------------------------------------------
   const stage = useRef<HTMLDivElement>(null);
@@ -295,7 +294,7 @@ export function Studio() {
   const showName = name.trim() || "[Your name]";
 
   return (
-    <div className={`studio${over ? " is-over" : ""}`} style={{ ["--prompt-size" as string]: `${size}` }}>
+    <div className="studio" style={{ ["--prompt-size" as string]: `${size}` }}>
       <div className="st-room" ref={room}>
         <div className="st-fit" style={{ width: W * fit, height: H * fit }}>
           <div ref={stage} className="st-stage" data-layout={beat.layout} data-cam={cam ? camSpot(beat) : "off"} style={{ transform: `scale(${fit})` }}>
@@ -330,13 +329,8 @@ export function Studio() {
 
             {beat.lower && (
               <div key={beat.id} className="st-lower">
-                <span className="st-lower-label">{beat.lower.label}</span>
+                {beat.layout === "phone" && <span className="st-lower-label">{beat.lower.label}</span>}
                 <span className="st-lower-line">{beat.lower.line}</span>
-              </div>
-            )}
-            {labels && beat.card?.kind !== "title" && beat.card?.kind !== "end" && (
-              <div className="st-section" key={`s${beat.section}`}>
-                <b>{String(beat.section).padStart(2, "0")}</b> {SECTIONS[beat.section]}
               </div>
             )}
 
@@ -352,17 +346,15 @@ export function Studio() {
         </div>
       </div>
 
-      <section className={`st-panel${up ? " is-up" : ""}`} aria-label="Prompter and recorder">
+      <section className="st-panel" aria-label="Script and recorder">
         <div className="st-nav">
           <button type="button" className="st-btn" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Back a step">
             ‹
           </button>
           <div className="st-where">
-            <span className="st-where-sec">
-              {beat.section} · {SECTIONS[beat.section]}
-            </span>
+            <span className="st-where-sec">{SECTIONS[beat.section]}</span>
             <span className="st-where-n">
-              Step {i + 1} of {BEATS.length} · ≈{clock((elapsed / 150) * 60)} of {clock((total / 150) * 60)}
+              {i + 1} of {BEATS.length} · {clock((elapsed / WPM) * 60)} of {clock((total / WPM) * 60)}
             </span>
           </div>
           <button type="button" className="st-btn is-next" onClick={() => go(i + 1)} disabled={i === BEATS.length - 1} aria-label="Next step">
@@ -370,26 +362,32 @@ export function Studio() {
           </button>
         </div>
 
-        <div className="st-prompt">
+        <div className="st-script" key={beat.id}>
           <p className="st-say">{bold(spoken(beat.say, showName))}</p>
           {beat.todo && <p className="st-todo">{beat.todo}</p>}
-          <div className="st-acts">
-            {beat.cue && (
-              <button type="button" className="st-btn is-cue" onClick={cue}>
-                <kbd>{beat.cue.key.toUpperCase()}</kbd> {beat.cue.label}
-              </button>
-            )}
-            {beat.setup && (
-              <button type="button" className="st-btn is-quiet" onClick={() => setup(beat)} title="Set this step up again">
-                ↺ Redo this step
-              </button>
-            )}
-            <span className="st-week">{week.next ? `${week.next.name}: ${week.next.left} good thing${week.next.left === 1 ? "" : "s"} away` : "All the sea life is back"}</span>
-          </div>
-          {BEATS[i + 1] && <p className="st-next">Next: {strip(spoken(BEATS[i + 1].say, showName)).slice(0, 90)}…</p>}
+          {(beat.cue || beat.setup) && (
+            <div className="st-acts">
+              {beat.cue && (
+                <button type="button" className="st-btn is-cue" onClick={cue}>
+                  <kbd>{beat.cue.key.toUpperCase()}</kbd> {beat.cue.label}
+                </button>
+              )}
+              {beat.setup && (
+                <button type="button" className="st-btn is-quiet" onClick={() => setup(beat)} title="Set this step up again">
+                  ↺ Redo this step
+                </button>
+              )}
+            </div>
+          )}
+          {BEATS[i + 1] && (
+            <p className="st-next">
+              <span>Next</span> {strip(spoken(BEATS[i + 1].say, showName))}
+            </p>
+          )}
         </div>
 
         <div className="st-rec">
+          <p className="st-week">{week.next ? `${week.next.name}: ${week.next.left} good thing${week.next.left === 1 ? "" : "s"} away` : "All the sea life is back"}</p>
           {rec === "idle" || rec === "arming" || rec === "saving" ? (
             <button type="button" className="st-btn is-rec" onClick={record} disabled={!canRecord() || rec !== "idle"}>
               <span className="st-dot" /> {rec === "saving" ? "Saving…" : rec === "arming" ? "Choose “This tab”…" : "Record"}
@@ -414,25 +412,15 @@ export function Studio() {
             <label>
               <input type="checkbox" checked={cam} onChange={(e) => setCam(e.target.checked)} /> Me on camera
             </label>
-            <label>
-              <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> Section labels
-            </label>
-            {canKeepOut() && (
-              <label className="is-keep" title="The stage fills the screen; the prompter floats over it and stays out of the video">
-                <input type="checkbox" checked={over} onChange={(e) => setOver(e.target.checked)} /> Big stage
-              </label>
-            )}
-            {over && (
-              <button type="button" className="st-btn is-quiet" onClick={() => setUp((u) => !u)} title="Move the prompter to the other corner">
-                {up ? "↓ Move down" : "↑ Move up"}
-              </button>
-            )}
+            <button type="button" className="st-btn is-quiet" onClick={() => setSize((v) => Math.max(0.7, +(v - 0.1).toFixed(2)))} aria-label="Smaller script">
+              A−
+            </button>
+            <button type="button" className="st-btn is-quiet" onClick={() => setSize((v) => Math.min(1.6, +(v + 0.1).toFixed(2)))} aria-label="Bigger script">
+              A+
+            </button>
           </div>
           <div className="st-row">
-            <input className="st-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name, for the title card" />
-            <button type="button" className="st-btn is-quiet is-hide-over" onClick={() => setSize((s) => (s >= 1.3 ? 0.85 : s + 0.15))} title="Prompter text size">
-              Aa
-            </button>
+            <input className="st-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name, for the title slide" />
             <button type="button" className="st-btn is-quiet" onClick={() => setHelp(true)}>
               How to
             </button>
@@ -525,9 +513,7 @@ function CardBody({ card, name }: { card: Card; name: string }) {
           <p className="stc-eyebrow">Six Senses La Sagesse · Grenada</p>
           <h1>Tidekeeper</h1>
           <p className="stc-line">Every good choice grows a coral.</p>
-          <p className="stc-by">
-            {name} · DECA × EHL Hospitality Sustainability Innovation Challenge
-          </p>
+          <p className="stc-by">{name}</p>
         </div>
       );
     case "stat":
@@ -535,8 +521,6 @@ function CardBody({ card, name }: { card: Card; name: string }) {
         <div className="stc-stat">
           <p className="stc-big">{card.big}</p>
           <p className="stc-line">{card.line}</p>
-          {card.small && <p className="stc-small">{card.small}</p>}
-          <p className="stc-source">Source: {card.source}</p>
         </div>
       );
     case "quote":
@@ -554,11 +538,9 @@ function CardBody({ card, name }: { card: Card; name: string }) {
             {card.items.map((it, n) => (
               <li key={it.head} style={{ ["--i" as string]: n }}>
                 <b>{it.head}</b>
-                {it.text && <span>{it.text}</span>}
               </li>
             ))}
           </ol>
-          {card.foot && <p className="stc-foot">{card.foot}</p>}
         </div>
       );
     case "photo": {
@@ -570,9 +552,6 @@ function CardBody({ card, name }: { card: Card; name: string }) {
             <h2>{card.title}</h2>
             <p>{card.line}</p>
           </div>
-          <p className="stc-credit">
-            Photo: {p.credit}, {p.license}, via Wikimedia Commons
-          </p>
         </div>
       );
     }
@@ -583,14 +562,14 @@ function CardBody({ card, name }: { card: Card; name: string }) {
           <h2>Tidekeeper</h2>
           <p className="stc-line">for Six Senses La Sagesse, Grenada</p>
           <p className="stc-by">{name}</p>
-          <p className="stc-disclaimer">A student concept. Not affiliated with or endorsed by Six Senses or IHG.</p>
+          <p className="stc-disclaimer">DECA × EHL Hospitality Sustainability Innovation Challenge · A student concept, not affiliated with Six Senses or IHG</p>
           <div className="stc-sources">
             <p>
-              <b>Sources</b> NOAA Fisheries, Staghorn coral · IUCN Red List update, Nov 2024 · IW:LEARN, Caribbean coral restoration · Booking.com Sustainable Travel Report 2023 · Stackla consumer
-              study 2019 · McKinsey, The value of getting personalization right · Six Senses, Sustainability and La Sagesse opening · Ocean Spirits, Grenada
+              <b>Sources</b> Six Senses · NOAA Fisheries, staghorn coral · IUCN Red List · Spalding et al., Marine Policy 2017 · Hawaii Act 104 (2018) · Booking.com
+              Sustainable Travel Report 2023 · EU Directive 2024/825 · AHLA, January 2025 · IW:LEARN, Caribbean coral restoration · Ocean Spirits, Grenada
             </p>
             <p>
-              <b>Photos</b> Wikimedia Commons: Stefan und Bille (CC BY-SA 3.0), NOAA (public domain), and others credited in the app. The reef is drawn live in three.js.
+              <b>Photos</b> Wikimedia Commons: Stefan und Bille (CC BY-SA 3.0), NOAA (public domain) and others. The reef is drawn live in the browser.
             </p>
           </div>
         </div>
@@ -609,11 +588,11 @@ function Help({ onClose }: { onClose: () => void }) {
           <li>
             Use <b>Chrome</b> or <b>Edge</b> on a computer, plugged in. Close other tabs. Press <kbd>F11</kbd> (Windows) or <kbd>Ctrl</kbd>
             <kbd>⌘</kbd>
-            <kbd>F</kbd> (Mac) for full screen. <b>Big stage</b> fills the screen with the stage and floats this prompter in a corner (it never shows in the video). <b>Move up</b> if it's in the way.
+            <kbd>F</kbd> (Mac) for full screen. The script runs down the right; <b>A+</b> makes it bigger. Only the stage on the left is recorded.
           </li>
-          <li>Type your name for the title card. Plug in earphones with a mic if you have them.</li>
+          <li>Type your name for the title slide. Plug in earphones with a mic if you have them.</li>
           <li>
-            Press <b>Record</b>, choose <b>This tab</b>, and allow the microphone. After 3, 2, 1, read the prompter.
+            Press <b>Record</b>, choose <b>This tab</b>, and allow the microphone. After 3, 2, 1, read the script with a smile: the bright words are the ones to land.
           </li>
           <li>
             <kbd>→</kbd> or a presentation clicker moves to the next step: the screens move and set themselves up. <kbd>←</kbd> goes back. Some steps have a key
@@ -628,7 +607,7 @@ function Help({ onClose }: { onClose: () => void }) {
           </li>
         </ol>
         <p className="st-help-note">
-          Only the stage is recorded: the prompter, these buttons and your mouse pointer stay out. Everything runs on this computer alone, and{" "}
+          Only the stage is recorded: the script, these buttons and your mouse pointer stay out. Everything runs on this computer alone, and{" "}
           <b>Start over</b> resets it to a fresh morning.
         </p>
         <button type="button" className="st-btn is-rec" onClick={onClose}>

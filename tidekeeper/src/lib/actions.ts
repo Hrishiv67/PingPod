@@ -1,10 +1,21 @@
 // What a guest can do at Six Senses La Sagesse, and how it grows their coral.
-// Each thing is checked the way that's natural for it: refills by scanning the code on a
-// water station, towels by housekeeping, outings by whoever leads them, and a photo only
-// where nobody else could see it (the sunscreen label, an empty plate, what you bought).
+// Nobody approves anything. Each thing is counted by something the resort already runs:
+// refills by the code on a water station, outings by the host's card scanned there, and
+// the rest by the resort's own systems (housekeeping's room-status round, the tills at the
+// restaurant, the boutique and the dive shop), all charged or logged to the guest's room.
 
 export type Pace = "easy" | "some" | "all";
-export type Proof = "photo" | "scan" | "host";
+/** scan: a water station's code · card: the outing host's card · system: one of the resort's own systems */
+export type Proof = "scan" | "card" | "system";
+
+/** The resort systems that already know what a guest did, and who stands behind each. */
+export const SYSTEMS = {
+  rooms: { name: "Housekeeping", counted: "Counted on housekeeping's round", hostId: "h-rooms" },
+  dining: { name: "Restaurant till", counted: "Counted from your bill", hostId: undefined },
+  boutique: { name: "Boutique till", counted: "Counted at the boutique till", hostId: undefined },
+  dive: { name: "Dive shop", counted: "Counted at the dive shop", hostId: undefined },
+} as const;
+export type SystemId = keyof typeof SYSTEMS;
 
 export interface Action {
   id: string;
@@ -16,9 +27,11 @@ export interface Action {
   pace: Pace;
   /** hours of the day (resort time) when it's the thing to do now */
   best: [number, number];
-  /** what to photograph, for photo proofs */
-  snap?: string;
-  /** host proofs: who confirms it */
+  /** system proofs: which of the resort's systems counts it */
+  via?: SystemId;
+  /** the guest says so first (towels: housekeeping sees the request on its round) */
+  ask?: string;
+  /** card proofs: who leads it */
   by?: string;
   /** the line under the title on Today, for things without a session */
   how?: string;
@@ -35,16 +48,16 @@ export interface Action {
 
 export const ACTIONS: Action[] = [
   { id: "refill", title: "Refill your bottle", proof: "scan", growth: 1, pace: "easy", best: [7, 18], how: "Scan the code on any water station", done: "refilled a bottle" },
-  { id: "towels", title: "Keep your towels another day", proof: "host", by: "Housekeeping", growth: 1, pace: "easy", best: [6, 12], how: "Hang them up. Housekeeping checks", done: "kept their towels" },
-  { id: "sunscreen", title: "Wear reef-safe sunscreen", proof: "photo", growth: 1, pace: "easy", best: [8, 15], once: true, snap: "The label on your sunscreen", how: "Snap the label", done: "switched to reef-safe sunscreen" },
-  { id: "plate", title: "Finish your plate", proof: "photo", growth: 1, pace: "easy", best: [12, 22], snap: "Your empty plate", how: "Snap your empty plate", done: "finished their plate" },
-  { id: "market", title: "Buy from Grenadian makers", proof: "photo", growth: 1, pace: "some", best: [8, 14], snap: "What you bought", how: "St George's market · snap what you bought", where: "St George's market", done: "bought from Grenadian makers" },
-  { id: "nursery", title: "Snorkel the coral nursery", proof: "host", by: "Reef Host", growth: 2, pace: "some", best: [6, 9.5], session: "9:00", where: "La Sagesse bay", once: true, done: "snorkelled the coral nursery" },
-  { id: "earth-lab", title: "Make something at Earth Lab", proof: "host", by: "Earth Lab team", growth: 2, pace: "some", best: [8, 11.5], session: "11:00", where: "Earth Lab", done: "made something at Earth Lab" },
-  { id: "sculptures", title: "Snorkel the sculpture park", proof: "host", by: "Reef Host", growth: 2, pace: "some", best: [7, 10.5], session: "10:00", where: "Molinere Bay, by boat", once: true, done: "snorkelled the sculpture park" },
-  { id: "mangroves", title: "Plant mangroves", proof: "host", by: "Reef Host", growth: 2, pace: "all", best: [12, 16.5], session: "16:00", where: "La Sagesse mangroves", once: true, done: "planted mangroves" },
-  { id: "beach-clean", title: "Morning beach clean", proof: "host", by: "Reef Host", growth: 2, pace: "all", best: [5, 8], session: "7:30", where: "La Sagesse beach", done: "joined the beach clean" },
-  { id: "turtles", title: "Turtle watch with Ocean Spirits", proof: "host", by: "Ocean Spirits", growth: 2, pace: "some", best: [15, 20.5], session: "20:00", where: "Levera Beach", once: true, nesting: true, done: "watched a leatherback nest" },
+  { id: "towels", title: "Keep your towels another day", proof: "system", via: "rooms", ask: "Keep them", growth: 1, pace: "easy", best: [6, 12], how: "Counted on housekeeping's round", done: "kept their towels" },
+  { id: "sunscreen", title: "Switch to reef-safe sunscreen", proof: "system", via: "dive", growth: 1, pace: "easy", best: [8, 15], once: true, how: "Free at the dive shop, signed to your villa", where: "The dive shop", done: "switched to reef-safe sunscreen" },
+  { id: "lionfish", title: "Order the lionfish", proof: "system", via: "dining", growth: 1, pace: "easy", best: [12, 22], how: "An invasive fish that eats young reef fish. Counted from your bill", done: "ordered the lionfish" },
+  { id: "market", title: "Buy from Grenadian makers", proof: "system", via: "boutique", growth: 1, pace: "some", best: [8, 18], how: "The makers' table in the boutique, counted at the till", where: "The boutique", done: "bought from Grenadian makers" },
+  { id: "nursery", title: "Snorkel the coral nursery", proof: "card", by: "Reef Host", growth: 2, pace: "some", best: [6, 9.5], session: "9:00", where: "La Sagesse bay", once: true, done: "snorkelled the coral nursery" },
+  { id: "earth-lab", title: "Make something at Earth Lab", proof: "card", by: "Earth Lab team", growth: 2, pace: "some", best: [8, 11.5], session: "11:00", where: "Earth Lab", done: "made something at Earth Lab" },
+  { id: "sculptures", title: "Snorkel the sculpture park", proof: "card", by: "Reef Host", growth: 2, pace: "some", best: [7, 10.5], session: "10:00", where: "Molinere Bay, by boat", once: true, done: "snorkelled the sculpture park" },
+  { id: "mangroves", title: "Plant mangroves", proof: "card", by: "Reef Host", growth: 2, pace: "all", best: [12, 16.5], session: "16:00", where: "La Sagesse mangroves", once: true, done: "planted mangroves" },
+  { id: "beach-clean", title: "Morning beach clean", proof: "card", by: "Reef Host", growth: 2, pace: "all", best: [5, 8], session: "7:30", where: "La Sagesse beach", done: "joined the beach clean" },
+  { id: "turtles", title: "Turtle watch with Ocean Spirits", proof: "card", by: "Ocean Spirits", growth: 2, pace: "some", best: [15, 20.5], session: "20:00", where: "Levera Beach", once: true, nesting: true, done: "watched a leatherback nest" },
 ];
 
 /** Water stations round the resort. Each has a QR code with its word printed underneath. */
@@ -74,9 +87,20 @@ export const HOST_CARDS = [
 export const cardByCode = (code: string) => HOST_CARDS.find((c) => c.code === code.trim().toUpperCase());
 export const cardFor = (actionId: string) => HOST_CARDS.find((c) => c.action === actionId);
 
-/** Who checks a thing on the reef team's side: the outing's host, housekeeping, or a Reef Host. */
-export const checkerOf = (actionId: string, pick = 0) =>
-  cardFor(actionId)?.hostId ?? (actionId === "towels" ? "h-rooms" : pick % 2 ? "h-shem" : "h-kerry");
+/** Who stands behind a thing that counted: the outing's host, or housekeeping for towels. */
+export const checkerOf = (actionId: string): string | undefined => {
+  const a = ACTIONS.find((x) => x.id === actionId);
+  return cardFor(actionId)?.hostId ?? (a?.via ? SYSTEMS[a.via].hostId : undefined);
+};
+
+/** Where a counted thing came from, for the feed: "Housekeeping", "Restaurant till", "Water station · POOL". */
+export function sourceOf(actionId: string, station?: string): string {
+  const a = ACTIONS.find((x) => x.id === actionId);
+  if (!a) return "";
+  if (a.proof === "scan") return station ? `Water station · ${station}` : "Water station";
+  if (a.proof === "card") return station ? `Host card · ${station}` : "Host card";
+  return a.via ? SYSTEMS[a.via].name : "";
+}
 
 export const ACTION_BY_ID: Record<string, Action> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
@@ -88,9 +112,6 @@ export const PACES: { id: Pace; title: string; line: string }[] = [
 
 const PACE_RANK: Record<Pace, number> = { easy: 0, some: 1, all: 2 };
 export const fitsPace = (a: Action, pace: Pace) => PACE_RANK[a.pace] <= PACE_RANK[pace];
-
-/** Why a photo wasn't accepted (the reef team picks one). */
-export const RETAKE_REASONS = ["Too dark", "Too blurry", "We can't see it"] as const;
 
 // ------------------------------------------------------------------ your coral
 
@@ -149,7 +170,7 @@ export function suggestNames(seed: number, taken: string[] = []): string[] {
 
 // ------------------------------------------------------------------ the reef, together
 
-/** Sea life that returns as the whole resort's verified actions this week add up. */
+/** Sea life that returns as the whole resort's counted actions this week add up. */
 export const UNLOCKS = [
   { step: "tang", name: "Blue tang", at: 60 },
   { step: "parrot", name: "Parrotfish", at: 140 },

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { coralGrowth, stageOf, UNLOCKS } from "../lib/actions.ts";
-import { useAutoApprove, useNight, useNow, useResort } from "../lib/live.ts";
+import { useRounds, useNight, useNow, useResort } from "../lib/live.ts";
 import { pointsOf, reefNow, scanCode, startStay, type State } from "../lib/store.ts";
 import { Link, navigate } from "../lib/router.tsx";
 import { keyed } from "../lib/mode.ts";
@@ -142,8 +142,8 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
 
   // your coral grew: say so, with the stage it reached
   const mineLogs = stay ? state.logs.filter((l) => l.stayId === stay.id) : [];
-  const waiting = mineLogs.some((l) => l.status === "sent" || l.status === "going");
-  useAutoApprove(waiting);
+  const waiting = mineLogs.some((l) => l.status === "going");
+  useRounds(waiting);
   const seen = useRef<Map<string, string> | null>(null);
   const points = stay ? pointsOf(state, stay.id) : 0;
   useEffect(() => {

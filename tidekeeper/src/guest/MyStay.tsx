@@ -1,24 +1,19 @@
 import { useState } from "react";
-import { ACTION_BY_ID, PACES, STAGES, stageOf } from "../lib/actions.ts";
-import { formatDay } from "../lib/clock.ts";
+import { PACES, STAGES, stageOf } from "../lib/actions.ts";
 import { useResort } from "../lib/live.ts";
-import { photoSrc } from "../lib/photos.ts";
-import { checkOut, pointsOf, stayLogs, updateMyStay, type Stay } from "../lib/store.ts";
+import { checkOut, pointsOf, updateMyStay, type Stay } from "../lib/store.ts";
 import { Link } from "../lib/router.tsx";
 import { Button, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
 import { CoralHead } from "./Today.tsx";
 
-const STATUS: Record<string, string> = { sent: "Checking", grown: "Grew", retake: "Retake", going: "Going", "not-today": "Not today" };
-
-/** Your coral's card, your proofs, your pace, and checking out. */
+/** Your coral's card, your pace, and checking out. */
 export function MyStay({ stay }: { stay: Stay }) {
   const { state } = useResort();
   const out = !!stay.checkedOut;
   useShot(out ? { kind: "shot", name: "outplant" } : { kind: "coral", tag: stay.tag });
   const [confirm, setConfirm] = useState(false);
   const stage = stageOf(pointsOf(state, stay.id));
-  const photos = stayLogs(state, stay.id).filter((l) => l.photoId);
 
   return (
     <main className="g-screen g-stay">
@@ -43,28 +38,6 @@ export function MyStay({ stay }: { stay: Stay }) {
             </Link>
           </div>
         ) : null}
-
-        {photos.length > 0 && (
-          <>
-            <h2 className="g-label">Your photos</h2>
-            <ul className="g-photos">
-              {photos.map((l) => {
-                const src = photoSrc(l.photoId);
-                return (
-                  <li key={l.id} className={`g-photo is-${l.status}`}>
-                    {src ? <img src={src} alt={ACTION_BY_ID[l.actionId]?.title ?? ""} loading="lazy" /> : <span className="g-photo-gone" />}
-                    <span className="g-photo-meta">
-                      <span>{ACTION_BY_ID[l.actionId]?.title}</span>
-                      <span>
-                        {formatDay(l.at)} · {STATUS[l.status]}
-                      </span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
 
         {!out && (
           <>

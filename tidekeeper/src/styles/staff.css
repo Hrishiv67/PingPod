@@ -693,3 +693,17 @@
   width: 100%;
   accent-color: var(--cyan);
 }
+
+/* the live feed: each line says what counted it */
+.feed-grew {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--pill);
+  background: var(--lime);
+  color: var(--on-bright);
+  font-weight: 700;
+  font-size: var(--t-small);
+  white-space: nowrap;
+}

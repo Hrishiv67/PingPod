@@ -63,7 +63,7 @@ const at = Date.now();
 const log = (actionId: string, status: Log["status"], extra: Partial<Log> = {}): Log => ({ id: `sg-${actionId}`, stayId: "sg", actionId, at, status, growth: 1, ...extra });
 const SAMPLE: Suggestion[] = [
   { action: ACTION_BY_ID.refill },
-  { action: ACTION_BY_ID.sunscreen, log: log("sunscreen", "retake", { reason: "Too blurry. Try again in the light" }) },
+  { action: ACTION_BY_ID.sunscreen },
   { action: ACTION_BY_ID.sculptures, log: log("sculptures", "going"), note: "10 am · Molinere Bay, by boat" },
   { action: ACTION_BY_ID.towels, log: log("towels", "grown") },
 ];
@@ -239,7 +239,7 @@ export function Styleguide() {
 
         <div className="sg-paper">
           <h2 className="section-head">Today's cards</h2>
-          <Cards list={SAMPLE} onPhoto={noop} onScan={noop} />
+          <Cards list={SAMPLE} onScan={noop} />
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import "../styles/lobby.css";
-import { coralGrowth, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
+import { coralGrowth, sourceOf, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { ago, formatDay, formatTime } from "../lib/clock.ts";
 import { useNight, useNow, useResort } from "../lib/live.ts";
 import { feed, pointsOf, reefNow, seaLife, simulateOne } from "../lib/store.ts";
@@ -13,7 +13,7 @@ import { FieldCard, HoverLabel } from "../components/FieldCard.tsx";
 import { embed } from "../lib/mode.ts";
 
 // The lobby screen. Nobody touches it: the camera drifts round the reef, cuts to a coral
-// the moment its guest's proof is approved, and goes to meet sea life as it comes back.
+// the moment one of its guest's good things is counted, and goes to meet sea life as it comes back.
 
 const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
 const HOLD = 15_000;
@@ -123,6 +123,15 @@ export function Lobby() {
 
   // the host who checked it gets the credit, on the big screen
   const checkedBy = (hostId?: string) => state.hosts.find((h) => h.id === hostId)?.name.split(" ")[0];
+  // what counted it: a host's card, a water station, housekeeping's round, a till
+  const credit = (log: { hostId?: string; actionId: string; station?: string }) => {
+    const src = sourceOf(log.actionId, log.station);
+    const by = checkedBy(log.hostId);
+    if (src.startsWith("Host card")) return by ? `${by}'s card` : "Host card";
+    if (src.startsWith("Water station")) return "Water station";
+    if (src.startsWith("Housekeeping")) return by ? `Housekeeping · ${by}` : "Housekeeping";
+    return src;
+  };
 
   // a coral just grew: cut to it
   const newest = latest[0]?.log.id;
@@ -133,8 +142,7 @@ export function Lobby() {
     // the first load of the shared reef, or the year playing out: the feed updates, quietly
     if (!loaded.current || lapsing.current) return;
     const { stay, action, log } = latest[0];
-    const by = checkedBy(log.hostId);
-    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done}${by ? ` · ${by} checked` : ""}`, id: Date.now() });
+    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done} · ${credit(log)}`, id: Date.now() });
   }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // sea life came back: go and meet it
@@ -268,7 +276,8 @@ export function Lobby() {
                 <span className="lobby-who">{stay.coralName} grew</span>
                 <span className="lobby-what">
                   {stay.first} {action.done}
-                  {checkedBy(log.hostId) ? ` · ${checkedBy(log.hostId)} checked` : ""} · {ago(log.resolvedAt ?? log.at, now)}
+                  {" · "}
+                  {credit(log)} · {ago(log.resolvedAt ?? log.at, now)}
                 </span>
               </li>
             ))}

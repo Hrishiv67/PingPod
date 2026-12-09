@@ -27,42 +27,41 @@ npm run build      # typecheck + production build
 | `/s/POOL` (also BEACH, SPA, LOBBY) | Guest, at a water station | The station's QR code. Scanning it counts a refill straight away, once a day. |
 | `/s/NURSERY` (also MOLINERE, EARTHLAB, MANGROVES, CLEANUP, TURTLES) | Guest, at an outing | The host's card. Scanning it counts that outing and credits the host. |
 | `/lobby` | Lobby TV, landscape | The live 3D reef. The camera cuts to a coral when it grows and meets sea life as it comes back. Needs no interaction. |
-| `/staff` | Reef team | Check photo proofs, confirm sessions, Impact, Who it helps, Program (the research), and Demo controls |
+| `/staff` | Reef team | Today (a live feed of what counted, and what counted it), Impact, Who it helps, Program (the research), and Demo controls |
 | `/coral/0417` | Guest, after they leave | Their coral on the reef, grown by the months since the stay, and a reason to come back |
 
 Also: `/studio` (film the whole demo on one computer, below), `/card` (the room card with its QR code, print-ready) and `/styleguide` (the rules, and the pieces in their states).
 
 ## How a coral grows
 
-Each thing to do is proved the way that fits it, so nobody can just tap "done":
+Every good thing counts itself through something the resort already runs. Nobody can just tap "done", and nobody on the team approves anything:
 
-| Proof | For | How |
+| Counted by | For | How |
 | --- | --- | --- |
-| A photo | Reef-safe sunscreen, finishing your plate, buying from Grenadian makers | Snap it. The phone checks it first (too dark, blurry, or a photo already sent) and asks for a retake on the spot; then the reef team approves it or asks for a retake |
 | A station code | Refilling your bottle | Scan the code on a water station at the pool bar, beach hut, spa or reception |
-| A host's card | Earth Lab, the nursery dive, the sculpture park, mangroves, the beach clean, turtle watch | Scan the card the host carries, there. A real build would change the card's word each day |
-| Housekeeping | Keeping your towels | Tap "Keep them"; housekeeping confirms it on their round |
+| A host's card | Earth Lab, the nursery dive, the sculpture park, mangroves, the beach clean, turtle watch | Scan the card the host carries, there. The host gets the credit. A real build would change the card's word each day |
+| Housekeeping's round | Keeping your towels | Tap "Keep them"; it counts when the round marks the room (room status the hotel already keeps) |
+| The till | Reef-safe sunscreen from the boutique, a lionfish dish, a Grenadian maker's piece | Charged to the villa, it counts once a day |
 
-The scanner uses the browser's own QR reader where there is one and [jsQR](https://github.com/cozmo/jsQR) on iPhone. The photo checks are plain sums over a small grey copy of the photo (brightness, edge strength, and a 64-bit difference hash), so they run on the phone with no AI service.
+The scanner uses the browser's own QR reader where there is one and [jsQR](https://github.com/cozmo/jsQR) on iPhone.
 
 Stages: Fragment → Sprouting (1) → Branching (3) → Thriving (6) → Ready for the reef (10). Habits grow it by 1, outings by 2.
 
 ## Live sync
 
-With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set (see `.env.example`), every screen shares one reef through Supabase: the phone, the reef team's laptop and the lobby TV can be different devices. The resort's state is one table of JSON rows (a row per stay, party, host and log) that each screen updates and listens to over realtime; proof photos go to a storage bucket. The SQL is in `supabase/tidekeeper.sql`. Without the variables each browser keeps its own copy in `localStorage`, and tabs in the same browser still sync.
+With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set (see `.env.example`), every screen shares one reef through Supabase: the phone, the reef team's laptop and the lobby TV can be different devices. The resort's state is one table of JSON rows (a row per stay, party, host and log) that each screen updates and listens to over realtime. The SQL is in `supabase/tidekeeper.sql`. Without the variables each browser keeps its own copy in `localStorage`, and tabs in the same browser still sync.
 
 ## Filming the demo
 
 The full script and the recording guide are in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md).
 
-**The studio (`/studio`)** films the whole video on one computer. A 1920×1080 stage holds the guest's phone, the reef team's laptop and the lobby screen. Each is the real app in its own frame (`?embed=phone|laptop|tv`), and they share one resort. The stage also holds the title, stat, photo and end cards over the live reef. The arrow keys step through the narration (`src/studio/beats.ts`): the screens glide into place and set themselves up. One step starts a fresh guest; another leaves the eagle ray three good things away. A prompter shows each line and what to click. **Record** films just the stage with the mic, using Element Capture in Chrome and Edge (Region Capture, or the whole tab, elsewhere). Two stand-ins replace the phone's hardware:
+**The studio (`/studio`)** films the whole video on one computer. A 1920×1080 stage holds the guest's phone, the reef team's laptop and the lobby screen. Each is the real app in its own frame (`?embed=phone|laptop|tv`), and they share one resort. The stage also holds the slides over the live reef: big words only, with every source on the end slide. The arrow keys step through the narration (`src/studio/beats.ts`): the screens glide into place and set themselves up. One step starts a fresh guest; another leaves the eagle ray three good things away. The script runs down a tall column on the right, in big type, with what to click under each line. **Record** films just the stage with the mic, using Element Capture in Chrome and Edge (Region Capture, or the whole tab, elsewhere). A stand-in replaces the phone's camera:
 - **Scanning** films a drawn sticker or host card that drifts into focus. The app reads it with its real QR reader.
-- **Photos** use the webcam, or a sample photo.
 
 The studio keeps its own copy of the resort under separate storage keys and never touches live sync, so a take can't be spoiled and the shared demo isn't touched.
 
 With live sync on, open the phone, `/staff` and `/lobby` on any devices. Without it, open them as windows in the **same browser**. What you do on the phone shows on the other screens within a second. The lobby also adds another guest's action every 7–12 seconds. Under `/staff` → Demo you can:
-- approve your own photos after 5 seconds, so one person can film a coral growing
+- let housekeeping's round reach a towel request a few seconds later, so one person can film it counting
 - move the resort clock (morning, sunset, night)
 - switch on nesting season (turtle watch)
 - bring back the next sea life

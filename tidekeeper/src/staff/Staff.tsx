@@ -1,33 +1,27 @@
 import { useState, useEffect } from "react";
 import { embed } from "../lib/mode.ts";
 import "../styles/staff.css";
-import { ACTION_BY_ID, HOST_CARDS, PACES, RETAKE_REASONS, STATIONS, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
-import { ago, dayKey, formatDay, formatTime, sessionLabel } from "../lib/clock.ts";
+import { ACTION_BY_ID, HOST_CARDS, PACES, STATIONS, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
+import { ago, formatDay, formatTime } from "../lib/clock.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { photoSrc } from "../lib/photos.ts";
-import { PHOTOS, PROOF_CREDITS } from "../lib/places.ts";
+import { PHOTOS } from "../lib/places.ts";
 import {
-  approve,
-  askRetake,
   getMe,
   impact,
   inHouse,
   jumpClock,
   nextSeaLife,
-  notToday,
   PAST_GUEST,
-  queue,
   resetDemo,
   seaLife,
   setPlanted,
   setSettings,
   setWeekTotal,
   simulateOne,
+  systemsToday,
   WEEK_PRESETS,
   weekTotal,
-  type Log,
   type State,
-  type Stay,
 } from "../lib/store.ts";
 import { useQr, useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
@@ -35,9 +29,10 @@ import { Button, Disclosure, Icon, Photo, Wordmark } from "../components/ui.tsx"
 import { tagLabel } from "../guest/stage.ts";
 
 // For the reef team: an iPad at the dive shop, or a laptop in the GM's office.
-// One job up front (check the photos, confirm the sessions), then the numbers.
+// Up front: what the resort's own systems counted today, as it happens. Nobody approves
+// anything. Then the numbers.
 
-type Tab = "queue" | "impact" | "people" | "program" | "demo";
+type Tab = "feed" | "impact" | "people" | "program" | "demo";
 const HOST_KEY = "tidekeeper-host-v2";
 const INTRO_KEY = "tidekeeper-intro-v3";
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -57,17 +52,14 @@ export function Staff() {
   const { state } = useResort();
   const now = useNow(10_000);
   useTitle("Reef team · Six Senses La Sagesse");
-  const [tab, setTab] = useState<Tab>("queue");
+  const [tab, setTab] = useState<Tab>("feed");
   // the studio turns the laptop to the right tab for each beat
   useEffect(() => {
     if (embed) (window as unknown as { __tk?: { tab: (t: Tab) => void } }).__tk = { tab: setTab };
   }, []);
   const [hostId, setHostId] = useState(() => readHost(state));
-  const { photos, sessions } = queue(state);
-  const waiting = photos.length + sessions.length;
-
   const tabs: { id: Tab; label: string }[] = [
-    { id: "queue", label: waiting ? `To check (${waiting})` : "To check" },
+    { id: "feed", label: "Today" },
     { id: "impact", label: "Impact" },
     { id: "people", label: "Who it helps" },
     { id: "program", label: "Program" },
@@ -115,7 +107,7 @@ export function Staff() {
       </nav>
 
       <main className="staff-main" key={tab}>
-        {tab === "queue" && <Queue state={state} now={now} hostId={hostId} photos={photos} sessions={sessions} />}
+        {tab === "feed" && <Feed state={state} now={now} />}
         {tab === "impact" && <Impact state={state} now={now} />}
         {tab === "people" && <People state={state} now={now} />}
         {tab === "program" && <Program />}
@@ -129,230 +121,102 @@ export function Staff() {
   );
 }
 
-// ------------------------------------------------------------------ queue
+// ------------------------------------------------------------------ today
 
-function Queue({ state, now, hostId, photos, sessions }: { state: State; now: number; hostId: string; photos: Log[]; sessions: Log[] }) {
-  const [status, setStatus] = useState("");
-  const byId = new Map(state.stays.map((s) => [s.id, s]));
-  const hostName = (id?: string) => state.hosts.find((h) => h.id === id)?.name.split(" ")[0] ?? "The reef team";
-  const checked = state.logs
-    .filter((l) => l.resolvedAt && dayKey(l.resolvedAt) === dayKey(now))
-    .sort((a, b) => (b.resolvedAt ?? 0) - (a.resolvedAt ?? 0))
-    .slice(0, 8);
+const SOURCE_ORDER = ["Water station", "Host card", "Housekeeping", "Restaurant till", "Boutique till", "Dive shop"];
+
+function Feed({ state, now }: { state: State; now: number }) {
+  const today = systemsToday(state, now);
+  const counted = today.filter((x) => x.log.status === "grown");
+  const waiting = today.filter((x) => x.log.status === "going");
+  const tally = new Map<string, number>();
+  for (const x of counted) {
+    const k = x.source.split(" · ")[0];
+    tally.set(k, (tally.get(k) ?? 0) + 1);
+  }
+  const hostFirst = (id?: string) => state.hosts.find((h) => h.id === id)?.name.split(" ")[0];
 
   return (
     <>
-      <h1 className="staff-title sr-only">To check</h1>
-      <p className="staff-status" role="status">
-        {status}
-      </p>
+      <div className="staff-section-head">
+        <h1 className="staff-title">Today at La Sagesse</h1>
+        <p className="staff-lede">Counted by what the resort already runs. Nobody on the team approves anything.</p>
+      </div>
 
-      {photos.length === 0 && sessions.length === 0 && <p className="empty">Nothing to check.</p>}
+      <dl className="kpis" aria-label="Counted today">
+        <div>
+          <dt>Counted today</dt>
+          <dd className="num">{counted.length}</dd>
+          <p>Good things, all guests.</p>
+        </div>
+        {SOURCE_ORDER.slice(0, 2).map((k) => (
+          <div key={k}>
+            <dt>{k === "Host card" ? "Hosts' cards" : "Water stations"}</dt>
+            <dd className="num">{tally.get(k) ?? 0}</dd>
+            <p>{k === "Host card" ? "Outings, credited to the host." : "Refills, scanned there."}</p>
+          </div>
+        ))}
+        <div>
+          <dt>Approved by staff</dt>
+          <dd className="num">0</dd>
+          <p>Nothing needs approving.</p>
+        </div>
+      </dl>
 
-      {photos.length > 0 && (
-        <section aria-labelledby="photos-h">
-          <h2 id="photos-h" className="section-head">
-            Photos
-          </h2>
-          <ul className="pq">
-            {photos.map((l, i) => {
-              const stay = byId.get(l.stayId);
-              return stay ? <PhotoCard key={l.id} log={l} stay={stay} now={now} primary={i === 0} hostId={hostId} onDone={setStatus} /> : null;
-            })}
-          </ul>
-        </section>
-      )}
-
-      {sessions.length > 0 && (
-        <section aria-labelledby="sessions-h" className="staff-block">
-          <h2 id="sessions-h" className="section-head">
-            Sessions
-          </h2>
-          <ul className="queue">
-            {sessions.map((l, i) => {
-              const stay = byId.get(l.stayId);
-              return stay ? (
-                <SessionRow key={l.id} log={l} stay={stay} now={now} primary={photos.length === 0 && i === 0} hostId={hostId} onDone={setStatus} />
-              ) : null;
-            })}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="checked-h" className="staff-block">
-        <h2 id="checked-h" className="section-head">
-          Checked today
+      <section aria-labelledby="feed-h" className="staff-block">
+        <h2 id="feed-h" className="section-head">
+          As it happens
         </h2>
-        {checked.length === 0 ? (
-          <p className="empty">None yet today.</p>
+        {counted.length === 0 ? (
+          <p className="empty">Nothing yet today.</p>
         ) : (
-          <ul className="staff-list">
-            {checked.map((l) => {
-              const s = byId.get(l.stayId);
-              const a = ACTION_BY_ID[l.actionId];
-              const what =
-                l.status === "grown" ? a?.done : l.status === "retake" ? `retake: ${l.reason?.toLowerCase()}` : `not today: ${a?.title.toLowerCase()}`;
-              return (
-                <li key={l.id}>
-                  <span>
-                    <strong>
-                      {s?.first} {s?.last}
-                    </strong>{" "}
-                    {what}
+          <ul className="queue">
+            {counted.slice(0, 8).map(({ log, stay, action, source }) => (
+              <li key={log.id} className="qrow">
+                <div className="qrow-what">
+                  <p className="qrow-action">{action.title}</p>
+                  <p className="qrow-meta">
+                    {source.split(" · ")[0]}
+                    {log.hostId ? ` · ${hostFirst(log.hostId)}` : source.split(" · ")[1] ? ` · ${source.split(" · ")[1]}` : ""} · {ago(log.resolvedAt ?? log.at, now)}
+                  </p>
+                </div>
+                <div className="qrow-who">
+                  <p className="qrow-name">
+                    {stay.first} {stay.last}
+                  </p>
+                  <p className="qrow-meta">
+                    {stay.coralName ?? "Coral not named"}, {tagLabel(stay.tag)}
+                  </p>
+                </div>
+                <div className="qrow-act">
+                  <span className="feed-grew">
+                    <Icon name="check" size={16} /> Grew +{log.growth}
                   </span>
-                  <span className="staff-list-meta">
-                    {hostName(l.hostId)}, {ago(l.resolvedAt ?? l.at, now)}
-                  </span>
-                </li>
-              );
-            })}
+                </div>
+              </li>
+            ))}
           </ul>
         )}
       </section>
-    </>
-  );
-}
 
-function Who({ stay, at, now, name = true }: { stay: Stay; at: number; now: number; name?: boolean }) {
-  return (
-    <p className="qrow-meta">
-      {name && `${stay.first} ${stay.last} · `}
-      {stay.coralName ?? "Coral not named"}, {tagLabel(stay.tag)} · {ago(at, now)}
-    </p>
-  );
-}
-
-/** A guest's proof photo, or a quiet blank if it isn't on this device. */
-function ProofImage({ src, alt }: { src: string | null; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  return src && !failed ? <img src={src} alt={alt} onError={() => setFailed(true)} /> : <span>Photo not on this device</span>;
-}
-
-function PhotoCard({
-  log,
-  stay,
-  now,
-  primary,
-  hostId,
-  onDone,
-}: {
-  log: Log;
-  stay: Stay;
-  now: number;
-  primary: boolean;
-  hostId: string;
-  onDone: (msg: string) => void;
-}) {
-  const [retake, setRetake] = useState(false);
-  const action = ACTION_BY_ID[log.actionId];
-  const src = photoSrc(log.photoId);
-  if (!action) return null;
-  return (
-    <li className="pq-card">
-      <div className="pq-photo">
-        <ProofImage src={src} alt={`${stay.first}'s photo for ${action.title.toLowerCase()}`} />
-      </div>
-      <div className="pq-body">
-        <p className="pq-what">{action.title}</p>
-        <Who stay={stay} at={log.at} now={now} />
-        <p className="pq-snap">{action.snap}</p>
-        {log.hash && (
-          <p className="pq-checked">
-            <Icon name="check" size={14} /> Checked on the phone: bright, sharp, not sent before
-          </p>
-        )}
-        {retake ? (
-          <div className="pq-reasons" role="group" aria-label="Why it needs a retake">
-            {RETAKE_REASONS.map((r) => (
-              <Button
-                key={r}
-                kind="secondary"
-                onClick={() => {
-                  askRetake(log.id, hostId, r);
-                  onDone(`Asked ${stay.first} for a retake: ${r.toLowerCase()}.`);
-                }}
-              >
-                {r}
-              </Button>
+      {waiting.length > 0 && (
+        <section aria-labelledby="round-h" className="staff-block">
+          <h2 id="round-h" className="section-head">
+            On housekeeping's round
+          </h2>
+          <ul className="staff-list">
+            {waiting.map(({ log, stay }) => (
+              <li key={log.id}>
+                <span>
+                  <strong>{stay.room}</strong> {stay.first} {stay.last} is keeping their towels
+                </span>
+                <span className="staff-list-meta">asked at {formatTime(log.at)}</span>
+              </li>
             ))}
-            <Button kind="quiet" onClick={() => setRetake(false)}>
-              Back
-            </Button>
-          </div>
-        ) : (
-          <div className="pq-act">
-            <Button
-              kind={primary ? "primary" : "secondary"}
-              onClick={() => {
-                approve(log.id, hostId);
-                onDone(`${stay.coralName ?? `${stay.first}'s coral`} grew.`);
-              }}
-            >
-              <Icon name="check" size={18} /> Approve
-            </Button>
-            <Button kind="quiet" onClick={() => setRetake(true)}>
-              Retake
-            </Button>
-          </div>
-        )}
-      </div>
-    </li>
-  );
-}
-
-function SessionRow({
-  log,
-  stay,
-  now,
-  primary,
-  hostId,
-  onDone,
-}: {
-  log: Log;
-  stay: Stay;
-  now: number;
-  primary: boolean;
-  hostId: string;
-  onDone: (msg: string) => void;
-}) {
-  const action = ACTION_BY_ID[log.actionId];
-  if (!action) return null;
-  return (
-    <li className="qrow">
-      <div className="qrow-what">
-        <p className="qrow-action">{action.title}</p>
-        <p className="qrow-meta">
-          {action.session ? `${sessionLabel(action.session)} · ` : ""}
-          {action.where ?? action.by}
-        </p>
-      </div>
-      <div className="qrow-who">
-        <p className="qrow-name">
-          {stay.first} {stay.last}
-        </p>
-        <Who stay={stay} at={log.at} now={now} name={false} />
-      </div>
-      <div className="qrow-act">
-        <Button
-          kind={primary ? "primary" : "secondary"}
-          onClick={() => {
-            approve(log.id, hostId);
-            onDone(`${stay.coralName ?? `${stay.first}'s coral`} grew.`);
-          }}
-        >
-          <Icon name="check" size={18} /> Confirm
-        </Button>
-        <Button
-          kind="quiet"
-          onClick={() => {
-            notToday(log.id, hostId);
-            onDone(`Not today for ${stay.first} ${stay.last}.`);
-          }}
-        >
-          Not today
-        </Button>
-      </div>
-    </li>
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -436,7 +300,7 @@ function Impact({ state, now }: { state: State; now: number }) {
         </h2>
         <ul className="staff-plain">
           <li>A web page. Guests scan the card in their room.</li>
-          <li>Habit photos are checked here in one tap. Outings are confirmed by the host who leads them.</li>
+          <li>Nothing to approve. Every good thing counts itself: a station code, a host's card, housekeeping's round or the till.</li>
           <li>One staghorn fragment per guest, on coral trees in La Sagesse bay, kept by the marine team.</li>
           <li>One screen in the lobby.</li>
         </ul>
@@ -629,8 +493,8 @@ function Program() {
           <li>A fragment needs months on the tree. The marine team plants a guest's coral when it's big enough, then sends them its photo.</li>
           <li>The fish on screen show the week's shared goal, not a fish count.</li>
           <li>
-            Nobody just taps "done". Refills are scanned at the water station, outings with the host's card, towels by housekeeping. The rest is a photo
-            the phone checks first (light, focus, not sent before) and a Reef Host approves in two taps.
+            Nobody just taps "done", and nobody approves anything. Refills are scanned at the water station, outings with the host's card, towels on
+            housekeeping's round, and a reef-safe sunscreen or lionfish dinner at the till.
           </li>
           <li>What it takes: four station stickers, six host cards, one lobby screen and a web app. No download, and it runs on the Earth Lab team that's already there.</li>
           <li>Pilot for a year and measure refills, towel reuse, how many guests join, and how many come back direct to see their coral.</li>
@@ -659,14 +523,6 @@ function Program() {
                 {p.place}
               </a>{" "}
               · {p.credit}, {p.license}
-            </li>
-          ))}
-          {PROOF_CREDITS.map((p) => (
-            <li key={p.page}>
-              <a href={p.page} target="_blank" rel="noreferrer">
-                {p.what}
-              </a>{" "}
-              (sample proof) · {p.credit}, {p.license}
             </li>
           ))}
         </ul>
@@ -733,10 +589,10 @@ function Demo({ state, now }: { state: State; now: number }) {
         </h2>
         <label className="toggle">
           <span className="toggle-text">
-            Approve my own photos
-            <small>A guest's photo is approved after 5 seconds, so one person can film the coral growing.</small>
+            Housekeeping's round
+            <small>A towel request is counted a few seconds later, as if the round had reached the room.</small>
           </span>
-          <input type="checkbox" checked={s.autoApprove} onChange={(e) => setSettings({ autoApprove: e.target.checked })} />
+          <input type="checkbox" checked={s.autoSystems} onChange={(e) => setSettings({ autoSystems: e.target.checked })} />
         </label>
         <label className="toggle">
           <span className="toggle-text">

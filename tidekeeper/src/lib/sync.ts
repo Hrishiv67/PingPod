@@ -12,6 +12,8 @@ import { inStudio } from "./mode.ts";
 import type { State } from "./store.ts";
 
 export type Kind = "meta" | "stay" | "party" | "host" | "log";
+/** The shape of the resort's state. A shared copy in an older shape is replaced, not merged. */
+export const STATE_VERSION = 3;
 export interface Row {
   kind: Kind;
   id: string;
@@ -178,15 +180,16 @@ export async function startSync(hooks: SyncHooks) {
     if (data.length < 1000) break;
   }
   const remote = fromRows(rows);
-  if (remote) {
-    for (const r of rows) known.set(rowKey(r.kind, r.id), JSON.stringify(r.body));
+  // every row the server has is known, so a replaced shared copy's old rows get deleted
+  for (const r of rows) known.set(rowKey(r.kind, r.id), JSON.stringify(r.body));
+  if (remote && remote.v === STATE_VERSION) {
     const merged = hooks.boot(remote, hooks.get());
     ready = true;
     hooks.loaded();
     hooks.set(merged);
     send(merged);
   } else {
-    // nobody has started the shared reef yet: this screen's becomes it
+    // nobody has started the shared reef yet (or it's in an older shape): this screen's becomes it
     ready = true;
     hooks.loaded();
     hooks.set(hooks.get());

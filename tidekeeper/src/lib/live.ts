@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { getSnapshot, nightOf, resortNow, runAutoApprove, subscribe } from "./store.ts";
+import { getSnapshot, nightOf, resortNow, runRounds, subscribe } from "./store.ts";
 
 /** The whole demo resort, live (re-renders on changes from this or any other tab). */
 export function useResort() {
@@ -30,11 +30,11 @@ export function useNight(): number {
   return n;
 }
 
-/** While a proof of yours is waiting, approve it once it's due (the demo's stand-in for the reef team). */
-export function useAutoApprove(waiting: boolean) {
+/** While a request of yours is waiting, let the demo's housekeeping round reach it. */
+export function useRounds(waiting: boolean) {
   useEffect(() => {
     if (!waiting) return;
-    const id = window.setInterval(() => runAutoApprove(), 700);
+    const id = window.setInterval(() => runRounds(), 700);
     return () => window.clearInterval(id);
   }, [waiting]);
 }

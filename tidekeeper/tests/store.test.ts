@@ -1,29 +1,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ACTION_BY_ID, HOST_CARDS, coralGrowth, stageOf, suggestNames, unlocksFor, UNLOCKS } from "../src/lib/actions.ts";
+import { ACTION_BY_ID, ACTIONS, HOST_CARDS, SYSTEMS, coralGrowth, stageOf, suggestNames, unlocksFor, UNLOCKS } from "../src/lib/actions.ts";
 import { isNestingSeason, nightAmount, sessionLabel } from "../src/lib/clock.ts";
 import { clearPhotos, fitWithin, keepPhoto, MAX_BYTES, MAX_PHOTOS, photoCount, photoSrc } from "../src/lib/photos.ts";
 import {
-  approve,
-  participation,
-  askRetake,
+  askFor,
   cancel,
-  dueForAutoApprove,
+  dueRounds,
   getSnapshot,
-  imGoing,
   nextSeaLife,
+  participation,
   pointsOf,
-  queue,
+  reefNow,
   resortNow,
-  runAutoApprove,
+  ROUND_MS,
+  runRounds,
   scanCode,
   scanStation,
-  reefNow,
   seaLife,
   seed,
-  sendProof,
   setSettings,
   startStay,
+  studioTill,
+  systemReport,
+  systemsToday,
   todayFor,
   updateMyStay,
   weekTotal,
@@ -33,7 +33,7 @@ import {
 const TWO_PM_GRENADA = Date.UTC(2026, 11, 3, 18, 0);
 const later = (ms: number) => setSettings({ clockOffsetMs: getSnapshot().state.settings.clockOffsetMs + ms });
 
-test("the seed is a believable week with a queue for the reef team", () => {
+test("the seed is a believable week where everything counted itself", () => {
   const s = seed(TWO_PM_GRENADA);
   assert.ok(s.stays.length >= 30);
   assert.ok(s.stays.every((st) => st.tag > 0));
@@ -46,10 +46,11 @@ test("the seed is a believable week with a queue for the reef team", () => {
   assert.ok(part > 0.5 && part < 0.9, `participation ${part}`);
   assert.equal(new Set(s.stays.map((st) => st.tag)).size, s.stays.length, "tags are unique");
   assert.ok(s.logs.every((l) => l.at <= s.seededAt));
-  const q = queue(s);
-  assert.ok(q.photos.length >= 3, "photos to check on camera");
-  assert.ok(q.sessions.length >= 2, "sessions to confirm on camera");
-  assert.ok(q.photos.every((l) => l.photoId?.startsWith("sample:")));
+  // nothing waits on a person: every log is grown, or towels waiting for this morning's round
+  assert.ok(s.logs.every((l) => l.status === "grown" || ACTION_BY_ID[l.actionId]?.ask), "only round requests wait");
+  // and the reef team's feed says what counted each one
+  const sources = new Set(systemsToday(s, TWO_PM_GRENADA).map((x) => x.source.split(" · ")[0]));
+  assert.ok(sources.has("Water station") && sources.has("Host card"), [...sources].join(", "));
 });
 
 test("the seeded week has the hawksbill back, with the eagle ray close", () => {
@@ -108,43 +109,26 @@ test("a guest starts a stay, names their coral and picks a pace", () => {
   assert.equal(startStay().id, me.id, "starting again returns the same stay");
 });
 
-test("a photo proof is checked, then the coral grows (auto-approve after 5 s)", () => {
-  const me = startStay();
-  const before = pointsOf(getSnapshot().state, me.id);
-  assert.equal(sendProof("refill", "p-0"), null, "refills are scanned, not photographed");
-  const log = sendProof("plate", "p-1")!;
-  assert.equal(log.status, "sent");
-  assert.equal(sendProof("plate", "p-2")?.id, log.id, "one plate a day");
-  assert.deepEqual(dueForAutoApprove(getSnapshot().state, resortNow() + 4_000), []);
-  assert.deepEqual(dueForAutoApprove(getSnapshot().state, resortNow() + 5_000), [log.id]);
-  later(5_500);
-  assert.equal(runAutoApprove(), 1);
-  const done = getSnapshot().state.logs.find((l) => l.id === log.id)!;
-  assert.equal(done.status, "grown");
-  assert.equal(pointsOf(getSnapshot().state, me.id), before + 1);
+test("nothing is photographed or approved: every good thing has a way to count itself", () => {
+  for (const a of ACTIONS) {
+    assert.ok(["scan", "card", "system"].includes(a.proof), `${a.id} is ${a.proof}`);
+    if (a.proof === "system") assert.ok(a.via && SYSTEMS[a.via], `${a.id} names its system`);
+    if (a.proof === "card") assert.ok(HOST_CARDS.some((c) => c.action === a.id), `${a.id} has a host card`);
+  }
 });
 
-test("with auto-approve off, the photo waits for the reef team, who can ask for a retake", () => {
-  setSettings({ autoApprove: false });
+test("a till charge to the villa counts the lionfish straight away, once a day", () => {
   const me = startStay();
-  const log = sendProof("market", "p-3")!;
-  later(60_000);
-  assert.equal(runAutoApprove(), 0);
-  assert.ok(queue(getSnapshot().state).photos.some((l) => l.id === log.id));
-  askRetake(log.id, "h-kerry", "Too dark");
-  let now = getSnapshot().state.logs.find((l) => l.id === log.id)!;
-  assert.equal(now.status, "retake");
-  assert.equal(now.reason, "Too dark");
-  const again = sendProof("market", "p-4")!;
-  assert.equal(again.id, log.id, "a retake updates the same proof");
-  assert.equal(again.status, "sent");
-  assert.equal(again.reason, undefined);
-  approve(log.id, "h-kerry");
-  now = getSnapshot().state.logs.find((l) => l.id === log.id)!;
-  assert.equal(now.status, "grown");
-  assert.equal(now.photoId, "p-4");
-  assert.ok(pointsOf(getSnapshot().state, me.id) >= 2);
-  setSettings({ autoApprove: true });
+  const before = pointsOf(getSnapshot().state, me.id);
+  const lunch = studioTill("lionfish")!;
+  assert.equal(lunch.status, "grown");
+  assert.equal(lunch.hostId, undefined, "a till isn't a person");
+  assert.equal(pointsOf(getSnapshot().state, me.id), before + ACTION_BY_ID.lionfish.growth);
+  assert.equal(studioTill("lionfish"), null, "a second plate the same day doesn't count again");
+  assert.equal(systemReport(me.id, "refill"), null, "a till can't report a refill");
+  const feed = systemsToday(getSnapshot().state, resortNow());
+  assert.equal(feed[0].log.id, lunch.id, "newest first");
+  assert.equal(feed[0].source, "Restaurant till");
 });
 
 test("scanning a water station grows the coral straight away, once a day", () => {
@@ -159,31 +143,47 @@ test("scanning a water station grows the coral straight away, once a day", () =>
   assert.deepEqual(scanStation("SPA"), { ok: false, why: "done" });
 });
 
-test("towels wait for housekeeping like an outing waits for its host", () => {
-  const me = startStay();
-  const keep = imGoing("towels")!;
-  assert.equal(keep.status, "going");
-  assert.ok(queue(getSnapshot().state).sessions.some((l) => l.id === keep.id));
-  approve(keep.id, "h-rooms");
-  assert.ok(pointsOf(getSnapshot().state, me.id) >= 1);
-  assert.ok(getSnapshot().state.hosts.some((h) => h.id === "h-rooms" && /Housekeeping/.test(h.post)));
-});
-
-test("experiences wait for a Reef Host, grow twice as much, and can be called off", () => {
+test("towels kept wait for housekeeping's round, which counts them with no one approving", () => {
   const me = startStay();
   const before = pointsOf(getSnapshot().state, me.id);
-  const go = imGoing("earth-lab")!;
-  assert.equal(go.status, "going");
-  cancel(go.id);
-  assert.ok(!getSnapshot().state.logs.some((l) => l.id === go.id));
-  const dive = imGoing("nursery")!;
-  approve(dive.id, "h-shem");
-  assert.equal(pointsOf(getSnapshot().state, me.id), before + ACTION_BY_ID.nursery.growth);
-  cancel(dive.id);
-  assert.ok(getSnapshot().state.logs.some((l) => l.id === dive.id), "grown proofs can't be taken back");
+  assert.equal(askFor("refill"), null, "a refill is scanned, not asked for");
+  const keep = askFor("towels")!;
+  assert.equal(keep.status, "going");
+  assert.equal(askFor("towels")!.id, keep.id, "asking twice is the same request");
+  const now = resortNow();
+  assert.deepEqual(dueRounds(getSnapshot().state, now + ROUND_MS - 1), []);
+  assert.deepEqual(dueRounds(getSnapshot().state, now + ROUND_MS), [keep.id]);
+  later(ROUND_MS + 500);
+  assert.equal(runRounds(), 1);
+  const done = getSnapshot().state.logs.find((l) => l.id === keep.id)!;
+  assert.equal(done.status, "grown");
+  assert.equal(done.hostId, "h-rooms", "the room attendant is credited");
+  assert.equal(pointsOf(getSnapshot().state, me.id), before + 1);
+  assert.ok(getSnapshot().state.hosts.some((h) => h.id === "h-rooms" && /Housekeeping/.test(h.post)));
+  assert.equal(systemReport(me.id, "towels"), null, "counted once a day");
+});
+
+test("with the round switched off, a request waits, and can be taken back until it counts", () => {
+  setSettings({ autoSystems: false });
+  later(86_400_000);
+  const me = startStay();
+  const keep = askFor("towels")!;
+  later(60_000);
+  assert.equal(runRounds(), 0);
+  cancel(keep.id);
+  assert.ok(!getSnapshot().state.logs.some((l) => l.id === keep.id));
+  const again = askFor("towels")!;
+  const counted = systemReport(me.id, "towels")!;
+  assert.equal(counted.id, again.id, "the round confirms the waiting request");
+  assert.equal(counted.status, "grown");
+  cancel(again.id);
+  assert.ok(getSnapshot().state.logs.some((l) => l.id === again.id), "counted things can't be taken back");
+  setSettings({ autoSystems: true });
 });
 
 test("Today shows three things for the guest's pace; once-a-stay outings aren't offered again", () => {
+  const dive = scanCode("NURSERY");
+  assert.ok(dive.ok && dive.log.hostId === "h-shem" && dive.log.growth === ACTION_BY_ID.nursery.growth);
   const { state, me } = getSnapshot();
   const stay = state.stays.find((s) => s.id === me)!;
   const now = resortNow(state);
@@ -214,9 +214,12 @@ test("scanning a host's card counts the outing there, credits the host, once", (
   // a card scanned from the camera app (/s/MANGROVES) works without saying which outing
   const trees = scanCode("MANGROVES");
   assert.ok(trees.ok && trees.log.hostId === "h-kerry" && trees.log.actionId === "mangroves");
-  // a station still means a refill (already done today in this run)
-  assert.deepEqual(scanCode("BEACH"), { ok: false, why: "done" });
-  for (const c of HOST_CARDS) assert.ok(ACTION_BY_ID[c.action]?.proof === "host", c.code);
+  // a station still means a refill, once a day
+  assert.ok(scanCode("BEACH").ok);
+  assert.deepEqual(scanCode("POOL"), { ok: false, why: "done" });
+  for (const c of HOST_CARDS) assert.ok(ACTION_BY_ID[c.action]?.proof === "card", c.code);
+  const boatId = boat.ok ? boat.log.id : "";
+  assert.equal(systemsToday(getSnapshot().state, resortNow()).find((x) => x.log.id === boatId)?.source, "Host card · MOLINERE");
 });
 
 test("the demo can bring the next sea life back", () => {
@@ -239,7 +242,6 @@ test("photos are shrunk to 480 px and kept within limits", () => {
   assert.equal(photoCount(), MAX_PHOTOS);
   assert.equal(photoSrc("p0"), null, "the oldest made room");
   assert.equal(photoSrc(`p${MAX_PHOTOS + 4}`), jpeg);
-  assert.equal(photoSrc("sample:refill"), "/proofs/refill.jpg");
   clearPhotos();
   assert.equal(photoCount(), 0);
 });

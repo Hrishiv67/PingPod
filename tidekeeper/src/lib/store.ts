@@ -1,13 +1,13 @@
-// The demo resort: every guest, coral and proof in localStorage, shared live between tabs.
+// The demo resort: every guest, coral and counted good thing in localStorage, shared live between tabs.
 // Open the guest app in one tab and /lobby or /staff in another: an action on the phone
 // lands on the other screens through the `storage` event. A live build swaps this file
 // for a database with the same function names.
 
 import { keyed } from "./mode.ts";
-import { liveSync, pushState, startSync } from "./sync.ts";
-import { ACTION_BY_ID, ACTIONS, cardByCode, checkerOf, CORAL_NAMES, fitsPace, stationByCode, STATIONS, unlocksFor, UNLOCKS, weekShare, YEAR_GOAL, type Action, type Pace } from "./actions.ts";
+import { liveSync, pushState, startSync, STATE_VERSION } from "./sync.ts";
+import { ACTION_BY_ID, ACTIONS, cardByCode, cardFor, checkerOf, CORAL_NAMES, fitsPace, sourceOf, stationByCode, STATIONS, unlocksFor, UNLOCKS, weekShare, YEAR_GOAL, type Action, type Pace } from "./actions.ts";
 import { atHour, dayKey, isNestingSeason, nightAmount, resortClock, sessionHour, sessionLabel } from "./clock.ts";
-import { clearPhotos, deletePhoto } from "./photos.ts";
+import { clearPhotos } from "./photos.ts";
 
 export interface Stay {
   id: string;
@@ -25,7 +25,7 @@ export interface Stay {
   coralSeed: number;
   /** the colour the guest picked for their coral (an index into the guest app's palette; 0 is natural) */
   coralColor: number;
-  /** a real person using this demo (their own proofs approve themselves when auto-approve is on) */
+  /** a real person using this demo (housekeeping's round reaches their requests on its own) */
   live?: boolean;
 }
 
@@ -41,11 +41,10 @@ export interface Host {
 }
 
 /**
- * sent: a photo the reef team is checking · grown: approved, the coral grew ·
- * retake: the photo needs another go · going: an experience, waiting for its host ·
- * not-today: the host couldn't confirm it
+ * going: the guest asked (towels kept), and housekeeping's round hasn't reached the room
+ * yet · grown: counted, the coral grew
  */
-export type LogStatus = "sent" | "grown" | "retake" | "going" | "not-today";
+export type LogStatus = "going" | "grown";
 
 export interface Log {
   id: string;
@@ -54,20 +53,17 @@ export interface Log {
   at: number;
   status: LogStatus;
   growth: number;
-  photoId?: string;
+  /** who stands behind it: the outing's host, or the housekeeper on the round */
   hostId?: string;
   resolvedAt?: number;
-  reason?: string;
-  /** scans: the water station's code */
+  /** scans: the water station's code, or the host card's */
   station?: string;
-  /** photos: the phone's fingerprint of the picture, so the same photo can't be sent twice */
-  hash?: string;
 }
 
 export interface Settings {
   clockOffsetMs: number;
-  /** guests' own photos are approved after a few seconds, so one person can see growth */
-  autoApprove: boolean;
+  /** housekeeping's round reaches a live guest's request a few seconds after they ask */
+  autoSystems: boolean;
   /** other guests act while the lobby is open */
   simulate: boolean;
   /** show nesting-season habits whatever the month */
@@ -77,7 +73,7 @@ export interface Settings {
 }
 
 export interface State {
-  v: 2;
+  v: typeof STATE_VERSION;
   seededAt: number;
   stays: Stay[];
   parties: Party[];
@@ -94,7 +90,8 @@ const ME_KEY = keyed("tidekeeper-me-v3");
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MIN = 60_000;
-export const AUTO_APPROVE_MS = { photo: 5_000, host: 8_000 };
+/** How long the demo's housekeeping round takes to reach a live guest's room. */
+export const ROUND_MS = 4_000;
 
 // ------------------------------------------------------------------ seed
 
@@ -199,16 +196,15 @@ export function seed(now: number): State {
           used.add(a.id);
           if (a.once) doneOnce.add(a.id);
           const today = d === 0;
-          let status: LogStatus = "grown";
-          if (today && at > now) status = a.proof === "host" ? "going" : "grown";
-          else if (today && a.proof === "photo" && r() < 0.25) status = "sent";
-          if (status === "grown" && at > now) continue;
+          // asked this morning, and the round hasn't reached the room yet
+          const status: LogStatus = today && at > now - 2 * HOUR && a.ask ? "going" : "grown";
+          if (at > now) continue;
+          const lag = a.proof === "system" ? (a.via === "rooms" ? 150 : 40) : 0;
           logs.push({
             id: uid(), stayId: stay.id, actionId: a.id, at: Math.min(at, now - 5 * MIN), status, growth: a.growth,
-            photoId: a.proof === "photo" ? `sample:${a.id}` : undefined,
-            hostId: status === "grown" && a.proof !== "scan" ? checkerOf(a.id, Math.floor(r() * 2)) : undefined,
-            station: status === "grown" && a.proof === "scan" ? STATIONS[Math.floor(r() * STATIONS.length)].code : undefined,
-            resolvedAt: status === "grown" ? Math.min(at + (a.proof === "photo" ? 20 : 90) * MIN, now - MIN) : undefined,
+            hostId: status === "grown" ? checkerOf(a.id) : undefined,
+            station: status !== "grown" ? undefined : a.proof === "scan" ? STATIONS[Math.floor(r() * STATIONS.length)].code : cardFor(a.id)?.code,
+            resolvedAt: status === "grown" ? Math.min(at + lag * MIN, now - MIN) : undefined,
           });
         }
       }
@@ -225,42 +221,23 @@ export function seed(now: number): State {
       arrived: left - 5 * DAY, departs: left, checkedOut: left, coralName: PAST_GUEST.coral, coralSeed: PAST_GUEST.tag * 37, coralColor: 1,
     };
     stays.push(past);
-    ["nursery", "refill", "beach-clean", "towels", "sculptures", "refill", "mangroves", "plate"].forEach((id, i) => {
+    ["nursery", "refill", "beach-clean", "towels", "sculptures", "refill", "mangroves", "lionfish"].forEach((id, i) => {
       const a = ACTION_BY_ID[id];
       const at = left - (4.5 - i * 0.55) * DAY;
-      logs.push({ id: uid(), stayId: past.id, actionId: id, at, status: "grown", growth: a.growth, hostId: a.proof === "scan" ? undefined : checkerOf(id, i), resolvedAt: at + 30 * MIN });
+      logs.push({ id: uid(), stayId: past.id, actionId: id, at, status: "grown", growth: a.growth, hostId: checkerOf(id), station: a.proof === "card" ? cardFor(id)?.code : a.proof === "scan" ? "POOL" : undefined, resolvedAt: at + 30 * MIN });
     });
-  }
-
-  // Something in the reef team's queue on camera: three photos to check, two sessions to confirm.
-  const guests = stays.filter((s) => s.pace !== "easy" && s.coralName);
-  const want = [
-    { a: "market", s: 0, ago: 6 }, { a: "plate", s: 3, ago: 14 }, { a: "sunscreen", s: 5, ago: 23 },
-    { a: "nursery", s: 1, ago: 31 }, { a: "earth-lab", s: 6, ago: 40 },
-  ];
-  for (const w of want) {
-    const a = ACTION_BY_ID[w.a];
-    // the first guest from w.s on who hasn't done it (once-a-stay outings: ever; the rest: today)
-    const stay = guests
-      .slice(w.s)
-      .concat(guests.slice(0, w.s))
-      .find((st) => !logs.some((l) => l.stayId === st.id && l.actionId === a.id && (a.once || dayKey(l.at) === dayKey(now))));
-    if (!stay) continue;
-    if (a.proof === "scan") continue;
-    const pending = a.proof === "photo" ? "sent" : "going";
-    logs.push({ id: uid(), stayId: stay.id, actionId: a.id, at: now - w.ago * MIN, status: pending, growth: a.growth, photoId: a.proof === "photo" ? `sample:${a.id}` : undefined });
   }
 
   logs.sort((a, b) => a.at - b.at);
   const verified = logs.filter((l) => l.status === "grown" && (l.resolvedAt ?? l.at) > now - 7 * DAY).length;
   return {
-    v: 2,
+    v: STATE_VERSION,
     seededAt: now,
     stays,
     parties,
     hosts: HOSTS,
     logs,
-    settings: { clockOffsetMs: 0, autoApprove: true, simulate: true, nesting: false, boost: 0 },
+    settings: { clockOffsetMs: 0, autoSystems: true, simulate: true, nesting: false, boost: 0 },
     season: { weekBase: Math.max(0, SEEDED_WEEK - verified), planted: 186, refills: 2_940, towels: 1_210 },
     returns: { coralVisits: 412, returnStays: 23 },
   };
@@ -275,7 +252,7 @@ let me: string | null = readMe();
 
 function valid(x: unknown): x is State {
   const s = x as State;
-  return !!s && s.v === 2 && Array.isArray(s.stays) && Array.isArray(s.logs);
+  return !!s && s.v === STATE_VERSION && Array.isArray(s.stays) && Array.isArray(s.logs);
 }
 
 function load(): State {
@@ -438,39 +415,47 @@ export function updateMyStay(patch: Partial<Pick<Stay, "pace" | "coralName" | "f
   commit({ ...state, stays: state.stays.map((s) => (s.id === me ? { ...s, ...clean } : s)) });
 }
 
-/** Today's log for an action (not counting ones the host turned down). */
+/** Today's log for an action. */
 function todays(stayId: string, actionId: string, now: number): Log | undefined {
-  return state.logs.find((l) => l.stayId === stayId && l.actionId === actionId && l.status !== "not-today" && dayKey(l.at) === dayKey(now));
+  return state.logs.find((l) => l.stayId === stayId && l.actionId === actionId && dayKey(l.at) === dayKey(now));
 }
 
-/** A habit's proof photo, sent to the reef team (or sent again after a retake). */
-export function sendProof(actionId: string, photoId: string, hash?: string): Log | null {
+/**
+ * The guest asks for something the resort's own round will see: towels kept. Housekeeping's
+ * room-status app shows the request; when the round reaches the room and marks it, it counts.
+ */
+export function askFor(actionId: string): Log | null {
   fresh();
   const action = ACTION_BY_ID[actionId];
-  if (!me || !action || action.proof !== "photo") return null;
-  const now = resortNow();
-  const before = todays(me, actionId, now);
-  if (before && (before.status === "grown" || before.status === "sent")) return before;
-  if (before) {
-    if (before.photoId && before.photoId !== photoId) deletePhoto(before.photoId);
-    const next = { ...before, status: "sent" as const, photoId, hash, at: now, reason: undefined, hostId: undefined, resolvedAt: undefined };
-    patchLog(before.id, next);
-    return next;
-  }
-  const log: Log = { id: uid(), stayId: me, actionId, at: now, status: "sent", growth: action.growth, photoId, hash };
-  commit({ ...state, logs: [...state.logs, log] });
-  return log;
-}
-
-/** "I'm going" to an outing (its host confirms it there), or towels kept (housekeeping does). */
-export function imGoing(actionId: string): Log | null {
-  fresh();
-  const action = ACTION_BY_ID[actionId];
-  if (!me || !action || action.proof !== "host") return null;
+  if (!me || !action?.ask) return null;
   const now = resortNow();
   const before = todays(me, actionId, now);
   if (before) return before;
   const log: Log = { id: uid(), stayId: me, actionId, at: now, status: "going", growth: action.growth };
+  commit({ ...state, logs: [...state.logs, log] });
+  return log;
+}
+
+/**
+ * One of the resort's own systems reports a good thing for a guest: housekeeping's round
+ * marking the towels kept, or a till (the restaurant, the boutique, the dive shop) with
+ * a charge to their villa. Nobody approves it: it counts, once a day (or once a stay).
+ */
+export function systemReport(stayId: string, actionId: string): Log | null {
+  fresh();
+  const action = ACTION_BY_ID[actionId];
+  if (!action || action.proof !== "system") return null;
+  const now = resortNow();
+  const before = state.logs.filter((l) => l.stayId === stayId && l.actionId === actionId && (dayKey(l.at) === dayKey(now) || action.once));
+  if (before.some((l) => l.status === "grown")) return null;
+  const counted = { status: "grown" as const, resolvedAt: now, hostId: checkerOf(actionId) };
+  const waiting = before.find((l) => l.status === "going");
+  if (waiting) {
+    const next = { ...waiting, ...counted };
+    patchLog(waiting.id, next);
+    return next;
+  }
+  const log: Log = { id: uid(), stayId, actionId, at: now, growth: action.growth, ...counted };
   commit({ ...state, logs: [...state.logs, log] });
   return log;
 }
@@ -512,15 +497,11 @@ export function scanCode(code: string, expect?: string): ScanResult {
 /** A water station's code (the old name for scanCode, which also takes host cards). */
 export const scanStation = (code: string) => scanCode(code);
 
-/** Fingerprints of every photo already sent this week, by anyone. */
-export const sentHashes = (s: State) => s.logs.flatMap((l) => (l.hash ? [l.hash] : []));
-
-/** Take back something not yet confirmed. */
+/** Take back a request the round hasn't reached yet. */
 export function cancel(logId: string) {
   fresh();
   const log = state.logs.find((l) => l.id === logId);
   if (!log || log.stayId !== me || log.status === "grown") return;
-  if (log.photoId && !log.photoId.startsWith("sample:")) deletePhoto(log.photoId);
   commit({ ...state, logs: state.logs.filter((l) => l.id !== logId) });
 }
 
@@ -541,50 +522,32 @@ export function bookReturn() {
   commit({ ...state, returns: { ...state.returns, returnStays: state.returns.returnStays + 1 } });
 }
 
-// ------------------------------------------------------------------ reef team
+// ------------------------------------------------------------------ the resort's systems, in the demo
 
-export function approve(logId: string, hostId: string) {
-  fresh();
-  patchLog(logId, { status: "grown", hostId, resolvedAt: resortNow(), reason: undefined });
-}
-
-export function askRetake(logId: string, hostId: string, reason: string) {
-  fresh();
-  patchLog(logId, { status: "retake", hostId, resolvedAt: resortNow(), reason });
-}
-
-export function notToday(logId: string, hostId: string) {
-  fresh();
-  patchLog(logId, { status: "not-today", hostId, resolvedAt: resortNow() });
-}
-
-/** What's waiting for the reef team: photos to check and sessions to confirm, oldest first. */
-export function queue(s: State) {
-  const by = (a: Log, b: Log) => a.at - b.at;
-  return {
-    photos: s.logs.filter((l) => l.status === "sent").sort(by),
-    sessions: s.logs.filter((l) => l.status === "going").sort(by),
-  };
-}
-
-/** The ids auto-approve would grow now: live guests' photos after 5 s, sessions after 8 s. */
-export function dueForAutoApprove(s: State, now: number): string[] {
-  if (!s.settings.autoApprove) return [];
+/** Live guests' requests the demo's housekeeping round reaches now (a few seconds after they ask). */
+export function dueRounds(s: State, now: number): string[] {
+  if (!s.settings.autoSystems) return [];
   const live = new Set(s.stays.filter((st) => st.live).map((st) => st.id));
-  return s.logs
-    .filter((l) => live.has(l.stayId))
-    .filter((l) => (l.status === "sent" && now - l.at >= AUTO_APPROVE_MS.photo) || (l.status === "going" && now - l.at >= AUTO_APPROVE_MS.host))
-    .map((l) => l.id);
+  return s.logs.filter((l) => live.has(l.stayId) && l.status === "going" && now - l.at >= ROUND_MS).map((l) => l.id);
 }
 
-/** Approve whatever is due (the guest app runs this every second or so). */
-export function runAutoApprove(): number {
+/** The round reaches whatever is due (the guest app runs this every second or so). */
+export function runRounds(): number {
   fresh();
   const now = resortNow();
-  const due = new Set(dueForAutoApprove(state, now));
+  const due = new Set(dueRounds(state, now));
   if (!due.size) return 0;
   commit({ ...state, logs: state.logs.map((l) => (due.has(l.id) ? { ...l, status: "grown", hostId: checkerOf(l.actionId), resolvedAt: now } : l)) });
   return due.size;
+}
+
+/** What the systems reported today, newest first: the reef team's live feed. */
+export function systemsToday(s: State, now: number) {
+  return s.logs
+    .filter((l) => dayKey(l.resolvedAt ?? l.at) === dayKey(now))
+    .sort((a, b) => (b.resolvedAt ?? b.at) - (a.resolvedAt ?? a.at))
+    .map((log) => ({ log, stay: s.stays.find((st) => st.id === log.stayId), action: ACTION_BY_ID[log.actionId], source: sourceOf(log.actionId, log.station) }))
+    .filter((x): x is { log: Log; stay: Stay; action: Action; source: string } => !!x.stay && !!x.action);
 }
 
 // ------------------------------------------------------------------ demo controls
@@ -629,7 +592,7 @@ export function nextSeaLife() {
   setSettings({ boost: state.settings.boost + next.left });
 }
 
-export function resetDemo() {
+export function resetDemo(at = Date.now()) {
   me = null;
   try {
     localStorage.removeItem(ME_KEY);
@@ -637,20 +600,29 @@ export function resetDemo() {
     // ignore
   }
   clearPhotos();
-  commit(seed(Date.now()));
+  commit(seed(at));
 }
 
 // ------------------------------------------------------------------ the studio
 
 /**
- * Set the studio up for a take: a fresh resort, mid-morning, nobody else acting and
- * nothing approving itself (the reef team's laptop does that, on camera). The phone
- * starts a new stay as soon as it sees the reset.
+ * Set the studio up for a take: a fresh resort, mid-morning, nobody else acting (so the
+ * week's count only moves when the guest on camera does something), and housekeeping's
+ * round reaching the guest's room a few seconds after they ask. The phone starts a new
+ * stay as soon as it sees the reset.
  */
 export function studioPrepare() {
-  resetDemo();
   const real = Date.now();
-  setSettings({ simulate: false, autoApprove: false, clockOffsetMs: atHour(real, 10) - real });
+  // the resort's week is seeded as of 10 am, so this morning has happened and nothing is
+  // in the future, whatever the real time is
+  const morning = atHour(real, 10);
+  resetDemo(morning);
+  setSettings({ simulate: false, autoSystems: true, clockOffsetMs: morning - real });
+}
+
+/** The guest on camera's villa is charged for something at a till: the lionfish at lunch. */
+export function studioTill(actionId = "lionfish"): Log | null {
+  return me ? systemReport(me, actionId) : null;
 }
 
 /**
@@ -672,11 +644,11 @@ export function studioHookGrow(): Stay | null {
 export function simulateOne(random: () => number = Math.random): Log | null {
   fresh();
   const now = resortNow();
-  const pending = state.logs.filter((l) => (l.status === "sent" || l.status === "going") && l.stayId !== me && !isLive(l.stayId));
-  if (pending.length > 5 || (pending.length > 0 && random() < 0.25)) {
-    const l = pending[Math.floor(random() * pending.length)];
-    approve(l.id, checkerOf(l.actionId, Math.floor(random() * 2)));
-    return state.logs.find((x) => x.id === l.id) ?? null;
+  // the round reaches a room that asked earlier
+  const waiting = state.logs.filter((l) => l.status === "going" && l.stayId !== me && !isLive(l.stayId));
+  if (waiting.length && random() < 0.3) {
+    const l = waiting[Math.floor(random() * waiting.length)];
+    return systemReport(l.stayId, l.actionId);
   }
   // other guests who have named their coral (a feed line needs a coral to have grown)
   const guests = state.stays.filter((s) => !s.live && !s.checkedOut && s.coralName);
@@ -687,14 +659,11 @@ export function simulateOne(random: () => number = Math.random): Log | null {
     const options = ACTIONS.filter((a) => fitsPace(a, stay.pace) && (!a.nesting || nesting));
     const a = options[Math.floor(random() * options.length)];
     if (state.logs.some((l) => l.stayId === stay.id && l.actionId === a.id && (a.once || dayKey(l.at) === dayKey(now)))) continue;
-    const checked = a.proof === "scan" || random() < 0.7;
+    if (a.proof === "system") return systemReport(stay.id, a.id);
     const log: Log = {
-      id: uid(), stayId: stay.id, actionId: a.id, at: now, growth: a.growth,
-      status: checked ? "grown" : a.proof === "photo" ? "sent" : "going",
-      photoId: a.proof === "photo" ? `sample:${a.id}` : undefined,
-      hostId: checked && a.proof !== "scan" ? checkerOf(a.id, Math.floor(random() * 2)) : undefined,
-      station: checked && a.proof === "scan" ? STATIONS[Math.floor(random() * STATIONS.length)].code : undefined,
-      resolvedAt: checked ? now : undefined,
+      id: uid(), stayId: stay.id, actionId: a.id, at: now, growth: a.growth, status: "grown", resolvedAt: now,
+      hostId: checkerOf(a.id),
+      station: a.proof === "scan" ? STATIONS[Math.floor(random() * STATIONS.length)].code : cardFor(a.id)?.code,
     };
     commit({ ...state, logs: [...state.logs, log] });
     return log;
@@ -717,7 +686,7 @@ export const partyOf = (s: State, partyId: string) => s.stays.filter((st) => st.
 
 export const stayByTag = (s: State, tag: number) => s.stays.find((st) => st.tag === tag);
 
-/** Verified actions across the resort this week (what brings the sea life back). */
+/** Counted good things across the resort this week (what brings the sea life back). */
 export function weekTotal(s: State, now: number): number {
   const week = grown(s).filter((l) => (l.resolvedAt ?? l.at) > now - 7 * DAY).length;
   return s.season.weekBase + week + s.settings.boost;
@@ -756,7 +725,7 @@ export function feed(s: State, count = 6) {
     .filter((l) => l.resolvedAt)
     .sort((a, b) => b.resolvedAt! - a.resolvedAt!)
     .slice(0, count)
-    .map((log) => ({ log, stay: s.stays.find((st) => st.id === log.stayId)!, action: ACTION_BY_ID[log.actionId] }))
+    .map((log) => ({ log, stay: s.stays.find((st) => st.id === log.stayId)!, action: ACTION_BY_ID[log.actionId], source: sourceOf(log.actionId, log.station) }))
     .filter((x) => x.stay?.coralName && x.action);
 }
 
@@ -785,16 +754,16 @@ export interface Suggestion {
 }
 
 const PRIORITY: Record<Pace, string[]> = {
-  easy: ["refill", "towels", "sunscreen", "plate", "market"],
-  some: ["nursery", "refill", "turtles", "sunscreen", "earth-lab", "towels", "sculptures", "plate", "market"],
-  all: ["beach-clean", "nursery", "mangroves", "turtles", "sculptures", "earth-lab", "refill", "sunscreen", "towels", "plate", "market"],
+  easy: ["refill", "towels", "sunscreen", "lionfish", "market"],
+  some: ["nursery", "refill", "towels", "turtles", "earth-lab", "sunscreen", "sculptures", "lionfish", "market"],
+  all: ["beach-clean", "nursery", "mangroves", "turtles", "sculptures", "earth-lab", "refill", "towels", "sunscreen", "lionfish", "market"],
 };
 
 /** Today's three for a guest, by pace and time of day, then everything else they could do. */
 export function todayFor(s: State, stay: Stay, now: number): { today: Suggestion[]; more: Suggestion[] } {
   const { hour } = resortClock(now);
   const nesting = s.settings.nesting || isNestingSeason(now);
-  const mine = s.logs.filter((l) => l.stayId === stay.id && l.status !== "not-today");
+  const mine = s.logs.filter((l) => l.stayId === stay.id);
   const logFor = (a: Action) =>
     mine.filter((l) => l.actionId === a.id && (dayKey(l.at) === dayKey(now) || (a.once && l.status === "grown"))).at(-1);
   const order = PRIORITY[stay.pace];

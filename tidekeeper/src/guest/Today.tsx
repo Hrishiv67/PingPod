@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { cardFor, stageOf, STAGES, stationByCode, type Action } from "../lib/actions.ts";
+import { cardFor, stageOf, STAGES, stationByCode, SYSTEMS, type Action } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { cancel, imGoing, pointsOf, todayFor, type Stay, type Suggestion } from "../lib/store.ts";
+import { askFor, cancel, pointsOf, todayFor, type State, type Stay, type Suggestion } from "../lib/store.ts";
 import { ACTION_PHOTO, PHOTOS } from "../lib/places.ts";
 import { Button, Icon, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
 import { iconOf, toneStyle } from "./look.ts";
-import { ProofSheet } from "./Proof.tsx";
 import { hostFirst, ScanSheet } from "./Scan.tsx";
 
 const READY = STAGES[STAGES.length - 1].at;
@@ -53,77 +52,68 @@ function Tile({ action }: { action: Action }) {
   );
 }
 
+/** How a thing was counted, said plainly: who or what knew. */
+export function countedLine(state: State, a: Action, log: { hostId?: string; station?: string }): string {
+  if (a.proof === "scan") {
+    const st = log.station ? stationByCode(log.station) : undefined;
+    return st ? `Refilled at ${st.name}` : "Counted at a water station";
+  }
+  if (a.proof === "card") return `${hostFirst(state, log.hostId ?? cardFor(a.id)?.hostId)} scanned you in`;
+  const sys = a.via ? SYSTEMS[a.via] : undefined;
+  const who = log.hostId ? state.hosts.find((h) => h.id === log.hostId)?.name.split(" ")[0] : undefined;
+  return `${sys?.counted ?? "Counted"}${who ? `, ${who}` : ""}`;
+}
+
 type Open = (a: Action) => void;
 
-function Card({ s, onPhoto, onScan }: { s: Suggestion; onPhoto: Open; onScan: Open }) {
+function Card({ s, onScan }: { s: Suggestion; onScan: Open }) {
   const { state } = useResort();
   const { action: a, log } = s;
   const card = cardFor(a.id);
   let act;
-  switch (log?.status) {
-    case "grown":
-      act = (
-        <span className="t-state is-grown">
-          <Icon name="check" size={18} /> Grew
-        </span>
-      );
-      break;
-    case "sent":
-      act = <span className="t-state is-wait">Checking</span>;
-      break;
-    case "going":
-      act = (
-        <span className="t-state is-wait">
-          {a.session ? "Going" : "Checking"}
-          <button type="button" className="t-x" onClick={() => cancel(log.id)} aria-label={`Take back ${a.title}`}>
-            <Icon name="close" size={16} />
-          </button>
-        </span>
-      );
-      break;
-    case "retake":
-      act = (
-        <Button kind="tone" onClick={() => onPhoto(a)}>
-          <Icon name="camera" size={18} /> Retake
-        </Button>
-      );
-      break;
-    default:
-      act =
-        a.proof === "photo" ? (
-          <Button kind="tone" onClick={() => onPhoto(a)}>
-            <Icon name="camera" size={18} /> Snap
-          </Button>
-        ) : a.proof === "scan" || card ? (
-          <Button kind="tone" onClick={() => onScan(a)}>
-            <Icon name="qr" size={18} /> {card ? "Scan card" : "Scan"}
-          </Button>
-        ) : (
-          <Button kind="tone" onClick={() => imGoing(a.id)}>
-            Keep them
-          </Button>
-        );
-  }
-  const checker = log?.status === "grown" && log.hostId ? state.hosts.find((h) => h.id === log.hostId) : undefined;
+  if (log?.status === "grown")
+    act = (
+      <span className="t-state is-grown">
+        <Icon name="check" size={18} /> Grew
+      </span>
+    );
+  else if (log?.status === "going")
+    act = (
+      <span className="t-state is-wait">
+        On the list
+        <button type="button" className="t-x" onClick={() => cancel(log.id)} aria-label={`Take back ${a.title}`}>
+          <Icon name="close" size={16} />
+        </button>
+      </span>
+    );
+  else if (a.proof === "scan" || a.proof === "card")
+    act = (
+      <Button kind="tone" onClick={() => onScan(a)}>
+        <Icon name="qr" size={18} /> {a.proof === "card" ? "Scan card" : "Scan"}
+      </Button>
+    );
+  else if (a.ask)
+    act = (
+      <Button kind="tone" onClick={() => askFor(a.id)}>
+        {a.ask}
+      </Button>
+    );
+  else act = <span className="t-state is-auto">Counts itself</span>;
   const line =
-    log?.status === "retake"
-      ? log.reason
-      : checker
-        ? `${checker.name.split(" ")[0]}${checker.id === "h-rooms" ? " from Housekeeping" : ""} checked`
-        : log?.status === "grown" && log.station && stationByCode(log.station)
-          ? `Refilled at ${stationByCode(log.station)!.name}`
-          : a.session
+    log?.status === "grown"
+      ? countedLine(state, a, log)
+      : log?.status === "going"
+        ? "Housekeeping counts it on this morning's round"
+        : a.session
           ? `${s.note}${card ? ` · with ${hostFirst(state, card.hostId)}` : ""}`
-          : log?.status === "going"
-            ? `${a.by} checks`
-            : a.how;
+          : a.how;
   const done = log?.status === "grown";
   return (
     <li className={`t-card${done ? " is-done" : ""}`} style={toneStyle(a)}>
       <Tile action={a} />
       <div className="t-text">
         <p className="t-title">{a.title}</p>
-        <p className={`t-line${log?.status === "retake" ? " is-retake" : ""}`}>
+        <p className="t-line">
           <span className="t-plus" aria-label={`grows it ${a.growth}`}>
             +{a.growth}
           </span>
@@ -135,11 +125,11 @@ function Card({ s, onPhoto, onScan }: { s: Suggestion; onPhoto: Open; onScan: Op
   );
 }
 
-export function Cards({ list, onPhoto, onScan }: { list: Suggestion[]; onPhoto: Open; onScan: Open }) {
+export function Cards({ list, onScan }: { list: Suggestion[]; onScan: Open }) {
   return (
     <ul className="t-cards">
       {list.map((s) => (
-        <Card key={s.action.id} s={s} onPhoto={onPhoto} onScan={onScan} />
+        <Card key={s.action.id} s={s} onScan={onScan} />
       ))}
     </ul>
   );
@@ -150,12 +140,10 @@ export function Today({ stay }: { stay: Stay }) {
   const { state } = useResort();
   const now = useNow();
   const { today, more } = todayFor(state, stay, now);
-  const [photo, setPhoto] = useState<Action | null>(null);
   // the scan sheet: open for a water station (action null) or an outing's card
   const [scan, setScan] = useState<{ action: Action | null } | null>(null);
   const openScan = (a: Action) => setScan({ action: a.proof === "scan" ? null : a });
   const [showMore, setShowMore] = useState(false);
-  const photoLog = photo ? [...today, ...more].find((s) => s.action.id === photo.id)?.log : undefined;
   const done = today.filter((s) => s.log?.status === "grown").length;
   const fromMore = (open: () => void) => {
     setShowMore(false);
@@ -174,15 +162,14 @@ export function Today({ stay }: { stay: Stay }) {
             {done} of {today.length} done
           </span>
         </div>
-        <Cards list={today} onPhoto={setPhoto} onScan={openScan} />
+        <Cards list={today} onScan={openScan} />
         <Button kind="secondary" wide className="t-more" onClick={() => setShowMore(true)}>
           More things to do
         </Button>
       </section>
       <Sheet open={showMore} onClose={() => setShowMore(false)} title="More things to do" tall>
-        <Cards list={more} onPhoto={(a) => fromMore(() => setPhoto(a))} onScan={(a) => fromMore(() => openScan(a))} />
+        <Cards list={more} onScan={(a) => fromMore(() => openScan(a))} />
       </Sheet>
-      <ProofSheet action={photo} log={photoLog} onClose={() => setPhoto(null)} />
       <ScanSheet open={!!scan} action={scan?.action} onClose={() => setScan(null)} />
     </main>
   );
