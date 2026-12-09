@@ -133,6 +133,9 @@ export function Lobby() {
     return src;
   };
 
+  // a public screen names corals, never guests: "Refilled a bottle", not "Ana refilled a bottle"
+  const did = (done: string) => done.charAt(0).toUpperCase() + done.slice(1);
+
   // a coral just grew: cut to it
   const newest = latest[0]?.log.id;
   const seen = useRef<string | undefined>(newest);
@@ -142,7 +145,7 @@ export function Lobby() {
     // the first load of the shared reef, or the year playing out: the feed updates, quietly
     if (!loaded.current || lapsing.current) return;
     const { stay, action, log } = latest[0];
-    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${stay.first} ${action.done} · ${credit(log)}`, id: Date.now() });
+    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${did(action.done)} · ${credit(log)}`, id: Date.now() });
   }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // sea life came back: go and meet it
@@ -215,6 +218,7 @@ export function Lobby() {
 
       {cap && (
         <div className="lobby-moment lobby-lapse" role="status">
+          <p className="lobby-lapse-tag">A pilot year, simulated</p>
           <p className="lobby-moment-title">{cap.month}</p>
           <p className="lobby-moment-line">
             <span className="num">{cap.planted}</span> corals planted on the reef this year
@@ -275,7 +279,7 @@ export function Lobby() {
               <li key={log.id}>
                 <span className="lobby-who">{stay.coralName} grew</span>
                 <span className="lobby-what">
-                  {stay.first} {action.done}
+                  {did(action.done)}
                   {" · "}
                   {credit(log)} · {ago(log.resolvedAt ?? log.at, now)}
                 </span>

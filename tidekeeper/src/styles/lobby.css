@@ -244,6 +244,20 @@
   animation: lobby-lapse 600ms var(--ease) both;
 }
 
+/* the build is a picture of the plan, not a record: it says so */
+.lobby-lapse-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(0.8rem, 0.95vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 @keyframes lobby-lapse {
   from {
     opacity: 0;

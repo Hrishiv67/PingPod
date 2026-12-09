@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import "../styles/studio.css";
-import { BEATS, SECTIONS, SHOWS, spoken, words, type Beat, type Card } from "./beats.ts";
+import { BEATS, beatSecs, SECTIONS, SHOWS, spoken, type Beat, type Card } from "./beats.ts";
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
 import { nextSeaLife, studioHookGrow, studioPrepare, setWeekTotal, weekTotal, WEEK_PRESETS, resortNow } from "../lib/store.ts";
@@ -288,8 +288,9 @@ export function Studio() {
   const { state } = useResort();
   const week = unlocksFor(weekTotal(state, resortNow(state)));
 
-  const elapsed = BEATS.slice(0, i).reduce((s, b) => s + words(b.say), 0);
-  const total = BEATS.reduce((s, b) => s + words(b.say), 0);
+  // the words at a speaking pace, or the time the screen needs (taps, scans, the build), whichever is longer
+  const elapsed = BEATS.slice(0, i).reduce((s, b) => s + beatSecs(b, WPM), 0);
+  const total = BEATS.reduce((s, b) => s + beatSecs(b, WPM), 0);
   const recording = rec === "on" || rec === "paused";
   const showName = name.trim() || "[Your name]";
 
@@ -354,7 +355,7 @@ export function Studio() {
           <div className="st-where">
             <span className="st-where-sec">{SECTIONS[beat.section]}</span>
             <span className="st-where-n">
-              {i + 1} of {BEATS.length} · {clock((elapsed / WPM) * 60)} of {clock((total / WPM) * 60)}
+              {i + 1} of {BEATS.length} · {clock(elapsed)} of {clock(total)}
             </span>
           </div>
           <button type="button" className="st-btn is-next" onClick={() => go(i + 1)} disabled={i === BEATS.length - 1} aria-label="Next step">
@@ -565,8 +566,9 @@ function CardBody({ card, name }: { card: Card; name: string }) {
           <p className="stc-disclaimer">DECA × EHL Hospitality Sustainability Innovation Challenge · A student concept, not affiliated with Six Senses or IHG</p>
           <div className="stc-sources">
             <p>
-              <b>Sources</b> Six Senses · NOAA Fisheries, staghorn coral · IUCN Red List · Spalding et al., Marine Policy 2017 · Hawaii Act 104 (2018) · Booking.com
-              Sustainable Travel Report 2023 · EU Directive 2024/825 · AHLA, January 2025 · IW:LEARN, Caribbean coral restoration · Ocean Spirits, Grenada
+              <b>Sources</b> Six Senses, Regenerative Impact Fund · NOAA Fisheries, staghorn coral · IUCN Red List · GCRMN, Caribbean coral reefs 1970–2024 · Spalding et
+              al., Marine Policy 2017 · Booking.com Sustainable Travel Research 2025 · EU Directive 2024/825 · UK DMCC Act 2024 · EHL Hospitality Outlook 2026 · AHLA,
+              March 2026 · Goldstein, Cialdini &amp; Griskevicius 2008 · Reef Rescue Network and Grenada Coral Reef Foundation
             </p>
             <p>
               <b>Photos</b> Wikimedia Commons: Stefan und Bille (CC BY-SA 3.0), NOAA (public domain) and others. The reef is drawn live in the browser.

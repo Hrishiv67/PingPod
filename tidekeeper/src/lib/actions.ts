@@ -49,7 +49,7 @@ export interface Action {
 export const ACTIONS: Action[] = [
   { id: "refill", title: "Refill your bottle", proof: "scan", growth: 1, pace: "easy", best: [7, 18], how: "Scan the code on any water station", done: "refilled a bottle" },
   { id: "towels", title: "Keep your towels another day", proof: "system", via: "rooms", ask: "Keep them", growth: 1, pace: "easy", best: [6, 12], how: "Counted on housekeeping's round", done: "kept their towels" },
-  { id: "sunscreen", title: "Switch to reef-safe sunscreen", proof: "system", via: "dive", growth: 1, pace: "easy", best: [8, 15], once: true, how: "Free at the dive shop, signed to your villa", where: "The dive shop", done: "switched to reef-safe sunscreen" },
+  { id: "sunscreen", title: "Switch to mineral sunscreen", proof: "system", via: "dive", growth: 1, pace: "easy", best: [8, 15], once: true, how: "Oxybenzone-free, from the dive shop, signed to your villa", where: "The dive shop", done: "switched to mineral sunscreen" },
   { id: "lionfish", title: "Order the lionfish", proof: "system", via: "dining", growth: 1, pace: "easy", best: [12, 22], how: "An invasive fish that eats young reef fish. Counted from your bill", done: "ordered the lionfish" },
   { id: "market", title: "Buy from Grenadian makers", proof: "system", via: "boutique", growth: 1, pace: "some", best: [8, 18], how: "The makers' table in the boutique, counted at the till", where: "The boutique", done: "bought from Grenadian makers" },
   { id: "nursery", title: "Snorkel the coral nursery", proof: "card", by: "Reef Host", growth: 2, pace: "some", best: [6, 9.5], session: "9:00", where: "La Sagesse bay", once: true, done: "snorkelled the coral nursery" },

@@ -301,7 +301,7 @@ function Impact({ state, now }: { state: State; now: number }) {
         <ul className="staff-plain">
           <li>A web page. Guests scan the card in their room.</li>
           <li>Nothing to approve. Every good thing counts itself: a station code, a host's card, housekeeping's round or the till.</li>
-          <li>One staghorn fragment per guest, on coral trees in La Sagesse bay, kept by the marine team.</li>
+          <li>One staghorn fragment per stay that takes part, on a licensed partner's coral trees in La Sagesse bay, paid for by the Regenerative Impact Fund.</li>
           <li>One screen in the lobby.</li>
         </ul>
       </section>
@@ -436,8 +436,8 @@ function Program() {
         <div>
           <h1 className="staff-title">The program</h1>
           <p className="staff-lede">
-            Every guest grows a real staghorn fragment on a coral tree in La Sagesse bay. Their habits and outings, checked by the reef team, grow
-            it. When it's ready, the marine team plants it on the reef.
+            Every guest grows a real staghorn fragment on a partner's coral tree in La Sagesse bay. Their habits and outings, counted by systems
+            the resort already runs, grow it. When it's ready, the marine team plants it on the reef.
           </p>
         </div>
         <Photo name="nursery" className="program-photo" />
@@ -490,11 +490,11 @@ function Program() {
           How it stays honest
         </h2>
         <ul className="staff-plain">
-          <li>A fragment needs months on the tree. The marine team plants a guest's coral when it's big enough, then sends them its photo.</li>
+          <li>A fragment needs months on the tree. The marine team plants a guest's coral when it's big enough, then sends them its photo. If it dies, the guest is told and another is planted; survival is published.</li>
           <li>The fish on screen show the week's shared goal, not a fish count.</li>
           <li>
             Nobody just taps "done", and nobody approves anything. Refills are scanned at the water station, outings with the host's card, towels on
-            housekeeping's round, and a reef-safe sunscreen or lionfish dinner at the till.
+            housekeeping's round, and mineral sunscreen or a lionfish dinner at the till.
           </li>
           <li>What it takes: four station stickers, six host cards, one lobby screen and a web app. No download, and it runs on the Earth Lab team that's already there.</li>
           <li>Pilot for a year and measure refills, towel reuse, how many guests join, and how many come back direct to see their coral.</li>

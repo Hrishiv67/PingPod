@@ -85,14 +85,14 @@ export function Dive({ onDone }: { onDone: () => void }) {
 }
 
 const HOW: { icon: IconName; tone: string; title: string; line: string }[] = [
-  { icon: "coral", tone: "var(--coral)", title: "It's a real coral", line: "A piece of staghorn coral, growing on a coral tree in the nursery in La Sagesse bay." },
+  { icon: "coral", tone: "var(--coral)", title: "It's a real coral", line: "A piece of staghorn coral on a coral tree in La Sagesse bay, grown with a licensed Grenadian partner." },
   {
     icon: "sparkle",
     tone: "var(--gold)",
     title: "Do good things here, and it grows",
     line: "Refill your bottle, keep your towels, snorkel with the marine team. Everything the resort does together brings fish and turtles back too.",
   },
-  { icon: "turtle", tone: "var(--cyan)", title: "Then it goes on the reef", line: "When it's big enough, the marine team plants it on the reef. Come back and dive to see it." },
+  { icon: "turtle", tone: "var(--cyan)", title: "Then it goes on the reef", line: "When it's big enough, it's planted on the reef. If it doesn't make it, we'll tell you, and plant another." },
 ];
 
 /** How it works, in three cards: swipe or tap through. */

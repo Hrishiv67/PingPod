@@ -1,232 +1,258 @@
 # Tidekeeper: video script
 
-DECA × EHL Hospitality Sustainability Innovation Challenge. Solo video, **3 to 5 minutes**, due **December 11, 2026**.
+DECA × EHL Hospitality Sustainability Innovation Challenge. Solo video, **3 to 5 minutes** (anything past 5:00 isn't judged), due **December 11, 2026, 11:59 pm ET**.
 
-- **Target length:** 4:30. Never over 5:00.
-- **Narration:** about 660 words. At an easy 150 words a minute that's 4:25, with a few seconds of demo sound in between.
-- **Order the rules ask for:** Introduction → Concept → Presentation.
+- **Run time:** about 4:36 at an easy 155 words a minute, counting the seconds the phone, laptop and lobby need. Read with energy and it lands nearer 4:25.
+- **Narration:** 673 words in 28 steps. The studio shows the script in a column beside the stage, a step at a time, with the time so far.
+- **Order:** the five 15-point rubric rows, announced out loud as *First, Second, Third, Fourth, Fifth*, so a judge can tick each one.
 
-Read the narration out loud once with a timer before recording. If it runs over 4:40, cut the lines marked *(trim)* first.
-
-**Record it all on one computer.** Open **https://tidekeeper-gamma.vercel.app/studio** in Chrome or Edge. The studio is one 1920×1080 stage. It holds the guest's phone, the reef team's laptop and the lobby screen, all running the real app, and shows every stat and title card over the live reef. Step through the narration with the arrow keys and the screens move into place for each line. A prompter under the stage shows what to say and what to click, and the **Record** button films just the stage, with your voice. See [Recording in the studio](#recording-in-the-studio).
+**Record it all on one computer:** open **https://tidekeeper-gamma.vercel.app/studio** in Chrome or Edge. See [Recording in the studio](#recording-in-the-studio).
 
 ---
 
-## How the video maps to the 100 points
+## How the video earns the 100 points
 
-| Time | Section | Rubric row it earns | Points |
+| Rubric row | Pts | Steps | The line that ticks it |
 | --- | --- | --- | --- |
-| 0:00–0:20 | Hook: one refill grows a coral | Creativity | 5 |
-| 0:20–0:55 | Six Senses, La Sagesse and its guest | Brand and guest | 15 |
-| 0:55–1:35 | The reef off the beach | Environmental issues | 15 |
-| 1:35–2:10 | Three trends | Industry trends | 15 |
-| 2:10–3:45 | Tidekeeper, live | Concept and objective (15), brand fit and participation (5), delivery design (5) | 25 |
-| 3:45–4:10 | Guests, staff, Grenada | Stakeholder impact | 15 |
-| 4:10–4:30 | What it takes; the close | Feasibility, overall | 5 + 5 |
-| Throughout | A source on every stat card; credits on the end card | Research | 5 |
+| Brand and guest profile | 15 | 3–4 | "Six Senses, IHG's wellness and sustainability brand, helps people reconnect with the world around them… Its guests: well-travelled couples and families from the US and UK, here for wellness." |
+| Environmental issues in hospitality and tourism | 15 | 5–8 | "Plastic bottles, daily laundry, sunscreen chemicals, reef fish on the menu… Caribbean coral cover has nearly halved since 1980." |
+| Current issues and trends in hotels | 15 | 9–13 | 93% want to travel sustainably; the EU and UK now punish unproven green claims; EHL's own *net positive*; staff shortages; direct booking. "So the idea has to: prove it, add zero work, bring guests back direct." |
+| The experience and its objective | 15 | 14–21 | "Its objective: raise awareness… involve every guest… change behaviour", then the whole guest journey, live. |
+| Impact on stakeholders | 15 | 22–24 | Guests, employees, Grenada, each named. |
+| Research | 5 | throughout | Every number is said with its source (NOAA, GCRMN, Booking.com, AHLA, EHL); the full list is on the end card. |
+| Creative and innovative | 5 | 1, 18, 19, 21 | The live lobby reef, the eagle ray coming back, the year building, and "You can't buy this coral. You earn it." |
+| Authentic to the brand; encourages participation | 5 | 3, 15, 24 | Earth Lab, GEMs, the Regenerative Impact Fund; every guest takes part from check-in. |
+| Delivery design and feasibility | 5 | 25–26 | An owner, what it takes, and three year-one targets. |
+| Overall impression | 5 | 1, 27 | The hook, the demo, and Mango at the end. |
 
 ---
 
 ## The narration
 
-Stage directions are in *[brackets]*. **Bold** words are the ones to lean on.
+**Bold** words are the ones to land. *Do* is what to click while you say it. Times are where each step starts.
 
-### 1. Hook (0:00–0:20)
+### 1. Hook and title
 
-*[Studio step 1: the lobby screen. Press **G** as you say "refills a water bottle": a guest refills at the pool, and the lobby cuts to their coral, "… grew".]*
+**1** · 0:00 · The lobby screen
 
-> This is what happens at Six Senses La Sagesse when a guest refills a water bottle. One scan, and a coral they named grows a little. And the whole resort **sees it**.
+> Ninety-seven percent of the Caribbean's staghorn coral: **gone**. Now watch. A guest at Six Senses La Sagesse refills a water bottle… and the coral they named **grows**, right on the lobby screen.
 
-### 2. Brand and guest (0:20–0:55)
+*Do:* Press G as you say “refills a water bottle”. A guest refills at the pool, and the lobby cuts to their coral. Key: **G**.
 
-*[Steps 2–5: the title card with your name, the La Sagesse photo, the 0.5% card, "The gap".]*
+**2** · 0:13 · Title: Tidekeeper, your name
 
-> I'm [Your name], and this is **Tidekeeper**.
->
-> La Sagesse opened in 2024 as Six Senses' **first resort in the Caribbean**, on a quiet bay in Grenada. People choose Six Senses for wellness, and for a brand that acts on sustainability. Every resort has an Earth Lab, where guests make things from what would be thrown away. And half a percent of every resort's revenue goes to its Regenerative Impact Fund.
->
-> But a guest only sees the hour they spent in Earth Lab. They never see what all of it **adds up to**. That's the gap.
+> I'm [Your name], and this is **Tidekeeper**: where every good choice grows back the reef you came to see.
 
-### 3. The environmental issue (0:55–1:35)
+### 2. The brand and its guests
 
-*[Step 6: the live reef. Drag it around; click a fish or coral to name it. Steps 7–8: the ~97% and 2024 cards, sources on them. Step 9: the nursery photo. Step 10: the four habits.]*
+**3** · 0:20 · Photo: **Six Senses La Sagesse**, Grenada · the brand's first in the Caribbean
 
-> The reef right off La Sagesse is why that matters. Staghorn coral is one of the Caribbean's great reef builders, and it has lost about **97 percent** of its population since the 1980s. In 2024 it was listed as **Critically Endangered**.
->
-> Grenada is fighting back. Its coral nurseries grow staghorn fragments on underwater "trees", then plant them on storm rubble, where they grow into thickets that shelter fish.
->
-> Meanwhile, everyday resort habits land in that same water: plastic bottles, daily laundry, the wrong sunscreen, food waste. Guests want to help. They just can't see how their small choices **connect to the reef**.
+> First, **the brand**. Six Senses, IHG's wellness and sustainability brand, helps people **reconnect** with the world around them, with an Earth Lab at every resort. La Sagesse is its **first in the Caribbean**.
 
-### 4. Industry trends (1:35–2:10)
+**4** · 0:33 · **Who stays here**: Well-travelled couples and families · Mostly from the US and UK · Here for wellness
 
-*[Steps 11–14: three stat cards, one per trend, each with its source, then "So the answer is".]*
+> Its **guests**: well-travelled couples and families from the US and UK, here for wellness. No one wants a lecture on holiday, and Earth Lab never shows them **their own** impact.
 
-> Three trends point the same way.
->
-> One: **76 percent** of travellers say they want to travel more sustainably, according to Booking.com. But almost half think it costs too much, and they've learned to doubt claims they can't check.
->
-> Two: travellers trust each other. In one study, 60 percent were most influenced by other travellers' content. Brand photos? **19 percent**.
->
-> Three: **71 percent** of customers expect personal experiences, McKinsey found. And every hotel wants more guests booking direct.
->
-> So the answer is: **proof instead of claims**, something personal guests want to share, and a reason to come back direct.
+### 3. Sustainability issues in hospitality and tourism
 
-### 5. The concept, live (2:10–3:45)
+**5** · 0:44 · **What a resort puts into the bay**: Plastic bottles · Daily laundry · Sunscreen chemicals · Reef fish on the menu
 
-*[Step 15: the objective card. Arriving at it starts a fresh guest on the phone. Let the app's motion breathe between lines.]*
+> Second, **the environmental issue**. Resorts lean on what they love: plastic bottles, daily laundry, sunscreen chemicals, reef fish on the menu. On an island, it all reaches **the reef**.
 
-> Here's Tidekeeper. **The objective**: turn each guest's everyday choices into a coral they watch grow, and a reef the whole resort builds together, checked by real staff so it stays honest.
+**6** · 0:55 · **97%** of Caribbean staghorn coral lost since the 1980s
 
-*[Step 16: the phone. Dive in → What is it? → Next… → name your coral (type Mango) → colour → Next → Some → Start.]*
+> That's NOAA's number, lost to disease and now **heat**. Caribbean coral cover has nearly **halved** since 1980. Staghorn is **Critically Endangered**.
 
-> At check-in, the room card opens it in the browser. **No download.** You get a real staghorn fragment on the nursery tree, and you name it. This is Mango.
+**7** · 1:04 · **$36bn** a year: what coral reefs are worth to tourism
 
-*[Step 17: Today, three cards.]*
+> That's a **business risk**: reefs bring tourism **36 billion dollars a year**. No reef, fewer reasons to come.
 
-> Each day, Today offers three easy things, at the pace you choose.
+**8** · 1:11 · Photo: **Grenada grows it back**, On underwater coral trees, then out onto the reef
 
-*[Step 18: Scan → Open camera. The phone films the POOL sticker and reads it. Grows.]*
+> The hope? Grenada already grows staghorn on underwater **coral trees** and plants it back out. What it needs is **funding, and people**.
 
-> A refill: scan the code at any water station. Being there is the proof.
+### 4. Issues and trends in hotels
 
-*[Step 19: phone and laptop side by side. Snap on the sunscreen card → Take photo: hold a sunscreen bottle up to your webcam (or Use the sample photo) → "Bright, sharp and new" → Send. On the laptop, Approve. The phone: "Mango grew!"]*
+**9** · 1:19 · **93%** of travellers want to travel more sustainably
 
-> Things nobody else can see, like reef-safe sunscreen, get a photo. The phone checks it first. Too dark, blurry, or sent before, and it asks for another. Then Kerry-Ann on the reef team **approves it in two taps**.
+> Third, **what's changing in hotels**. Booking.com's 2025 survey: **93 percent** of travellers want to travel more sustainably, but they're tired of green claims **they can't check**.
 
-*[Step 20: the lobby with the phone in the corner. Scan card on Make something at Earth Lab → Open camera. It grows, "3 of 3 done", and the eagle ray comes back on both screens.]*
+**10** · 1:29 · **Sept 2026** The EU bans green claims a business can't prove
 
-> Outings are confirmed by scanning the host's card, so the coral grows, and Nadine gets the credit. And every good thing, from every guest, brings more fish to the live reef in the lobby. That was the third today... and the **spotted eagle ray** is back.
+> Since September, the EU bans green claims a business **can't prove**; the UK can fine them. **Show, don't tell.**
 
-*[Step 21: the lobby plays the year's build by itself: January rubble to today's thicket. **L** plays it again.]*
+**11** · 1:37 · EHL Hospitality Outlook 2026: **From net zero to net positive.**
 
-> Over the year, guests' corals fill a restoration site. Storm rubble in January. A thicket today. **186 corals** and counting.
+> EHL's own Outlook names the next shift: from net zero to **net positive**. Not just less harm: **giving back**.
 
-*[Step 22: the phone. My stay → Check out → Follow your coral: the after-stay page.]*
+**12** · 1:44 · **Over half** of US hotels are still short-staffed
 
-> When you leave, your coral stays on the tree until it's big enough. Then the marine team plants it and sends you its photo. Want to see it on the reef? You **book direct**.
+> Meanwhile, over half of US hotels are **still short-staffed**, says AHLA: nothing new can land on the team. And every hotel wants **direct** bookings.
 
-### 6. Stakeholders (3:45–4:10)
+**13** · 1:53 · **So the idea has to**: Prove it · Add zero work · Bring guests back direct
 
-*[Step 23: "Who it helps". Step 24: the laptop's Who it helps tab, hosts by name. Step 25: the St George's market photo.]*
+> So the idea has to do three things: **prove it**, add **zero work**, and bring guests **back direct**.
 
-> **Guests** get something meaningful to do every day, proof that it mattered, and a reason to come back.
->
-> **Staff** get named credit, on the lobby screen, for the dive they led or the towels they saw hung up. A photo takes two taps to check, and fewer towel loads means less work.
->
-> And **Grenada** gains the most. The pilot directs part of the existing fund to the island's coral nurseries and turtle monitoring, and sends guests to local makers at St George's market.
+### 5. The experience and its objective
 
-### 7. Feasibility and close (4:10–4:30)
+**14** · 2:00 · The objective: **Raise awareness. Involve every guest. Change behaviour.**
 
-*[Step 26: "What it takes". Step 27: back to the phone and Mango's page.]*
+> Fourth, **the experience**: Tidekeeper. Its objective: **raise awareness**, with a lobby reef of every guest's impact; **involve every guest**, who each name a real coral; **change behaviour**, as good choices grow it. Watch.
 
-> It could start next month: a web app, four water-station stickers, six host cards and one lobby screen, run by the Earth Lab team that's already there. Pilot it for a year, and measure refills, towel reuse, how many guests join, and how many book direct to come back.
->
-> And Mango? Still on the nursery tree. They'll send me a photo when it's planted.
+*Do:* Arriving here starts a fresh guest on the phone, ready for check-in.
 
-*[Step 28: the end card. "A student concept. Not affiliated with or endorsed by Six Senses or IHG." Sources and photo credits. Hold 4 seconds.]*
+**15** · 2:13 · The phone: “No app. No download. Name your coral.”
 
-**Lines to trim first if long** *(trim)*: "where guests make things from what would be thrown away" (2); "But almost half think it costs too much" (4); "at the pace you choose" (5); "and sends guests to local makers at St George's market" (6).
+> At check-in, your GEM hands you a card. **No app, no download.** Taking part earns a real fragment on a partner's coral tree in the bay. You name it. Mine's **Mango**.
+
+*Do:* Dive in → What is it? → Next… → Name your coral → type Mango, pick a colour → Next → Some → Start.
+
+**16** · 2:29 · The phone: “A few easy things a day.”
+
+> Each day, a few easy things. I refill at the pool and scan the station. Being there **is the proof**… and Mango grows!
+
+*Do:* Scan → Open camera. The phone films the POOL sticker and reads it. (The eagle ray is now three good things away.)
+
+**17** · 2:39 · Phone and laptop: “Counted by what the resort already runs”
+
+> Keep your towels: housekeeping's round counts it. Order the invasive lionfish: the bill counts it. Every line here comes from a system the resort **already runs**. **Zero extra work.**
+
+*Do:* Phone: Keep your towels → Keep them. About 4 seconds later the round reaches the room: it grows, and the laptop shows Housekeeping.
+
+**18** · 2:51 · Lobby, phone in the corner
+
+> Outings count with the host's card. Every good thing from every guest brings life back to the lobby reef, because **guests copy guests**. That's my third… and look! The **eagle ray** is back!
+
+*Do:* Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the ray comes back on both screens. Key: **R**.
+
+**19** · 3:06 · The lobby screen
+
+> Zoom out to a pilot year, simulated and sped up: guests' corals planted on a real restoration site. Rubble… becomes a **thicket**.
+
+*Do:* The build plays by itself, about 11 seconds. Press L to play it again. Key: **L**.
+
+**20** · 3:18 · The phone: “Planted when it's ready. Come back to see it.”
+
+> When I leave, Mango stays on the tree till it's strong, then it's planted: I get a photo, or an honest update. To see it? I **book direct**.
+
+*Do:* My stay → Check out → Follow Mango.
+
+**21** · 3:29 · What's new: **You can't buy this coral. You earn it.**
+
+> What's new? Other resorts **sell** you a coral. Here, you can't buy one: you **earn** it, and the resort's own systems **prove** every choice.
+
+### 6. Impact on stakeholders
+
+**22** · 3:38 · **Who wins**: Guests · Employees · Grenada
+
+> Fifth, **the impact**. **Guests** get something meaningful every day, proof it mattered, and a story to share.
+
+**23** · 3:45 · The laptop: “Named credit. No new task.”
+
+> **Employees** get named credit on the lobby screen for their rounds and outings. No new task, and fewer loads for a **stretched** team.
+
+**24** · 3:54 · Photo: **Grenada**, Paid nurseries · local makers · more fish
+
+> And **Grenada**: the **Regenerative Impact Fund**, half a percent of revenue, pays local nurseries for every coral, guests buy from local makers, and a healthier reef means **more fish for fishers**.
+
+### 7. Feasibility
+
+**25** · 4:06 · **What it takes**: One web page · 4 stickers, 6 host cards · One lobby screen
+
+> It's **ready to pilot**, owned by the Sustainability Manager: one web page, four stickers, six host cards and a screen.
+
+**26** · 4:13 · **Year one**: Half of stays take part · 7 in 10 corals alive · More guests rebook direct
+
+> Year-one targets: half of stays taking part, seven in ten corals alive after a year, and more guests **rebooking direct**.
+
+**27** · 4:21 · The phone: “Still growing. Photo on the way.”
+
+> And Mango? Still growing. Most guests leave with photos. Tidekeeper guests leave something **alive**, and a reason to come back. **Every good choice grows back the reef.** Thank you!
+
+**28** · 4:32 · End card: disclaimer, sources, photo credits
+
+> (Smile. Hold for 4 seconds, then stop.)
+
+*Ends about 4:36 at 155 words a minute, counting the time the screens need. 673 words.*
 
 ---
 
-## Stat cards (on screen, with sources)
+## Why every claim holds up
 
-Keep each card to one number, one line and one source. Show each for at least 3 seconds.
+The judges include sustainability experts, so the script never claims more than it can show.
 
-| Card | Number | Line | Source |
-| --- | --- | --- | --- |
-| Reef | ~97% | of staghorn coral lost since the 1980s | NOAA Fisheries |
-| Reef | 2024 | staghorn and elkhorn listed Critically Endangered | IUCN Red List, Nov 2024 |
-| Reef | 15 cm a year | how fast Grenada's nursery fragments grow | IW:LEARN |
-| Trend | 76% | of travellers want to travel more sustainably | Booking.com Sustainable Travel Report 2023 (33,000+ travellers) |
-| Trend | 49% | think sustainable options cost too much | Booking.com, 2023 |
-| Trend | 60% vs 19% | most influenced by travellers' own content vs brand photos | Stackla consumer study, 2019 |
-| Trend | 71% | expect personalisation (76% are frustrated without it) | McKinsey, *The value of getting personalization right* |
-| Brand | 0.5% | of each resort's revenue to its Regenerative Impact Fund | Six Senses |
-| Brand | 2024 | La Sagesse opens, Six Senses' first Caribbean resort | Six Senses press release |
+- **Guests don't make coral grow; they earn it.** On screen, Mango grows with every good choice. In the sea, each stay that takes part earns a real fragment on a licensed partner's coral tree, paid for by the resort's Regenerative Impact Fund. It's planted when it's strong, months later, and the guest gets a photo, or an honest update if it doesn't survive.
+- **The year build is labelled.** The lobby says *A pilot year, simulated* while it plays, and the script says "simulated and sped up".
+- **Nothing is approved by hand, and nothing is taken on trust.** Refills are scanned at the station, outings with the host's card, towels on housekeeping's round, sunscreen and lionfish at the till.
+- **Privacy.** The lobby screen names corals, never guests.
+- **Towels don't cost housekeepers hours.** Rooms are still cleaned; it's fewer loads for a team that's short-staffed, and housekeepers get named credit.
+- **The targets are honest.** About seven in ten transplanted corals survive their first year in published studies, so the target is seven in ten, published either way.
 
-### Sources (also the end card)
+## Sources
 
-- NOAA Fisheries, Staghorn coral: https://www.fisheries.noaa.gov/species/staghorn-coral
-- IUCN, "Over 40% of coral species face extinction" (2024): https://iucn.org/press-release/202411/over-40-coral-species-face-extinction-iucn-red-list
-- IW:LEARN, Propagating hope for Caribbean coral reef restoration: https://news.iwlearn.net/propagating-hope-for-caribbean-coral-reef-restoration
-- PADI, Reef restoration in Grenada: https://www.padi.com/au/en/blog/reef-restoration-grenada-orai
-- Booking.com, Sustainable Travel Report 2023: https://news.booking.com/cost-vs-conscience-bookingcom-delves-into-the-dilemma-dividing-sustainable-travel-in-2023-/
-- Stackla 2019 study, as published by Nosto: https://nosto.com/wp-content/uploads/2019/03/Travel-Ebook-Digital-US_FINAL.pdf
-- McKinsey, The value of getting personalization right, or wrong, is multiplying: https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/the-value-of-getting-personalization-right-or-wrong-is-multiplying
-- Six Senses, Sustainability (Earth Lab, Regenerative Impact Fund): https://www.sixsenses.com/en/sustainability/
-- Six Senses, La Sagesse opening: https://www.sixsenses.com/en/corporate/media-center/press-releases/2024/six-senses-la-sagesse-opening/
-- Ocean Spirits (Grenada's turtle monitoring): https://puregrenada.com/ocean-spirits
-- Photos: Wikimedia Commons, credited in the app under Staff → Program.
+Said aloud in the video and listed on the end card.
 
-The 76% is stated intent in a survey, so the script says "say they want to". The Six Senses figures are company-reported.
+| Claim | Source |
+| --- | --- |
+| Six Senses: IHG's wellness brand, Earth Lab at every resort, the Regenerative Impact Fund (0.5% of revenue, renamed 2025) | [Six Senses, "The ripple effect"](https://www.sixsenses.com/en/corporate/news/ripple-effect) · [La Sagesse sustainability](https://www.sixsenses.com/en/hotels-resorts/the-americas/grenada/la-sagesse/sustainability) |
+| La Sagesse: opened 2024, the brand's first Caribbean resort | [Six Senses press release](https://www.sixsenses.com/en/corporate/media-center/press-releases/2023/six-senses-la-sagesse-opening-april-2024) |
+| Staghorn: about 97% lost since the 1980s, mostly to disease | [NOAA Fisheries](https://www.fisheries.noaa.gov/species/staghorn-coral) |
+| Staghorn is Critically Endangered (reassessed 2024) | [IUCN Red List](https://iucn.org/press-release/202411/over-40-coral-species-face-extinction-iucn-red-list) |
+| Caribbean coral cover down 48% since 1980 | [GCRMN, Caribbean coral reefs 1970–2024](https://gcrmn.net/2025/12/09/caribbean-2025-report/) |
+| Reefs are worth $36bn a year to tourism | [Spalding et al., Marine Policy 2017](https://www.conservationgateway.org/collections/ocean/mapping-global-value-and-distribution-coral-reef-tourism/) |
+| Grenada grows staghorn on coral trees | [PADI, reef restoration in Grenada](https://blog.padi.com/reef-restoration-grenada-orai/) · [IW:LEARN](https://news.iwlearn.net/propagating-hope-for-caribbean-coral-reef-restoration) |
+| 93% of travellers want to travel more sustainably | [Booking.com 2025, via Hospitality Net](https://www.hospitalitynet.org/news/4126835/) |
+| The EU bans unproven green claims from 27 Sept 2026 | [EU Directive 2024/825](https://transition-pathways.europa.eu/legislation/directive-eu-2024825-empowering-consumer-green-transition) |
+| The UK can fine misleading claims (since April 2025) | [KPMG on the DMCC Act](https://kpmg.com/uk/en/insights/legal/new-consumer-enforcement-regime.html) |
+| From net zero to net positive | [EHL Hospitality Outlook 2026](https://hospitalityinsights.ehl.edu/hospitality-outlook-report-2026) |
+| Over half of US hotels still short-staffed | [AHLA, March 2026](https://www.ahla.com/node/5205) |
+| Guests copy guests (the towel study) | [Goldstein, Cialdini & Griskevicius 2008](https://ideas.repec.org/a/oup/jconrs/v35y2008i3p472-482.html) |
+| Lionfish are invasive and eat young reef fish | [GEF, Caribbean lionfish](https://thegef.org/newsroom/blog/when-life-gives-you-lionfish-innovation-fighting-invasive-species-caribbean) |
+| About 7 in 10 transplanted corals alive after a year | [Boström-Einarsson et al. 2020, PeerJ](https://pmc.ncbi.nlm.nih.gov/articles/PMC7169967/) |
+
+Photos: Wikimedia Commons (credited on the end card). The reef is drawn live in the browser.
 
 ---
 
 ## Recording in the studio
 
-Everything is on one computer. No phone, no second screen, nothing printed.
+Everything happens on one computer: no phone, no second screen, nothing printed.
 
 ### Set up (5 minutes)
 
-1. Use **Chrome** or **Edge** on a laptop or desktop, plugged in. Close other tabs and apps.
-2. Open **https://tidekeeper-gamma.vercel.app/studio**. It starts a fresh resort at 10 am. It runs only in this browser, so nobody else can change it mid-take.
-3. Go full screen: **F11** on Windows, **Ctrl ⌘ F** on a Mac. **Big stage** is on in Chrome and Edge: the stage fills the screen (a sharper video) and the prompter floats in the bottom-right corner, out of the video. **↑ Move up** if it's in the way.
-4. Type your name in the box. It goes on the title card and the end card.
-5. Use earphones with a mic if you have them; otherwise the laptop mic in a quiet room is fine. Tick **Me on camera** to put your webcam in a circle on the cards and phone shots.
-6. Do one practice run without recording: arrows through all 28 steps, and do the phone and laptop steps (16–22) for real. Then **Start over**.
+1. Use **Chrome** or **Edge** on a computer, plugged in. Close other tabs.
+2. Open **https://tidekeeper-gamma.vercel.app/studio** and go full screen (**F11** on Windows, **Ctrl ⌘ F** on a Mac). The stage is on the left; the script runs down the right. **A+** and **A−** change the script's size. Only the stage is recorded.
+3. Type your name in the box at the bottom right. It goes on the title and end cards.
+4. Earphones with a mic if you have them; otherwise the laptop mic in a quiet room. Tick **Me on camera** to put your webcam in a circle on the stage.
+5. Do one practice run without recording, doing the phone steps (15–20) for real. Then **Start over**.
 
 ### Record
 
-1. Press **Record**. Chrome asks what to share: choose **This tab**, then **Share**. Allow the microphone.
-2. After 3, 2, 1 it's recording. Read the prompter. Press **→** (or a presentation clicker) at the start of each new line. **←** goes back.
-3. On steps with a cue, press its key on the word: **G** (step 1), **R** (step 20, if the ray hasn't come back on its own), **L** (step 21, to replay the build).
-4. On the phone and the laptop, click and type as you would on the real thing. A soft dot shows the viewer where you tapped. The mouse pointer itself isn't recorded.
-5. Fluffed a line? **Pause**, step back with ←, and **Resume** when you're ready. Or stop and record that section as its own take.
-6. **Stop**. The take plays back. **Download** it (MP4 in Chrome; WebM in some browsers). Takes stay in the list until you close the tab.
+1. Press **Record**, choose **This tab**, and allow the microphone. After 3, 2, 1 it's recording.
+2. Read the script with a smile. Press **→** (or a clicker) for each new line; **←** goes back. The next line waits at the bottom of the column.
+3. Cue keys: **G** on step 1 ("refills a water bottle"), **R** on step 18 if the ray hasn't come back by itself, **L** on step 19 to replay the build.
+4. Fluffed a line? **Pause**, step back, **Resume**. Or record each section as its own take.
+5. **Stop**, watch it, **Download**. Trim and add quiet music in Clipchamp (Windows), iMovie (Mac) or CapCut. Export at 1080p, and check it's under 5:00.
 
-| Step | Section | On screen | You do |
-| --- | --- | --- | --- |
-| 1 | Hook | The lobby | **G** on "refills a water bottle" |
-| 2–5 | Brand and guest | Title card, La Sagesse photo, 0.5%, the gap | Talk |
-| 6 | Issue | The live reef, full frame | Drag around; click a fish or coral |
-| 7–10 | Issue | ~97%, 2024, the nursery photo, four habits | Talk |
-| 11–14 | Trends | 76%, 60% vs 19%, 71%, the answer | Talk |
-| 15 | Concept | The objective | Talk (a fresh guest loads on the phone) |
-| 16 | Concept | The phone | Dive in → What is it? → name it Mango → colour → Some → Start |
-| 17 | Concept | The phone | Scroll Today |
-| 18 | Concept | The phone | Scan → Open camera (the ray is now 3 away) |
-| 19 | Concept | Phone + laptop | Snap → Take photo (webcam or sample) → Send; laptop: Approve |
-| 20 | Concept | Lobby + phone | Scan card on Earth Lab → Open camera. The ray comes back |
-| 21 | Concept | The lobby | The year's build plays by itself |
-| 22 | Concept | The phone | My stay → Check out → Follow your coral |
-| 23 | Stakeholders | Who it helps | Talk |
-| 24 | Stakeholders | The laptop, Who it helps | Talk |
-| 25 | Stakeholders | St George's market | Talk |
-| 26 | Feasibility | What it takes | Talk |
-| 27 | Close | The phone, Mango's page | Talk |
-| 28 | Close | End card | Hold 4 seconds, Stop |
+| Step | On screen | You do |
+| --- | --- | --- |
+| 1 | The lobby | **G** on "refills a water bottle" |
+| 2–13 | Slides over the reef | Talk |
+| 14 | The objective | Talk; a fresh guest loads on the phone |
+| 15 | The phone | Dive in → What is it? → Next → Next → Name your coral → type Mango, pick a colour → Next → Some → Start |
+| 16 | The phone | Refill your bottle → Scan → Open camera (it reads the POOL sticker) |
+| 17 | Phone and laptop | Keep your towels → Keep them; housekeeping's round counts it about 4 seconds later |
+| 18 | Lobby and phone | Make something at Earth Lab → Scan card → Open camera; the eagle ray comes back |
+| 19 | The lobby | The year builds by itself |
+| 20 | The phone | My stay → Check out → Follow Mango |
+| 21–26 | Slides and the laptop | Talk |
+| 27 | The phone | Talk |
+| 28 | End card | Hold 4 seconds, then **Stop** |
 
 ### If something goes wrong
 
-- **The camera on the phone shows nothing:** type the word under the code (POOL, EARTHLAB) and tap Done. It counts the same.
-- **The webcam doesn't open for the photo:** tap **Use the sample photo**.
-- **"That one's counted already":** go back to step 15 with ← and press **↺ Redo this step**, or **Start over**.
-- **The ray didn't come back on step 20:** press **R**.
-- **Chrome recorded the whole tab, prompter and all:** update Chrome. Recording just the stage needs Chrome or Edge 132 or newer. Or crop the video in your editor.
-- **It runs slowly:** close other tabs and plug in. Only the screens in view draw; the rest sleep.
-
-### Other ways to record
-
-The studio's recorder is the easiest. If it won't work on your computer, open the studio, untick Big stage (so the prompter sits below the stage), and record the stage with any of these, then crop to it in the editor:
-- **Windows:** Clipchamp (built in) → Record & create → Screen. Or the Snipping Tool's video mode (**Win + Shift + R**).
-- **Mac:** **⌘ Shift 5** → Record Selected Portion, drawn around the stage.
-- **Any computer:** OBS Studio, with a Window Capture of the browser and a crop.
-
-### Audio and edit
-
-- The studio records your voice with the picture. If you'd rather narrate separately, untick **Mic**, record the picture, then record the narration in a quiet room with a mic 15 cm away and lay it over in the editor.
-- Music under the narration, low: an ambient or steel-pan bed from a royalty-free library. Credit it on the end card.
-- Captions on every stat. Big, short, one at a time.
-- The end card (step 28) already has the disclaimer, the sources and the photo credits. Add the music credit under it in the editor.
-- Export at 1080p. Check the length is under 5:00.
+- **The phone's camera shows nothing:** type the word under the code (POOL, EARTHLAB) and tap Done. It counts the same.
+- **"That one's counted already":** go back to step 14 and press **Redo this step**, or **Start over**.
+- **The ray didn't come back on step 18:** press **R**.
+- **The whole tab was recorded, script and all:** update Chrome or Edge (recording just the stage needs version 132 or newer), or crop in your editor.
+- **It runs slowly:** close other tabs and plug in.
