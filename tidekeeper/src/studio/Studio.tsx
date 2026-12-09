@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import "../styles/studio.css";
-import { BEATS, beatSecs, SECTIONS, SHOWS, spoken, type Beat, type Card } from "./beats.ts";
+import { BEATS, beatSecs, CHAPTERS, SECTIONS, SHOWS, spoken, type Beat, type Card } from "./beats.ts";
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
 import { nextSeaLife, studioGuestTill, studioHookGrow, studioPrepare, setWeekTotal, weekTotal, resortNow } from "../lib/store.ts";
@@ -359,7 +359,7 @@ export function Studio() {
     <div className="studio" style={{ ["--prompt-size" as string]: `${size}` }}>
       <div className="st-room" ref={room}>
         <div className="st-fit" style={{ width: W * fit, height: H * fit }}>
-          <div ref={stage} className="st-stage" data-layout={view.layout} data-cam={camAt} style={{ transform: `scale(${fit})` }}>
+          <div ref={stage} className="st-stage" data-layout={view.layout} data-card={view.card?.kind ?? ""} data-cam={camAt} style={{ transform: `scale(${fit})` }}>
             <div className="st-sea" aria-hidden="true" />
 
             <div className={device("tv")} style={{ transform: transformOf("tv", placing.at.tv) }}>
@@ -451,7 +451,7 @@ export function Studio() {
         <div className="st-rec">
           <p className="st-week">{week.next ? `${week.next.name}: ${week.next.left} good thing${week.next.left === 1 ? "" : "s"} away` : "All the sea life is back"}</p>
           {rec === "idle" || rec === "arming" || rec === "saving" ? (
-            <button type="button" className="st-btn is-rec" onClick={record} disabled={!canRecord() || rec !== "idle" || !ready || !!borrowed}>
+            <button type="button" className="st-btn is-rec" onClick={record} disabled={!canRecord() || rec !== "idle" || !ready || !!borrowed || !name.trim()}>
               <span className="st-dot" /> {rec === "saving" ? "Saving…" : rec === "arming" ? "Choose “This tab”…" : "Record"}
             </button>
           ) : (
@@ -492,7 +492,7 @@ export function Studio() {
           </div>
           <div className="st-row st-checks">
             <span className={`st-ready${ready ? " is-ready" : ""}`} role="status">
-              <span className="st-dot" /> {ready ? "Ready" : "Getting ready…"}
+              <span className="st-dot" /> {!ready ? "Getting ready…" : name.trim() ? "Ready" : "Type your name to record"}
             </span>
             <Check frames={frames} beat={beat} onShow={setBorrowed} disabled={rec !== "idle"} />
           </div>
@@ -590,50 +590,107 @@ function Cards({ beat, name }: { beat: Beat; name: string }) {
     <>
       {slots.map(({ id, item: b, out }) => (
         <div key={id} className={`st-card is-${b.card!.kind}${out ? " is-out" : ""}`}>
-          <CardBody card={b.card!} name={name} />
+          <CardBody card={b.card!} name={name} chapter={opensChapter(b) ? CHAPTERS[b.section] : ""} />
         </div>
       ))}
     </>
   );
 }
 
-function CardBody({ card, name }: { card: Card; name: string }) {
+/** the first slide of each judged chapter carries its name */
+const opensChapter = (b: Beat) => b.section >= 2 && BEATS.find((x) => x.section === b.section && x.card)?.id === b.id;
+
+/** Slide words: each word rises in turn, and the one between **two stars** lands in colour. */
+function Rise({ text, from = 0 }: { text: string; from?: number }) {
+  let i = from;
+  return (
+    <>
+      {text.split("**").map((part, n) =>
+        part
+          .split(/(\s+)/)
+          .filter(Boolean)
+          .map((w, k) =>
+            /^\s+$/.test(w) ? (
+              " "
+            ) : (
+              <span key={`${n}.${k}`} className={`stc-w${n % 2 ? " is-accent" : ""}`} style={{ ["--i" as string]: i++ }}>
+                {w}
+              </span>
+            ),
+          ),
+      )}
+    </>
+  );
+}
+
+/** A giant figure that counts up, keeping its width (it starts from the first number with as many digits). */
+function CountUp({ value, prefix = "", suffix = "" }: { value: number; prefix?: string; suffix?: string }) {
+  const from = 10 ** (String(value).length - 1);
+  const [n, setN] = useState(from);
+  useEffect(() => {
+    const t0 = performance.now() + 250;
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / 1300));
+      setN(Math.round(from + (value - from) * (1 - (1 - p) ** 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, from]);
+  return (
+    <p className="stc-figure" aria-label={`${prefix}${value}${suffix}`}>
+      {prefix && <span className="stc-unit">{prefix}</span>}
+      {n}
+      {suffix && <span className="stc-unit">{suffix}</span>}
+    </p>
+  );
+}
+
+const SEQ_TONES = ["var(--coral)", "var(--cyan)", "var(--gold)", "var(--lime)"];
+
+function CardBody({ card, name, chapter }: { card: Card; name: string; chapter: string }) {
+  const head = chapter ? <p className="stc-chapter">{chapter}</p> : null;
   switch (card.kind) {
     case "title":
       return (
         <div className="stc-title">
-          <img className="stc-mark" src="/icon.svg" alt="" />
-          <p className="stc-eyebrow">Six Senses La Sagesse · Grenada</p>
-          <h1>Tidekeeper</h1>
-          <p className="stc-line">Every good choice grows a coral.</p>
+          <p className="stc-chapter">Six Senses La Sagesse · Grenada</p>
+          <h1>
+            <Rise text="Tidekeeper" />
+          </h1>
           <p className="stc-by">{name}</p>
         </div>
       );
-    case "stat":
+    case "number":
       return (
-        <div className="stc-stat">
-          <p className="stc-big">{card.big}</p>
-          <p className="stc-line">{card.line}</p>
+        <div className="stc-number">
+          {head}
+          <CountUp value={card.value} prefix={card.prefix} suffix={card.suffix} />
+          <p className="stc-line">
+            <Rise text={card.line} from={4} />
+          </p>
         </div>
       );
-    case "quote":
+    case "words":
+    case "reef":
       return (
-        <div className="stc-quote">
-          {card.eyebrow && <p className="stc-eyebrow">{card.eyebrow}</p>}
-          <p className="stc-text">{card.text}</p>
+        <div className={`stc-${card.kind}`}>
+          {head}
+          <p className="stc-big">
+            <Rise text={card.text} />
+          </p>
         </div>
       );
-    case "list":
+    case "sequence":
       return (
-        <div className="stc-list">
-          <h2>{card.title}</h2>
-          <ol style={{ ["--n" as string]: card.items.length }}>
-            {card.items.map((it, n) => (
-              <li key={it.head} style={{ ["--i" as string]: n }}>
-                <b>{it.head}</b>
-              </li>
-            ))}
-          </ol>
+        <div className="stc-seq">
+          {head}
+          {card.items.map((it, n) => (
+            <p key={it} style={{ ["--i" as string]: n, ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] }}>
+              {it}
+            </p>
+          ))}
         </div>
       );
     case "photo": {
@@ -642,8 +699,11 @@ function CardBody({ card, name }: { card: Card; name: string }) {
         <div className="stc-photo">
           <img src={p.src} alt={p.alt} />
           <div className="stc-photo-words">
-            <h2>{card.title}</h2>
-            <p>{card.line}</p>
+            {head}
+            <h2>
+              <Rise text={card.title} />
+            </h2>
+            {card.line && <p className="stc-sub">{card.line}</p>}
           </div>
         </div>
       );
@@ -651,25 +711,44 @@ function CardBody({ card, name }: { card: Card; name: string }) {
     case "end":
       return (
         <div className="stc-end">
-          <img className="stc-mark" src="/icon.svg" alt="" />
-          <h2>Tidekeeper</h2>
-          <p className="stc-line">for Six Senses La Sagesse, Grenada</p>
-          <p className="stc-by">{name}</p>
-          <p className="stc-disclaimer">DECA × EHL Hospitality Sustainability Innovation Challenge · A student concept, not affiliated with Six Senses or IHG</p>
+          <div className="stc-end-main">
+            <h2>Tidekeeper</h2>
+            <p className="stc-by">{name}</p>
+            <p className="stc-for">for Six Senses La Sagesse, Grenada</p>
+            <p className="stc-disclaimer">DECA × EHL Hospitality Sustainability Innovation Challenge. A student concept, not affiliated with Six Senses or IHG.</p>
+          </div>
           <div className="stc-sources">
-            <p>
-              <b>Sources</b> Six Senses, Regenerative Impact Fund · NOAA Fisheries, staghorn coral · IUCN Red List · GCRMN, Caribbean coral reefs 1970–2024 · Spalding et
-              al., Marine Policy 2017 · Booking.com Sustainable Travel Research 2025 · EU Directive 2024/825 · UK DMCC Act 2024 · EHL Hospitality Outlook 2026 · AHLA,
-              March 2026 · Goldstein, Cialdini &amp; Griskevicius 2008 · Four Seasons Maldives, coral frame sponsorships · Reef Rescue Network and Grenada Coral Reef Foundation
-            </p>
-            <p>
-              <b>Photos</b> Wikimedia Commons: Stefan und Bille (CC BY-SA 3.0), NOAA (public domain) and others. The reef is drawn live in the browser.
-            </p>
+            <p className="stc-sources-head">Sources</p>
+            <ul>
+              {SOURCES.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
           </div>
         </div>
       );
   }
 }
+
+/** every fact in the video, as the end card lists it (links are in VIDEO_SCRIPT.md) */
+const SOURCES = [
+  "Wikipedia: Hurricane Ivan; Molinere Underwater Sculpture Park",
+  "Six Senses and IHG; Caribbean Journal",
+  "Grenada Tourism Authority, via Travel Weekly 2026",
+  "NOAA Fisheries: staghorn coral",
+  "Spalding et al., Marine Policy 2017",
+  "Perry Institute: Reef Rescue Network, Grenada 2025",
+  "Booking.com Sustainable Travel Research 2025",
+  "EU Directive 2024/825; UK DMCC Act 2024",
+  "EHL Hospitality Outlook 2026",
+  "AHLA, March 2026",
+  "Spafinder: Six Senses Guest Experience Makers",
+  "Goldstein, Cialdini & Griskevicius 2008",
+  "Four Seasons Maldives: coral frame sponsorships",
+  "Six Senses Regenerative Impact Fund",
+  "NOAA Ocean Service: coral reef economy",
+  "Photos: Wikimedia Commons: SunCat (CC BY 2.0), Stefan und Bille (CC BY-SA 3.0), Stabbur's Master (CC BY-SA 2.0)",
+];
 
 // --- the how-to ------------------------------------------------------------------------------
 

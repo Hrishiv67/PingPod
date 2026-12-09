@@ -23,7 +23,7 @@ const GOOD_LONG = 0.05;
 
 /** a step that shows each layout, with its words: the cards over the lobby screen first */
 const SAMPLES: Beat[] = (["card", "phone", "duo", "tv", "pip", "laptop"] as Layout[]).map(
-  (l) => BEATS.find((b) => b.layout === l && (l !== "card" || b.card?.kind === "stat")) ?? BEATS.find((b) => b.layout === l)!,
+  (l) => BEATS.find((b) => b.layout === l && (l !== "card" || b.card?.kind === "number")) ?? BEATS.find((b) => b.layout === l)!,
 );
 
 const frameApi = (f: HTMLIFrameElement | null) => (f?.contentWindow as unknown as { __tkFrame?: FrameApi } | null)?.__tkFrame ?? null;
