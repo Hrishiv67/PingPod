@@ -3,7 +3,7 @@
 // lands on the other screens through the `storage` event. A live build swaps this file
 // for a database with the same function names.
 
-import { keyed } from "./mode.ts";
+import { inStudio, keyed } from "./mode.ts";
 import { liveSync, pushState, startSync, STATE_VERSION } from "./sync.ts";
 import { ACTION_BY_ID, ACTIONS, cardByCode, cardFor, checkerOf, CORAL_NAMES, fitsPace, sourceOf, stationByCode, STATIONS, unlocksFor, UNLOCKS, weekShare, YEAR_GOAL, type Action, type Pace } from "./actions.ts";
 import { atHour, dayKey, isNestingSeason, nightAmount, resortClock, sessionHour, sessionLabel } from "./clock.ts";
@@ -70,6 +70,18 @@ export interface Settings {
   nesting: boolean;
   /** extra verified actions, from the demo's "next sea life" button */
   boost: number;
+  /** the studio's clock, held in the morning (see studioPrepare) */
+  pin?: ClockPin;
+}
+
+/**
+ * A resort clock that starts at `at` (when the real clock read `real`) and runs at `rate`
+ * of real time. Times still go forward, so everything keeps its order.
+ */
+export interface ClockPin {
+  real: number;
+  at: number;
+  rate: number;
 }
 
 export interface State {
@@ -375,7 +387,10 @@ export const getSnapshot = () => snapshot;
 export const getMe = () => me;
 
 /** Resort time, including the demo clock. */
-export const resortNow = (s: State = state) => Date.now() + s.settings.clockOffsetMs;
+export function resortNow(s: State = state): number {
+  const pin = s.settings.pin;
+  return pin ? pin.at + (Date.now() - pin.real) * pin.rate : Date.now() + s.settings.clockOffsetMs;
+}
 
 const patchLog = (id: string, patch: Partial<Log>) =>
   commit({ ...state, logs: state.logs.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
@@ -393,7 +408,8 @@ export function startStay(): Stay {
   let tag = DEMO_GUEST.tag;
   while (used.has(tag) || used.has(tag + 1)) tag += 2;
   const base = { last: DEMO_GUEST.last, room: "Beach Villa 12", partyId: party.id, arrived: now - 2 * HOUR, departs: now + 3 * DAY, checkedOut: null, live: true };
-  const mine: Stay = { id: uid(), tag, first: DEMO_GUEST.first, pace: "easy", coralName: null, coralSeed: tag * 37, coralColor: 1, ...base };
+  // in the studio the guest goes for "Some", so Earth Lab is on their Today
+  const mine: Stay = { id: uid(), tag, first: DEMO_GUEST.first, pace: inStudio ? "some" : "easy", coralName: null, coralSeed: tag * 37, coralColor: 1, ...base };
   const companion: Stay = { id: uid(), tag: tag + 1, first: DEMO_GUEST.companion, pace: "some", coralName: DEMO_GUEST.companionCoral, coralSeed: (tag + 1) * 37, coralColor: 5, ...base };
   const refill = ACTION_BY_ID.refill;
   const theirs: Log = { id: uid(), stayId: companion.id, actionId: refill.id, at: now - 70 * MIN, status: "grown", growth: refill.growth, station: "POOL", resolvedAt: now - 60 * MIN };
@@ -528,7 +544,9 @@ export function bookReturn() {
 export function dueRounds(s: State, now: number): string[] {
   if (!s.settings.autoSystems) return [];
   const live = new Set(s.stays.filter((st) => st.live).map((st) => st.id));
-  return s.logs.filter((l) => live.has(l.stayId) && l.status === "going" && now - l.at >= ROUND_MS).map((l) => l.id);
+  // a few real seconds, however fast the resort's clock runs
+  const due = ROUND_MS * (s.settings.pin?.rate ?? 1);
+  return s.logs.filter((l) => live.has(l.stayId) && l.status === "going" && now - l.at >= due).map((l) => l.id);
 }
 
 /** The round reaches whatever is due (the guest app runs this every second or so). */
@@ -561,7 +579,7 @@ export function setSettings(patch: Partial<Settings>) {
 export function jumpClock(to: "now" | "day" | "sunset" | "night") {
   const real = Date.now();
   const hour = { day: 10, sunset: 18.1, night: 21 } as const;
-  setSettings({ clockOffsetMs: to === "now" ? 0 : atHour(real, hour[to]) - real });
+  setSettings({ clockOffsetMs: to === "now" ? 0 : atHour(real, hour[to]) - real, pin: undefined });
 }
 
 /** How many corals have been planted out this year (the staff Year slider). */
@@ -592,6 +610,31 @@ export function nextSeaLife() {
   setSettings({ boost: state.settings.boost + next.left });
 }
 
+/** Where the guest's "Plan a return" is remembered, by their coral's tag. */
+export const returnKey = (tag: number) => keyed(`tidekeeper-return-${tag}`);
+
+function clearReturns() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      const tag = k?.match(/^tidekeeper-return-(\d+)/)?.[1];
+      if (k && tag && k === returnKey(Number(tag))) localStorage.removeItem(k);
+    }
+  } catch {
+    // no storage: nothing was saved
+  }
+}
+
+/**
+ * Read the resort, and who this screen's guest is, afresh from storage (the studio's
+ * phone, when a new guest takes it over).
+ */
+export function resync() {
+  me = readMe();
+  state = load();
+  emit();
+}
+
 export function resetDemo(at = Date.now()) {
   me = null;
   try {
@@ -606,10 +649,17 @@ export function resetDemo(at = Date.now()) {
 // ------------------------------------------------------------------ the studio
 
 /**
- * Set the studio up for a take: a fresh resort, mid-morning, nobody else acting (so the
- * week's count only moves when the guest on camera does something), and housekeeping's
- * round reaching the guest's room a few seconds after they ask. The phone starts a new
- * stay as soon as it sees the reset.
+ * How fast the studio's resort clock runs: a thirtieth of real time, so a take of half an
+ * hour (or a morning of rehearsing) stays at about 10 am, with the refill, the towels and
+ * Earth Lab all still on Today.
+ */
+export const STUDIO_CLOCK_RATE = 1 / 30;
+
+/**
+ * Set the studio up for a take: a fresh resort, held in the morning, nobody else acting
+ * (so the week's count only moves when the guest on camera does something), and
+ * housekeeping's round reaching the guest's room a few seconds after they ask. The phone
+ * starts a new stay as soon as it sees the reset.
  */
 export function studioPrepare() {
   const real = Date.now();
@@ -617,7 +667,29 @@ export function studioPrepare() {
   // in the future, whatever the real time is
   const morning = atHour(real, 10);
   resetDemo(morning);
-  setSettings({ simulate: false, autoSystems: true, clockOffsetMs: morning - real });
+  clearReturns();
+  setSettings({ simulate: false, autoSystems: true, clockOffsetMs: morning - real, pin: { real, at: morning, rate: STUDIO_CLOCK_RATE } });
+}
+
+const RAY_AT = UNLOCKS.find((u) => u.step === "ray")!.at;
+
+/**
+ * The studio's host step: the week one short of the eagle ray, so the guest's Earth Lab
+ * card brings it back. Left alone if the ray is back already.
+ */
+export function studioRayReady(): boolean {
+  fresh();
+  if (weekTotal(state, resortNow()) >= RAY_AT) return false;
+  setWeekTotal(RAY_AT - 1);
+  return true;
+}
+
+/** The studio's R: the eagle ray back now, if it isn't yet (never anything past it). */
+export function studioRayNow(): boolean {
+  fresh();
+  if (weekTotal(state, resortNow()) >= RAY_AT) return false;
+  setWeekTotal(RAY_AT);
+  return true;
 }
 
 /** The guest on camera's villa is charged for something at a till: the lionfish at lunch. */

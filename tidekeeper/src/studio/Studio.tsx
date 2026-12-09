@@ -3,8 +3,9 @@ import "../styles/studio.css";
 import { BEATS, beatSecs, CHAPTERS, SECTIONS, SHOWS, spoken, type Beat, type Card } from "./beats.ts";
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
-import { nextSeaLife, studioGuestTill, studioHookGrow, studioPrepare, setWeekTotal, weekTotal, resortNow } from "../lib/store.ts";
-import { UNLOCKS, unlocksFor } from "../lib/actions.ts";
+import { TakeLog, TILL, towelsCounted } from "./take.ts";
+import { studioGuestTill, studioHookGrow, studioPrepare, studioRayNow, studioRayReady, weekTotal, resortNow } from "../lib/store.ts";
+import { unlocksFor } from "../lib/actions.ts";
 import { PHOTOS } from "../lib/places.ts";
 import { useResort } from "../lib/live.ts";
 import type { ReefShot } from "../reef3d/shot.ts";
@@ -32,7 +33,7 @@ const NOT_TYPING = new Set(["checkbox", "radio", "button", "range", "submit", "r
 const W = 1920;
 const H = 1080;
 
-type LobbyApi = { shot: (s: ReefShot | null) => void; clean: (on: boolean) => void; lapse: () => void; stopLapse: () => void };
+type LobbyApi = { shot: (s: ReefShot | null) => void; clean: (on: boolean) => void; lapse: () => void; stopLapse: () => void; expectGrow: () => void };
 type StaffApi = { tab: (t: NonNullable<Beat["laptop"]>) => void };
 type Frames = { phone: HTMLIFrameElement | null; laptop: HTMLIFrameElement | null; tv: HTMLIFrameElement | null };
 
@@ -63,7 +64,6 @@ export function Studio() {
   });
   const [i, setI] = useState(() => Math.min(BEATS.length - 1, Math.max(0, Number(sessionStorage.getItem(BEAT_KEY) ?? 0) || 0)));
   const beat = BEATS[i];
-  const [phoneKey, setPhoneKey] = useState(0);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? "");
   const [help, setHelp] = useState(firstOpen);
   // the script's text size
@@ -107,42 +107,49 @@ export function Studio() {
   }, []);
   useEffect(() => void apply(), [i, apply]);
 
-  // the till's moment happens once per arrival: on its key, or by itself a few seconds in
-  const till = useRef({ done: true, timer: 0 });
-  const tillOnce = useCallback(() => {
-    if (till.current.done) return;
-    till.current.done = true;
-    window.clearTimeout(till.current.timer);
-    studioGuestTill();
-  }, []);
+  // what this take has set up already: each step's setup runs once a take (see take.ts)
+  const [done] = useState(() => new TakeLog());
 
+  // the lionfish at the till, once a take
+  const tillOnce = useCallback(() => {
+    if (done.claim(TILL)) studioGuestTill();
+  }, []);
+  // ...3 s after the guest's towels are counted on that step, or on T, whichever comes first
+  const { state: resort, me } = useResort();
+  const towels = beat.cue?.kind === "till" && towelsCounted(resort.logs, me);
+  useEffect(() => {
+    if (!towels) return;
+    const t = window.setTimeout(tillOnce, 3000);
+    return () => window.clearTimeout(t);
+  }, [towels, tillOnce]);
+
+  /** set a step up now (arriving runs it once a take; "Redo this step" runs it again) */
   const setup = useCallback((b: Beat) => {
-    window.clearTimeout(till.current.timer);
-    till.current.done = true;
-    if (b.cue?.kind === "till") {
-      till.current.done = false;
-      till.current.timer = window.setTimeout(tillOnce, 9000);
-    }
+    if (!b.setup) return;
+    done.claim(b.id);
     if (b.setup === "prepare") {
       studioPrepare();
-      setPhoneKey((k) => k + 1); // a new guest opens the link
+      // a fresh guest: the steps after this one set up again, and the phone starts over in place
+      done.forget([...BEATS.slice(BEATS.indexOf(b) + 1).map((x) => x.id), TILL]);
+      void frameApi<FrameApi>(frames.current.phone, "__tkFrame").then((a) => a?.reset());
     } else if (b.setup === "ray") {
-      // four good things from the ray: the refill, the towels, another guest's lionfish, then
-      // the Earth Lab card (worth two) brings it back
-      setWeekTotal(UNLOCKS[3].at - 4);
+      // the week one short of the eagle ray, so the guest's Earth Lab card brings it back
+      studioRayReady();
     } else if (b.setup === "lapse") {
       void frameApi<LobbyApi>(frames.current.tv, "__tk").then((a) => a?.lapse());
     }
   }, []);
 
-  // moving forward sets the next step up; going back never undoes anything
+  // moving forward sets the next step up, once a take; going back never undoes anything
   const iRef = useRef(i);
   iRef.current = i;
   const go = useCallback(
     (to: number) => {
       const n = Math.max(0, Math.min(BEATS.length - 1, to));
       if (n === iRef.current) return;
-      if (n > iRef.current) setup(BEATS[n]);
+      // back at the first step: the next run through is a new take
+      if (n === 0) done.clear();
+      if (n > iRef.current && !done.has(BEATS[n].id)) setup(BEATS[n]);
       iRef.current = n;
       setI(n);
     },
@@ -152,15 +159,22 @@ export function Studio() {
   const cue = useCallback(() => {
     const c = beatRef.current.cue;
     if (!c) return;
-    if (c.kind === "hook") studioHookGrow();
-    else if (c.kind === "till") tillOnce();
-    else if (c.kind === "ray") nextSeaLife();
+    if (c.kind === "hook") {
+      // the lobby keeps its moments to itself in the studio, except the one this cue is for
+      void frameApi<LobbyApi>(frames.current.tv, "__tk").then((a) => {
+        a?.expectGrow();
+        studioHookGrow();
+      });
+    } else if (c.kind === "till") tillOnce();
+    else if (c.kind === "ray") studioRayNow();
     else if (c.kind === "lapse") void frameApi<LobbyApi>(frames.current.tv, "__tk").then((a) => a?.lapse());
-  }, []);
+  }, [tillOnce]);
 
   const startOver = () => {
     if (!window.confirm("Start over? This resets the phone, the laptop and the lobby to a fresh morning.")) return;
     studioPrepare();
+    done.clear();
+    iRef.current = 0;
     setI(0);
     setFrameKey((k) => k + 1);
   };
@@ -260,20 +274,40 @@ export function Studio() {
   const stop = useCallback(async () => {
     const r = recorder.current;
     if (!r) return;
-    setRec("saving");
-    const take = await r.stop(++made.current);
+    // once: the Stop button, the browser's own "Stop sharing" and an error can all land together
     recorder.current = null;
+    setRec("saving");
+    let take: Take | null = null;
+    try {
+      take = await r.stop(++made.current);
+    } catch {
+      r.release();
+    }
     setRec("idle");
     if (take) {
-      setTakes((t) => [...t, take]);
-      setWatch(take);
+      const t = take;
+      setTakes((all) => [...all, t]);
+      setWatch(t);
     }
   }, []);
+
+  /** a take is a few hundred MB: let it go once it's downloaded (never by itself) */
+  const drop = (t: Take) => {
+    if (!window.confirm(`Delete ${t.name}? Download it first if you want to keep it.`)) return;
+    URL.revokeObjectURL(t.url);
+    setTakes((all) => all.filter((x) => x.url !== t.url));
+    setWatch((w) => (w?.url === t.url ? null : w));
+  };
 
   const record = async () => {
     if (!stage.current) return;
     const r = new Recorder();
     r.onEnded = () => void stop();
+    // a recording that breaks stops, and keeps what it caught
+    r.onError = () => {
+      setNote("The recording hit a problem and stopped. What it caught is kept below.");
+      void stop();
+    };
     setNote("");
     setRec("arming");
     try {
@@ -288,13 +322,24 @@ export function Studio() {
     if (r.fit === "tab") setNote("This browser records the whole tab. For just the stage, use Chrome or Edge.");
     else if (mic && !r.micOn) setNote("The microphone didn't open, so this take has no voice.");
     for (let n = 3; n > 0; n--) {
+      // sharing stopped during the countdown: nothing to start
+      if (recorder.current !== r) return;
       setCount(n);
       setRec("count");
       await new Promise((ok) => setTimeout(ok, 900));
     }
     setCount(0);
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-    r.start();
+    if (recorder.current !== r) return;
+    try {
+      r.start();
+    } catch {
+      recorder.current = null;
+      r.release();
+      setRec("idle");
+      setNote("Recording didn't start. Press Record to try again.");
+      return;
+    }
     setSecs(0);
     setRec("on");
   };
@@ -377,7 +422,7 @@ export function Studio() {
             <div className={device("phone")} style={{ transform: transformOf("phone", placing.at.phone) }}>
               <div className="st-phone-screen">
                 <iframe
-                  key={`phone${frameKey}.${phoneKey}`}
+                  key={`phone${frameKey}`}
                   ref={(el) => void (frames.current.phone = el)}
                   src="/?embed=phone"
                   title="The guest's phone"
@@ -510,6 +555,9 @@ export function Studio() {
                   <a href={t.url} download={t.name}>
                     Download
                   </a>
+                  <button type="button" onClick={() => drop(t)} aria-label={`Delete ${t.name}`}>
+                    Delete
+                  </button>
                 </li>
               ))}
             </ul>

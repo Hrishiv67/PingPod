@@ -17,12 +17,24 @@ import { embed } from "../lib/mode.ts";
 
 const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
 const HOLD = 15_000;
+/**
+ * In the studio the lobby is a set, not a screen: it holds still and keeps quiet (no
+ * drift, no year playing out by itself, no cut to a coral that grew), takes no touches,
+ * and does only what the studio asks, when it asks.
+ */
+const studio = embed === "tv";
+/** how long the studio's cue for a coral growing waits for it to arrive */
+const EXPECT_MS = 5_000;
 
 export function Lobby() {
   const { state, loaded: hasReef } = useResort();
   // whether the shared reef had loaded as of the last render: the jump when it first
   // arrives isn't news, so it doesn't get a moment
   const loaded = useRef(hasReef);
+  // a reset seeds a whole new resort: a new week and new corals aren't news either
+  const resort = state.parties[0]?.id ?? "";
+  const lastResort = useRef(resort);
+  const reseeded = resort !== lastResort.current;
   const now = useNow(15_000);
   const night = useNight();
   const mode = useMemo(sceneMode, []);
@@ -48,7 +60,7 @@ export function Lobby() {
 
   // other guests, somewhere on the island (staff can switch this off under Demo)
   useEffect(() => {
-    if (!state.settings.simulate) return;
+    if (!state.settings.simulate || studio) return;
     let timer = 0;
     const go = () => {
       timer = window.setTimeout(() => {
@@ -84,7 +96,10 @@ export function Lobby() {
   stopLapse.current = lapse.stop;
   const lapsing = useRef(false);
   lapsing.current = lapse.running;
+  // the studio's cue for a coral growing (the hook): the next one to grow gets its moment
+  const expectGrow = useRef(0);
   useEffect(() => {
+    if (studio) return;
     let i = 0;
     const id = window.setInterval(() => {
       if (busy.current) return;
@@ -104,19 +119,28 @@ export function Lobby() {
   }, []);
   useEffect(() => {
     if (!embed) return;
+    // each step frames the screen afresh: whatever moment was on gives way
     const api = {
       shot: (s: ReefShot | null) => {
         setPick(null);
+        setMoment(null);
         setStudioShot(s);
       },
-      clean: (on: boolean) => document.documentElement.classList.toggle("is-clean", on),
+      clean: (on: boolean) => {
+        setMoment(null);
+        document.documentElement.classList.toggle("is-clean", on);
+      },
       lapse: () => startLapse.current(),
       stopLapse: () => stopLapse.current(),
+      expectGrow: () => {
+        expectGrow.current = performance.now() + EXPECT_MS;
+      },
     };
     (window as unknown as { __tk?: typeof api }).__tk = api;
   }, []);
   // staff can start it from the Demo tab, or press Y on the lobby's keyboard
   useEffect(() => {
+    if (studio) return;
     const k = (e: KeyboardEvent) => {
       if (e.key === "y" || e.key === "Y") startLapse.current();
     };
@@ -145,8 +169,13 @@ export function Lobby() {
   useEffect(() => {
     if (!newest || newest === seen.current) return;
     seen.current = newest;
-    // the first load of the shared reef, or the year playing out: the feed updates, quietly
-    if (!loaded.current || lapsing.current) return;
+    // the first load of the shared reef, a reset, or the year playing out: the feed updates, quietly
+    if (!loaded.current || reseeded || lapsing.current) return;
+    // in the studio, only the one it cued
+    if (studio) {
+      if (performance.now() > expectGrow.current) return;
+      expectGrow.current = 0;
+    }
     const { stay, action, log } = latest[0];
     setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${did(action.done)} · ${credit(log)}`, id: Date.now() });
   }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -156,7 +185,7 @@ export function Lobby() {
   useEffect(() => {
     const before = lastLife.current;
     lastLife.current = reached;
-    if (reached <= before || !loaded.current || lapsing.current) return;
+    if (reached <= before || !loaded.current || reseeded || lapsing.current) return;
     const u = UNLOCKS[reached - 1];
     setMoment({
       shot: { kind: "follow", step: u.step },
@@ -168,6 +197,7 @@ export function Lobby() {
 
   useEffect(() => {
     loaded.current = hasReef;
+    lastResort.current = resort;
   });
 
   // a tap holds the camera on what was tapped for a while, then the drift carries on
@@ -200,11 +230,15 @@ export function Lobby() {
               shot={lapse.running ? { kind: "timelapse", progress: lapse.progress } : (moment?.shot ?? pick?.shot ?? studioShot ?? shot)}
               still={mode === "still"}
               look="free"
-              onPick={(info) => {
-                setMoment(null);
-                setPick({ info, shot: shotFor(info) });
-              }}
-              onHover={(info, at) => setHover(info ? { info, at } : null)}
+              onPick={
+                studio
+                  ? undefined
+                  : (info) => {
+                      setMoment(null);
+                      setPick({ info, shot: shotFor(info) });
+                    }
+              }
+              onHover={studio ? undefined : (info, at) => setHover(info ? { info, at } : null)}
             />
           </Suspense>
         )}

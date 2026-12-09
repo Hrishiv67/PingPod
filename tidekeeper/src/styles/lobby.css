@@ -335,6 +335,11 @@
   opacity: 0;
 }
 
+/* in the studio the lobby screen is a set: the pointer passing over it changes nothing */
+html[data-embed="tv"] .lobby {
+  pointer-events: none;
+}
+
 /* the studio's corner layout puts the phone over the code */
 .is-pip .lobby-join {
   opacity: 0;

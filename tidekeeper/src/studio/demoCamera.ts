@@ -1,10 +1,16 @@
 import QRCode from "qrcode";
 
+/** how long the sticker or card takes to drift in and come into focus */
+const SETTLE_S = 1.3;
+/** when it's framed well enough to count as read (sharp from about 0.9 s, still from 1.3 s) */
+export const FRAMED_MS = 1200;
+
 /**
  * The studio phone's camera. A computer can't point a phone at a sticker, so this films
  * one: a water-station sticker or a host's card drifts into view, wobbles a little in a
- * hand, and comes into focus. It's a real video stream, so the app reads the code from it
- * the same way it reads a real camera (the browser's detector, or jsQR).
+ * hand, and comes into focus. It's a real video stream with a real code on it; the studio's
+ * phone already knows the code it's filming, so it counts the scan once the code is in
+ * frame (FRAMED_MS) instead of decoding it.
  */
 export async function demoCamera(code: string, kind: "station" | "card", host?: string): Promise<{ stream: MediaStream; stop: () => void }> {
   const S = 720;
@@ -83,11 +89,11 @@ export async function demoCamera(code: string, kind: "station" | "card", host?: 
   let raf = 0;
   const frame = (now: number) => {
     const t = (now - start) / 1000;
-    const k = ease(Math.min(1, t / 1.3));
+    const k = ease(Math.min(1, t / SETTLE_S));
     ctx.drawImage(back, 0, 0);
     ctx.save();
     // a hand: drifts in, settles, never quite still
-    const wob = Math.min(1, t / 1.3);
+    const wob = Math.min(1, t / SETTLE_S);
     const x = S / 2 + (1 - k) * 150 + Math.sin(t * 1.7) * 6 * wob;
     const y = S / 2 + (1 - k) * 90 + Math.sin(t * 2.3 + 1) * 5 * wob;
     ctx.translate(x, y);

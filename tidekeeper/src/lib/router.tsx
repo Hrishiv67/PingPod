@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from "react";
+import { withEmbed } from "./mode.ts";
 
 // Tiny History-API router (no dependency). Vercel rewrites every path to index.html.
 const EVENT = "tidekeeper:navigate";
@@ -24,7 +25,8 @@ export function usePath(): string {
   return currentPath();
 }
 
-export function navigate(to: string, opts: { replace?: boolean } = {}) {
+export function navigate(path: string, opts: { replace?: boolean } = {}) {
+  const to = withEmbed(path);
   if (to === snapshot()) return;
   if (opts.replace) window.history.replaceState(null, "", to);
   else window.history.pushState(null, "", to);

@@ -99,19 +99,29 @@ export function ScanSheet({ open, action, onClose }: { open: boolean; action?: A
     let film: (() => void) | undefined;
     (async () => {
       try {
-        const read = await makeReader();
         if (embed === "phone") {
-          // the studio's phone films the sticker or card it would be pointed at
-          const { demoCamera } = await import("../studio/demoCamera.ts");
-          const cam = await demoCamera(card?.code ?? "POOL", card ? "card" : "station", card ? host : undefined);
+          // the studio's phone films the sticker or card it would be pointed at, and knows
+          // what it filmed: once it's in frame, that's the scan (no decoding on the one
+          // computer that's also drawing three screens)
+          const code = card?.code ?? "POOL";
+          const { demoCamera, FRAMED_MS } = await import("../studio/demoCamera.ts");
+          const cam = await demoCamera(code, card ? "card" : "station", card ? host : undefined);
           stream = cam.stream;
           film = cam.stop;
-        } else stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          if (stop || !video.current) return;
+          video.current.srcObject = stream;
+          const playing = video.current.play().catch(() => {});
+          await new Promise((r) => setTimeout(r, FRAMED_MS));
+          // and it's on screen (a busy computer can take a moment to show the first picture)
+          await Promise.race([playing, new Promise((r) => setTimeout(r, 3000))]);
+          if (!stop) finish(code);
+          return;
+        }
+        const read = await makeReader();
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
         if (stop || !video.current) return;
         video.current.srcObject = stream;
         await video.current.play();
-        // the studio's card takes a moment to come into focus, as a real one would
-        if (film) await new Promise((r) => setTimeout(r, 1700));
         while (!stop) {
           const raw = await read(video.current).catch(() => null);
           if (raw) {
