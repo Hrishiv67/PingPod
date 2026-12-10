@@ -406,6 +406,12 @@
   animation: stc-rise 0.8s var(--ease-glide) both;
   animation-delay: calc(0.3s + var(--i) * 0.9s);
 }
+/* longer lines (the how-it-works steps) at a size that still fits the stage */
+.stc-seq.is-long p:not(.stc-chapter) {
+  gap: 30px;
+  padding: 12px 0;
+  font-size: 88px;
+}
 .stc-seq p:not(.stc-chapter)::before {
   content: "";
   flex: none;

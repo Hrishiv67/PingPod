@@ -254,6 +254,34 @@ function Impact({ state, now }: { state: State; now: number }) {
         </div>
       </dl>
 
+      <section className="staff-block staff-goals" aria-labelledby="goal-h">
+        <h2 id="goal-h" className="section-head">
+          Year-one targets, published either way
+        </h2>
+        <dl className="kpis">
+          <div>
+            <dt>Stays taking part</dt>
+            <dd className="num">50%</dd>
+            <p>Of every stay in the pilot year.</p>
+          </div>
+          <div>
+            <dt>Corals alive after a year</dt>
+            <dd className="num">70%</dd>
+            <p>On the reef, checked on dives.</p>
+          </div>
+          <div>
+            <dt>Direct bookings</dt>
+            <dd className="num">Up</dd>
+            <p>Guests come back to see their coral.</p>
+          </div>
+          <div>
+            <dt>New tasks for staff</dt>
+            <dd className="num">0</dd>
+            <p>Every good thing counts itself.</p>
+          </div>
+        </dl>
+      </section>
+
       <dl className="kpis kpis-quiet">
         <div>
           <dt>Checked actions</dt>

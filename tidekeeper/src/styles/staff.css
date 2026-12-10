@@ -701,3 +701,15 @@
   font-size: var(--t-small);
   white-space: nowrap;
 }
+
+/* the year-one targets: what the pilot is judged on, set apart from the live counts */
+.staff-goals {
+  margin-top: 32px;
+}
+.staff-goals .section-head {
+  color: var(--ink);
+  font-weight: 700;
+}
+.staff-goals dd {
+  color: var(--cyan);
+}

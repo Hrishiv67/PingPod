@@ -769,7 +769,7 @@ function CardBody({ card, name }: { card: Card; name: string }) {
       );
     case "sequence":
       return (
-        <div className="stc-seq">
+        <div className={`stc-seq${card.items.some((it) => it.length > 18) ? " is-long" : ""}`}>
           {card.items.map((it, n) => (
             <p key={it} style={{ ["--i" as string]: n, ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] }}>
               {it}
@@ -821,6 +821,8 @@ const SOURCES = [
   "NOAA Fisheries: staghorn coral",
   "Spalding et al., Marine Policy 2017",
   "Perry Institute: Reef Rescue Network, Grenada 2025",
+  "IW:LEARN: Grenada's coral nursery",
+  "Six Senses Laamu: Restore the Reef",
   "Booking.com Sustainable Travel Research 2025",
   "EU Directive 2024/825; UK DMCC Act 2024",
   "EHL Hospitality Outlook 2026",

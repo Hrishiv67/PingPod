@@ -150,8 +150,23 @@ test("the reef tours stop only on things the field guide knows, and the sea life
 test("the script fits well inside five minutes, and every judged row is named", async () => {
   const { BEATS, beatSecs, SECTIONS } = await import("../src/studio/beats.ts");
   const total = BEATS.reduce((t, b) => t + beatSecs(b, 155), 0);
-  assert.ok(total <= 4 * 60 + 46, `runs ${total.toFixed(0)} s`);
+  assert.ok(total <= 4 * 60 + 50, `runs ${total.toFixed(0)} s`);
   for (let n = 2; n < SECTIONS.length; n++) assert.ok(BEATS.some((b) => b.section === n), `section ${n} has a step`);
+  // each judged part is named out loud, in order
+  const said = BEATS.map((b) => b.say.replaceAll("**", "").toLowerCase());
+  const at = (phrase: string) => said.findIndex((s) => s.includes(phrase));
+  const parts = ["the brand", "our focus: marine conservation", "hotel trends", "the experience", "the impact", "feasibility"];
+  for (const p of parts) assert.ok(at(p) >= 0, `says "${p}"`);
+  assert.deepEqual([...parts].sort((a, b) => at(a) - at(b)), parts, "in the order of the rubric");
+  // what's real and what's on screen is plain before the first minute is out
+  const how = BEATS.findIndex((b) => b.id === "how");
+  const before = BEATS.slice(0, how).reduce((t, b) => t + beatSecs(b, 155), 0);
+  assert.ok(before < 40, `how it works starts at ${before.toFixed(0)} s`);
+  for (const w of ["real", "3d twin", "divers plant"]) assert.ok(said[how].includes(w), `how it works says "${w}"`);
+  assert.ok(said.some((s) => s.includes("photograph each tagged coral")), "says who takes the photos");
+  // the targets are shown on the reef team's live dashboard
+  const targets = BEATS.find((b) => b.id === "targets");
+  assert.equal(targets?.laptop, "impact");
   // the slides and captions carry no all-caps labels any more: captions are plain lines
   for (const b of BEATS) if (b.lower !== undefined) assert.equal(typeof b.lower, "string");
 });

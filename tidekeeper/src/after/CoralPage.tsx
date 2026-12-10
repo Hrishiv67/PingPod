@@ -137,6 +137,25 @@ export function CoralPage({ tag }: { tag: number }) {
             {stay.first}, {formatDate(stay.arrived)} to {formatDate(left)} · {grownCount} {grownCount === 1 ? "thing" : "things"} done
           </p>
 
+          {/* what happens to the real coral, and where its photos come from */}
+          <ol className="a-plan" aria-label={`What happens to ${stay.coralName}`}>
+            <li className="is-done">
+              <span className="a-plan-when">{formatMonth(left)}</span>
+              <span>Tagged {tagLabel(stay.tag)} on a nursery tree in the bay</span>
+            </li>
+            <li className={c.planted ? "is-done" : "is-now"}>
+              <span className="a-plan-when">Every month</span>
+              <span>The reef team photographs it on their cleaning dive</span>
+            </li>
+            <li className={c.planted ? "is-done" : ""}>
+              <span className="a-plan-when">
+                {c.planted ? "" : "About "}
+                {formatMonth(left + c.plantedAfter * MONTH)}
+              </span>
+              <span>{c.planted ? "Planted on the reef, and photographed there" : "Planted on the reef. You get its photo."}</span>
+            </li>
+          </ol>
+
           <section className="a-return" aria-labelledby="return-h">
             <Photo name="split" className="a-return-photo" />
             <h2 id="return-h" className="g-title a-return-title">
