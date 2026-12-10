@@ -1312,8 +1312,8 @@ function Help({ onClose }: { onClose: () => void }) {
 
 // --- text helpers ------------------------------------------------------------------------------
 
-function bold(s: string, from = 0): ReactNode[] {
-  return s.split("**").map((part, n) => ((n + from) % 2 ? <strong key={n}>{part}</strong> : part));
+function bold(s: string, from = 0, pre = ""): ReactNode[] {
+  return s.split("**").map((part, n) => ((n + from) % 2 ? <strong key={`${pre}${n}`}>{part}</strong> : part));
 }
 
 /** the line to say: words you can leave out are marked, and bracketed once you're behind */
@@ -1326,16 +1326,16 @@ function prompter(say: string, skip: string[], late: boolean): ReactNode[] {
     if (!hits.length) break;
     const { w, k } = hits.reduce((a, b) => (b.k < a.k ? b : a));
     const before = rest.slice(0, k);
-    out.push(...bold(before, stars));
+    out.push(...bold(before, stars, `${out.length}-`));
     stars += before.split("**").length - 1;
     out.push(
-      <span key={out.length} className={`st-skip${late ? " is-late" : ""}`}>
+      <span key={`skip${out.length}`} className={`st-skip${late ? " is-late" : ""}`}>
         {late ? `[${w}]` : w}
       </span>,
     );
     rest = rest.slice(k + w.length);
   }
-  out.push(...bold(rest, stars));
+  out.push(...bold(rest, stars, `${out.length}-`));
   return out;
 }
 const strip = (s: string) => s.replace(/\*\*/g, "");
