@@ -367,7 +367,7 @@ export const BEATS: Beat[] = [
     layout: "laptop",
     laptop: "impact",
     lower: "Measured live. Published either way.",
-    say: "Year one targets, tracked live here: **half** of stays taking part, seven in ten corals alive a year after planting, published either way, and more **direct** bookings.",
+    say: "Year-one targets, tracked live here: **half** of stays taking part, seven in ten corals alive a year after planting, published either way, and more **direct** bookings.",
   },
   {
     id: "callback",

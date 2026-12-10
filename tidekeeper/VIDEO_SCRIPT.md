@@ -233,7 +233,7 @@ A few easy things a day, and each one counts itself, so no one approves anything
 
 **28** · 4:27 · The laptop: “Measured live. Published either way.”
 
-> Year one targets, tracked live here: **half** of stays taking part, seven in ten corals alive a year after planting, published either way, and more **direct** bookings.
+> Year-one targets, tracked live here: **half** of stays taking part, seven in ten corals alive a year after planting, published either way, and more **direct** bookings.
 
 **29** · 4:38 · Photo: Now every guest gets to **help**, Tidekeeper · Six Senses La Sagesse
 
