@@ -758,6 +758,10 @@
   font-size: 100px;
   line-height: 1;
 }
+.stc-cell.is-us p + p {
+  margin-top: 10px !important;
+  font: 700 32px/1.25 var(--heavy);
+}
 .stc-grid-foot {
   grid-column: 1 / -1;
   margin-top: 6px !important;

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import "../styles/lobby.css";
-import { coralGrowth, sourceOf, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
+import { coralGrowth, sourceOf, UNLOCKS } from "../lib/actions.ts";
 import { ago, formatDay, formatTime } from "../lib/clock.ts";
 import { useNight, useNow, useResort } from "../lib/live.ts";
 import { feed, oneEach, pointsOf, reefNow, seaLife, simulateOne } from "../lib/store.ts";
@@ -50,7 +50,8 @@ export function Lobby() {
   );
   const { reached, next } = seaLife(state, now);
   const reef = reefNow(state, now);
-  const latest = feed(state, 3);
+  // two lines, big enough to read from across the room (and on video)
+  const latest = feed(state, 2);
   // now and then the year plays out on the restoration site
   const lapse = useTimelapse();
   const cap = lapse.p !== null ? lapseCaption(lapse.p, now, reef.planted) : null;
@@ -291,7 +292,7 @@ export function Lobby() {
 
       {cap && (
         <div className="lobby-moment lobby-lapse" role="status">
-          <p className="lobby-lapse-tag">Simulated first year: the pilot&rsquo;s 300 corals planted</p>
+          <p className="lobby-lapse-tag">Simulated: the pilot&rsquo;s 300 corals, planted over a year</p>
           <p className="lobby-moment-title">{cap.month}</p>
           <p className="lobby-moment-line">
             <span className="num">{cap.planted}</span> corals planted on the reef this year
@@ -334,11 +335,10 @@ export function Lobby() {
 
         <section className="lobby-year" aria-labelledby="lobby-year-h">
           <h2 id="lobby-year-h" className="lobby-label">
-            The pilot
+            This season
           </h2>
           <p className="lobby-year-n">
             <span className="num">{reef.planted}</span>
-            <span className="lobby-year-of"> of {YEAR_GOAL}</span>
           </p>
           <p className="lobby-year-line">corals planted · demo data</p>
         </section>

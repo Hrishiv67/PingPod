@@ -192,7 +192,7 @@ export function Styleguide() {
           <div>
             <p className="eyebrow">Tag · Avenir Next, bold</p>
             <p>
-              <span className="g-tag">No. 0417</span>
+              <span className="g-tag">No. 0254</span>
             </p>
           </div>
         </div>

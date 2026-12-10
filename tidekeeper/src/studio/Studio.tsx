@@ -1073,9 +1073,11 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
       );
     }
     case "strips": {
-      const rows = card.strips.flatMap((s) => s.rows);
-      const t = timing(say, rows.map((r) => r.at));
+      // rows with a word light as it's said; rows without one are on screen from the start, unlit
+      const cued = card.strips.flatMap((s) => s.rows).filter((r) => r.at);
+      const t = timing(say, cued.map((r) => r.at));
       let n = 0;
+      let c = 0;
       return (
         <div className="stc-strips">
           {card.strips.map((s) => (
@@ -1083,8 +1085,9 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
               <h2 className="stc-strip-title">{s.head}</h2>
               {s.rows.map((r) => {
                 const k = n++;
+                const lit = r.at ? t[c++] : null;
                 return (
-                  <div key={k} className="stc-sr stc-r is-live" style={at(t[k])}>
+                  <div key={k} className={`stc-sr stc-r${lit ? " is-live" : ""}`} style={at(lit ?? { d: 0.3, len: 600 })}>
                     <p className="stc-r-head">{r.head}</p>
                     <Lines text={r.text} />
                   </div>
@@ -1254,7 +1257,7 @@ const SOURCES = [
   "Four Seasons Maldives; Six Senses Laamu; Marriott; Accor; UNEP",
   "Goldstein, Cialdini & Griskevicius, J. Consumer Research 2008",
   "AHLA, via Smithsonian: towel reuse",
-  "Perry Institute: Reef Rescue Network, Grenada 2025; US$25 to grow and plant a coral",
+  "Perry Institute: Reef Rescue Network, Grenada 2025; 'Adopt a Coral', US$25 (a benchmark)",
   "Ocean Spirits, Grenada; GEF: lionfish in the Caribbean",
   "Cloudbeds: online travel agency commissions",
   "Map: Natural Earth. Photos: Wikimedia Commons (SunCat, CC BY 2.0; Stefan und Bille, CC BY-SA 3.0; Stabbur's Master, CC BY-SA 2.0); NOAA",

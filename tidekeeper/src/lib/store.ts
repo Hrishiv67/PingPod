@@ -15,7 +15,7 @@ import { clearPhotos } from "./photos.ts";
  */
 export interface Stay {
   id: string;
-  /** the room's coral's tag number, No. 0417 (shared by the party) */
+  /** the room's coral's tag number, No. 0254 (shared by the party) */
   tag: number;
   first: string;
   last: string;
@@ -170,7 +170,7 @@ const HOSTS: Host[] = [
 /** The other guests' corals. Mango is kept free for the demo guest (the video names theirs Mango). */
 const SEED_NAMES = CORAL_NAMES.filter((n) => n !== "Mango");
 
-export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 417, companion: "Jordan" };
+export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 254, companion: "Jordan" };
 
 /** A guest who stayed in July, so /coral/0212 shows a coral that's already on the reef. */
 export const PAST_GUEST = { first: "Marisol", last: "Reyes", tag: 212, coral: "Marley", monthsAgo: 5 };
@@ -188,7 +188,8 @@ export function seed(now: number): State {
   const parties: Party[] = [];
   const logs: Log[] = [];
   const nesting = isNestingSeason(now);
-  let tag = 380;
+  // in-house rooms hold pilot tags above the 186 already planted
+  let tag = 230;
   let n = 0;
 
   for (const p of PARTIES) {
@@ -200,7 +201,7 @@ export function seed(now: number): State {
     const room = `${ROOMS[Math.floor(r() * ROOMS.length)]} ${1 + Math.floor(r() * 24)}`;
     // one coral per room: the whole party grows it
     tag += 1 + Math.floor(r() * 2);
-    // keep No. 0417 for the demo guest's room
+    // keep No. 0254 for the demo guest's room
     if (tag === DEMO_GUEST.tag) tag += 1;
     // about one room in four hasn't scanned the card yet: no coral, nothing done
     const joined = n++ % 4 !== 3;
@@ -433,6 +434,16 @@ const patchLog = (id: string, patch: Partial<Log>) =>
  * Start the demo guest's stay (and their companion's), or return it if it's started. The
  * room card reserves the room's coral; nothing is earned until someone's first good thing.
  */
+/** In the studio the guest is the presenter: the first name typed for the title slide. */
+function guestFirst(): string {
+  if (!inStudio) return DEMO_GUEST.first;
+  try {
+    return localStorage.getItem("tk-studio-name")?.trim().split(/\s+/)[0] || DEMO_GUEST.first;
+  } catch {
+    return DEMO_GUEST.first;
+  }
+}
+
 export function startStay(): Stay {
   fresh();
   const existing = me ? state.stays.find((s) => s.id === me) : undefined;
@@ -447,7 +458,7 @@ export function startStay(): Stay {
     tag, coralName: null, coralSeed: tag * 37, coralColor: 1,
   };
   // in the studio the guest goes for "Some", so Earth Lab is on their Today
-  const mine: Stay = { id: uid(), first: DEMO_GUEST.first, pace: inStudio ? "some" : "easy", ...base };
+  const mine: Stay = { id: uid(), first: guestFirst(), pace: inStudio ? "some" : "easy", ...base };
   const companion: Stay = { id: uid(), first: DEMO_GUEST.companion, pace: "some", ...base };
   me = mine.id;
   try {

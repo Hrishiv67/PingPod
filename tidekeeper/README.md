@@ -2,7 +2,7 @@
 
 A guest sustainability program, built as a working prototype for the DECA × EHL Hospitality Sustainability Innovation Challenge.
 
-Every guest grows their own coral. On arrival you're given a real staghorn fragment on a coral tree in La Sagesse bay. You name it and pick its colour. The good things you do on the island grow it: refilling your bottle, wearing reef-safe sunscreen, snorkelling the nursery, planting mangroves. A fragment needs months on the tree, so when it's big enough the marine team plants it on the reef and sends you its photo. Together, everyone's good things bring sea life back to the reef each week: blue tang, then parrotfish, a hawksbill, a spotted eagle ray, and finally a night when the corals spawn.
+Every room grows its own coral. The card in your room reserves a real staghorn fragment in a licensed reef partner's nursery, and your first green choice makes it yours. You name it and pick its colour. The green choices everyone in the room makes on the island grow it: refilling your bottle, wearing reef-safe sunscreen, snorkelling the nursery, planting mangroves. A fragment needs months on the tree, so when it's big enough the marine team plants it on the reef and sends you its photo. Together, everyone's good things bring sea life back to the reef each week: blue tang, then parrotfish, a hawksbill, a spotted eagle ray, and finally a night when the corals spawn.
 
 The reef builds over the year too. A restoration site of storm rubble fills with planted colonies (186 of this year's 300 so far), the colonies grow into a thicket, juvenile fish move in, and grazers clean the algae off the rock. "Watch it build" on the Reef tab (and the lobby, every few minutes) plays January to today in eleven seconds.
 
@@ -28,7 +28,7 @@ npm run build      # typecheck + production build
 | `/s/NURSERY` (also MOLINERE, EARTHLAB, MANGROVES, CLEANUP, TURTLES) | Guest, at an outing | The host's card. Scanning it counts that outing and credits the host. |
 | `/lobby` | Lobby TV, landscape | The live 3D reef. The camera cuts to a coral when it grows and meets sea life as it comes back. Needs no interaction. |
 | `/staff` | Reef team | Today (a live feed of what counted, and what counted it), Impact, Who it helps, Program (the research), and Demo controls |
-| `/coral/0417` | Guest, after they leave | Their coral on the reef, grown by the months since the stay, and a reason to come back |
+| `/coral/0254` | Guest, after they leave | Their coral on the reef, grown by the months since the stay, and a reason to come back |
 
 Also: `/studio` (film the whole demo on one computer, below), `/card` (the room card with its QR code, print-ready) and `/styleguide` (the rules, and the pieces in their states).
 

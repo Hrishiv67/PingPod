@@ -154,7 +154,7 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
     const was = stageOf(points - plus);
     const is = stageOf(points);
     // the room's first good thing earns the coral the card reserved
-    if (points - plus <= 0) say(`${stay.coralName} is yours!`, "Your first good thing earned it", plus);
+    if (points - plus <= 0) say(`${stay.coralName} is yours!`, "Your first green choice earned it", plus);
     else say(is.index > was.index ? `${stay.coralName} is ${is.name.toLowerCase()}!` : `${stay.coralName} grew!`, is.next ? `${is.next.left} more to ${is.next.name}` : undefined, plus);
     if (path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [mineLogs.map((l) => l.status).join()]); // eslint-disable-line react-hooks/exhaustive-deps

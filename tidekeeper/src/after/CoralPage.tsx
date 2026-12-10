@@ -131,11 +131,11 @@ export function CoralPage({ tag }: { tag: number }) {
             {c.planted
               ? `Planted on the reef at La Sagesse in ${formatMonth(left + c.plantedAfter * MONTH)}.`
               : c.readyIn > 0
-                ? `Growing in the nursery at La Sagesse. Ready for the reef in about ${c.readyIn} month${c.readyIn === 1 ? "" : "s"}.`
+                ? `Growing in our reef partner's nursery. Planted on the reef in about ${c.plantedAfter - months} months.`
                 : "Ready for the reef. The marine team plants it this month."}
           </p>
           <p className="fine a-stay">
-            {stay.first}, {formatDate(stay.arrived)} to {formatDate(left)} · {grownCount} {grownCount === 1 ? "thing" : "things"} done
+            {stay.first}, {formatDate(stay.arrived) === formatDate(left) ? formatDate(left) : `${formatDate(stay.arrived)} to ${formatDate(left)}`} · {grownCount} {grownCount === 1 ? "thing" : "things"} done
           </p>
 
           {/* what happens to the real coral, and where its photos come from */}

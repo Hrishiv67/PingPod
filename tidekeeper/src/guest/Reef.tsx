@@ -39,11 +39,9 @@ export function Reef({ stay }: { stay: Stay }) {
         <section className="r-year" aria-labelledby="year-h">
           <div className="t-head">
             <h2 id="year-h" className="t-h">
-              The pilot
+              This season
             </h2>
-            <span className="t-count">
-              {planted} of {YEAR_GOAL}
-            </span>
+            <span className="t-count">{planted} planted</span>
           </div>
           <p className="r-year-line" aria-live="polite">
             {cap ? (

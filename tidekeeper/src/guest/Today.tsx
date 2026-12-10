@@ -24,7 +24,7 @@ export function CoralHead({ stay }: { stay: Stay }) {
         {earned ? " · yours" : " · reserved"}
       </span>
       <h1 className="g-coral-name">{stay.coralName}</h1>
-      {!earned && <p className="g-grow-line">Your first good thing makes it yours.</p>}
+      {!earned && <p className="g-grow-line">Your first green choice makes it yours.</p>}
       <div className="g-grow">
         <div className="meter" role="progressbar" aria-label="Growth" aria-valuemin={0} aria-valuemax={READY} aria-valuenow={Math.min(points, READY)}>
           <div className="meter-fill" style={{ transform: `scaleX(${Math.min(1, points / READY)})` }} />

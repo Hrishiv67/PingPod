@@ -732,3 +732,10 @@ html[data-embed="laptop"] .staff-impact .kpis > div {
 html[data-embed="laptop"] .staff-impact .kpis dd {
   font-size: 2.25rem;
 }
+
+/* on the studio's laptop the dashboard is filmed at 1:1, so its smallest text is set to read on video */
+html[data-embed="laptop"] {
+  --t-label: 1.375rem; /* 22 */
+  --t-small: 1.375rem; /* 22 */
+  --t-body: 1.5rem; /* 24 */
+}

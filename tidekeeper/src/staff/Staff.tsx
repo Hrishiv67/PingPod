@@ -381,7 +381,7 @@ function Impact({ state, now }: { state: State; now: number }) {
         <ul className="staff-plain">
           <li>The Tidekeeper app. Guests open it from the card in their room.</li>
           <li>Nothing to approve. Every good thing counts itself: a station code, a host&rsquo;s card, housekeeping&rsquo;s round or the till. Staff: one tap on the usual round, no hours cut.</li>
-          <li>One staghorn fragment per room that joins, earned by the room&rsquo;s first good thing, on a licensed partner&rsquo;s coral trees in La Sagesse bay. The Regenerative Impact Fund pays per coral earned.</li>
+          <li>One staghorn fragment per room that joins, earned by the room&rsquo;s first green choice, on a licensed partner&rsquo;s coral trees in La Sagesse bay. The Regenerative Impact Fund pays per coral earned.</li>
           <li>One reef screen, in the Earth Lab.</li>
         </ul>
       </section>

@@ -90,7 +90,7 @@ const HOW: { icon: IconName; tone: string; title: string; line: string }[] = [
   {
     icon: "sparkle",
     tone: "var(--gold)",
-    title: "Your first good thing makes it yours",
+    title: "Your first green choice makes it yours",
     line: "Refill your bottle, keep your towels, snorkel with the reef team. Every one after grows it, and everyone's together bring fish and turtles back.",
   },
   { icon: "turtle", tone: "var(--cyan)", title: "Then it goes on the reef", line: "When it's big enough, it's planted on the reef. If it doesn't make it, we'll tell you, and plant another." },

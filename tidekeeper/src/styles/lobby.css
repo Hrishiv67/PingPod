@@ -46,7 +46,7 @@
 }
 
 .lobby .wordmark-place {
-  font-size: clamp(0.8rem, 0.85vw, 1rem);
+  font-size: clamp(1rem, 1.25vw, 1.5rem);
   color: rgba(255, 255, 255, 0.85);
 }
 
@@ -76,13 +76,15 @@
   align-items: end;
   gap: clamp(24px, 3vw, 64px);
   padding: 0 clamp(28px, 4vw, 72px) clamp(24px, 3.4vw, 56px);
+  /* the foot sits over the nursery trees: a soft shadow keeps it readable over white */
+  text-shadow: 0 1px 14px rgb(0 42 60 / 0.6), 0 0 3px rgb(0 42 60 / 0.35);
 }
 
 .lobby-label {
   margin-bottom: 14px;
   font-family: var(--font-label);
   font-weight: 600;
-  font-size: clamp(0.95rem, 1.1vw, 1.3rem);
+  font-size: clamp(1.1rem, 1.3vw, 1.6rem);
   color: rgba(255, 255, 255, 0.82);
 }
 
@@ -151,7 +153,7 @@
 
 .lobby-year-line {
   margin-top: 6px;
-  font-size: clamp(0.95rem, 1.1vw, 1.3rem);
+  font-size: clamp(1.15rem, 1.4vw, 1.7rem);
   color: rgba(255, 255, 255, 0.86);
 }
 
@@ -176,7 +178,7 @@
 }
 
 .lobby-what {
-  font-size: clamp(0.9rem, 1vw, 1.15rem);
+  font-size: clamp(1.05rem, 1.25vw, 1.5rem);
   color: rgba(255, 255, 255, 0.8);
 }
 
@@ -233,7 +235,7 @@
 
 .lobby-moment-line {
   margin-top: 6px;
-  font-size: clamp(0.95rem, 1.15vw, 1.3rem);
+  font-size: clamp(1.1rem, 1.3vw, 1.6rem);
   color: var(--ink-2);
 }
 
@@ -250,7 +252,7 @@
   border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
-  font-size: clamp(0.9rem, 1.05vw, 1.2rem);
+  font-size: clamp(1.1rem, 1.3vw, 1.6rem);
   font-weight: 700;
 }
 
@@ -306,11 +308,11 @@
   top: clamp(110px, 13vh, 170px);
   left: clamp(28px, 4vw, 72px);
   width: clamp(360px, 30vw, 560px);
-  font-size: clamp(16px, 1.15vw, 22px);
+  font-size: clamp(18px, 1.3vw, 26px);
 }
 .lobby-field .field-name { font-size: 1.6em; }
 .lobby-field .field-line { font-size: 1.05em; }
-.lobby-field .field-sub, .lobby-field .field-note { font-size: 0.85em; }
+.lobby-field .field-sub, .lobby-field .field-note { font-size: 0.95em; }
 
 /* the type over the reef never gets in the way of a tap on it */
 .lobby-head,
