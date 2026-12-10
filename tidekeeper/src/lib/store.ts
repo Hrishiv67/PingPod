@@ -15,7 +15,7 @@ import { clearPhotos } from "./photos.ts";
  */
 export interface Stay {
   id: string;
-  /** the room's coral's tag number, No. 0254 (shared by the party) */
+  /** the room's coral's tag number, No. 1104 (shared by the party) */
   tag: number;
   first: string;
   last: string;
@@ -170,7 +170,7 @@ const HOSTS: Host[] = [
 /** The other guests' corals. Mango is kept free for the demo guest (the video names theirs Mango). */
 const SEED_NAMES = CORAL_NAMES.filter((n) => n !== "Mango");
 
-export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 254, companion: "Jordan" };
+export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 1104, companion: "Jordan" };
 
 /** A guest who stayed in July, so /coral/0212 shows a coral that's already on the reef. */
 export const PAST_GUEST = { first: "Marisol", last: "Reyes", tag: 212, coral: "Marley", monthsAgo: 5 };
@@ -188,8 +188,9 @@ export function seed(now: number): State {
   const parties: Party[] = [];
   const logs: Log[] = [];
   const nesting = isNestingSeason(now);
-  // in-house rooms hold pilot tags above the 186 already planted
-  let tag = 230;
+  // the demo is set about eight months into year one: the pilot's first 186 corals are on the reef,
+  // and the rooms in house hold the newest tags, just below the demo guest's
+  let tag = 1080;
   let n = 0;
 
   for (const p of PARTIES) {
@@ -201,7 +202,7 @@ export function seed(now: number): State {
     const room = `${ROOMS[Math.floor(r() * ROOMS.length)]} ${1 + Math.floor(r() * 24)}`;
     // one coral per room: the whole party grows it
     tag += 1 + Math.floor(r() * 2);
-    // keep No. 0254 for the demo guest's room
+    // keep No. 1104 for the demo guest's room
     if (tag === DEMO_GUEST.tag) tag += 1;
     // about one room in four hasn't scanned the card yet: no coral, nothing done
     const joined = n++ % 4 !== 3;
@@ -454,7 +455,7 @@ export function startStay(): Stay {
   let tag = DEMO_GUEST.tag;
   while (used.has(tag)) tag += 1;
   const base = {
-    last: DEMO_GUEST.last, room: "Beach Villa 12", partyId: party.id, arrived: now - 2 * HOUR, departs: now + 3 * DAY, checkedOut: null, live: true,
+    last: DEMO_GUEST.last, room: "Beach Villa 12", partyId: party.id, arrived: inStudio ? now - 5 * DAY : now - 2 * HOUR, departs: now + 3 * DAY, checkedOut: null, live: true,
     tag, coralName: null, coralSeed: tag * 37, coralColor: 1,
   };
   // in the studio the guest goes for "Some", so Earth Lab is on their Today

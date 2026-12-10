@@ -208,7 +208,7 @@ export function App() {
     }
   }, [surface]);
 
-  // /reef/0254 is the old card's link; it now opens the coral page
+  // /reef/1104 is the old card's link; it now opens the coral page
   const coral = path.match(/^\/(?:coral|reef)\/(\d{1,5})$/);
   let view;
   if (path === "/" || path === "/reef" || path === "/stay") view = <GuestApp key={fresh} path={path} />;

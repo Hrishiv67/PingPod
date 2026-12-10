@@ -186,11 +186,11 @@ test("the script covers everything the judges look for, from scratch, without na
   // what's new, and why it's Six Senses
   for (const w of ["creative and innovative", "yourself", "others", "the world", "every guest can join"]) has(w);
   // delivery and feasibility
-  for (const w of ["delivery and feasibility", "sustainability manager", "25 dollars", "the pilot: 300 corals", "saves about 40,000 dollars in booking-site fees", "spends only 2,500 itself", "if one dies"]) has(w);
+  for (const w of ["delivery and feasibility", "sustainability manager", "25 dollars", "the pilot: 300 corals", "one joining stay in twenty", "saves about 40,000 dollars in booking-site fees", "spending just 2,500 beyond the fund", "if a coral dies"]) has(w);
   // nothing that overclaims, or talks about the judging
   const shown = BEATS.flatMap((b) => [b.say, b.lower ?? "", JSON.stringify(b.card ?? {})].map((x) => x.toLowerCase()));
   for (const x of shown) for (const bad of ["rubric", "criteria", "criterion", "no download", "zero staff", "twin"]) assert.ok(!x.includes(bad), `"${bad}" in: ${x}`);
-  for (const x of said) for (const bad of ["proof", "lobby", "17 percent", "every guest earn", "live dashboard", "repaid", "covers the year", "pays for a year of corals", "nearly matches"]) assert.ok(!x.includes(bad), `"${bad}" said in: ${x}`);
+  for (const x of said) for (const bad of ["proof", "lobby", "17 percent", "every guest earn", "live dashboard", "repaid", "covers the year", "pays for a year of corals", "nearly matches", "spends only", "if one dies"]) assert.ok(!x.includes(bad), `"${bad}" said in: ${x}`);
   // every section has a step, and the title of each is sentence case
   for (let n = 1; n < SECTIONS.length; n++) assert.ok(BEATS.some((b) => b.section === n), `section ${n} has a step`);
   for (const t of SECTIONS.slice(1)) assert.equal(t[0], t[0].toUpperCase(), t), assert.ok(t.slice(1) === t.slice(1).replace(/[A-Z]{2,}/g, ""), `${t} is sentence case`);

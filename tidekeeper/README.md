@@ -28,7 +28,7 @@ npm run build      # typecheck + production build
 | `/s/NURSERY` (also MOLINERE, EARTHLAB, MANGROVES, CLEANUP, TURTLES) | Guest, at an outing | The host's card. Scanning it counts that outing and credits the host. |
 | `/lobby` | Lobby TV, landscape | The live 3D reef. The camera cuts to a coral when it grows and meets sea life as it comes back. Needs no interaction. |
 | `/staff` | Reef team | Today (a live feed of what counted, and what counted it), Impact, Who it helps, Program (the research), and Demo controls |
-| `/coral/0254` | Guest, after they leave | Their coral on the reef, grown by the months since the stay, and a reason to come back |
+| `/coral/1104` | Guest, after they leave | Their coral on the reef, grown by the months since the stay, and a reason to come back |
 
 Also: `/studio` (film the whole demo on one computer, below), `/card` (the room card with its QR code, print-ready) and `/styleguide` (the rules, and the pieces in their states).
 

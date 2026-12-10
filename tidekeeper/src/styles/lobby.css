@@ -157,6 +157,15 @@
   color: rgba(255, 255, 255, 0.86);
 }
 
+/* the feed sits over the white nursery tree: a dark glass card, shaped like the QR card, keeps it readable */
+.lobby-feed-wrap {
+  padding: 14px 18px 10px;
+  background: rgb(4 30 46 / 0.62);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
 .lobby-feed {
   list-style: none;
   margin: 0;

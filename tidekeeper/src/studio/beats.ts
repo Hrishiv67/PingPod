@@ -203,7 +203,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: shot("reef"),
-    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. La Sagesse's Impact Fund pays for the corals; its Earth Lab runs workshops.",
+    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. La Sagesse's Impact Fund would cover the corals; its Earth Lab runs workshops.",
     skip: ["its Earth Lab runs workshops."],
   },
   {
@@ -289,7 +289,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: shot("reef"),
-    say: "Now, hotel issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say finding them takes too much **effort**. Regulators now crack down on **unproven** green claims.",
+    say: "Now, hotel issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say finding them takes too much **effort**. Regulators crack down on **unproven** green claims.",
   },
   {
     id: "trend-more",
@@ -324,7 +324,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: shot("outplant"),
-    say: "So Tidekeeper answers each problem: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.",
+    say: "Tidekeeper answers each problem: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.",
   },
 
   // 5. What hotels do today -----------------------------------------------------------------
@@ -392,7 +392,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "Easiest first: a refill keeps plastic off day trips · counts once a day",
-    say: "I see three of eleven choices. My first: I refill at the pool and scan the station's code. Being there is the check, and **Mango is ours**, here and on the Earth Lab's reef screen.",
+    say: "I see three of eleven choices. My first: I refill at the pool and scan the station's code. Being there is the check: **Mango is ours**, here and on the Earth Lab's reef screen.",
     todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
   {
@@ -440,7 +440,7 @@ export const BEATS: Beat[] = [
     overlay: "email",
     tag: "Simulated: the pilot's 300 corals, planted over a year",
     lower: "Guests: a reef receipt · The hotel: green claims it can prove",
-    say: "Now, the impact on each stakeholder. **Guests** get a reef receipt and a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that invite direct rebookings.",
+    say: "Now, the impact on each stakeholder. **Guests** get a reef receipt and a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that bring guests back.",
     todo: "The year plays by itself, about 11 seconds. Press L to play it again.",
     cue: { kind: "lapse", label: "Play the year again", key: "l" },
   },
@@ -566,15 +566,15 @@ export const BEATS: Beat[] = [
           rows: [
             { head: "Per coral", text: "≈ US$25 to grow and plant, paid by the Impact Fund · free to guests · one per room that joins", at: "Impact Fund" },
             { head: "Pilot", text: "300 corals · about 2 months · US$7,500 · at month 3, go on if 40% of stays join", at: "The pilot" },
-            { head: "Year one", text: "≈ 1,700 corals ≈ US$42,000 · the Fund: ≥ US$53,000 a year", at: "If one guest" },
-            { head: "Payback", text: "If 1 in 20 joining stays rebooks direct (above those that don't): ≈ US$39,700 a year of booking-site fees saved", at: "saves about" },
-            { head: "Hotel's own cost", text: "≈ US$2,500: reef screen, print, hosting", at: "spends only" },
+            { head: "Year one", text: "≈ 1,700 corals ≈ US$42,000 · the Fund: ≥ US$53,000 a year", at: "If one joining" },
+            { head: "Payback", text: "If 1 in 20 joining stays rebooks direct (beyond the usual rate): ≈ US$39,700 a year of booking-site fees saved", at: "saves about" },
+            { head: "Hotel's own cost", text: "≈ US$2,500: reef screen, print, hosting", at: "spending just" },
           ],
         },
         {
           head: "The risks",
           rows: [
-            { head: "A coral dies", text: "We tell you, and plant a spare", at: "If one dies" },
+            { head: "A coral dies", text: "We tell you, and plant a spare", at: "If a coral dies" },
             { head: "Storms, heat", text: "Two nursery sites, at two depths" },
             { head: "Costs rise", text: "Re-tender; top up the Fund from the fees saved" },
             { head: "Privacy", text: "A room code, no login · email only if you opt in" },
@@ -588,7 +588,7 @@ export const BEATS: Beat[] = [
     clean: true,
     tv: shot("outplant"),
     hold: 13,
-    say: "The **Impact Fund** pays 25 dollars a coral, free to guests. The pilot: **300 corals**. If one guest in twenty rebooks directly, the hotel saves about 40,000 dollars in booking-site fees, and spends only 2,500 itself. If one dies, we **replant**.",
+    say: "The **Impact Fund** pays 25 dollars a coral, free to guests. The pilot: **300 corals**. If one joining stay in twenty rebooks directly, the hotel saves about 40,000 dollars in booking-site fees, spending just 2,500 beyond the Fund. If a coral dies, we **replant**.",
   },
 
   // 12. The close ------------------------------------------------------------------------------------
