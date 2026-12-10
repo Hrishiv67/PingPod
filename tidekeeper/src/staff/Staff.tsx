@@ -53,10 +53,26 @@ export function Staff() {
   const now = useNow(10_000);
   useTitle("Reef team · Six Senses La Sagesse");
   const [tab, setTab] = useState<Tab>("feed");
-  // the studio turns the laptop to the right tab for each beat
+  // the studio turns the laptop to the right tab for each beat (each visit counts, even to the same tab)
+  const [visit, setVisit] = useState(0);
   useEffect(() => {
-    if (embed) (window as unknown as { __tk?: { tab: (t: Tab) => void } }).__tk = { tab: setTab };
+    if (embed)
+      (window as unknown as { __tk?: { tab: (t: Tab) => void } }).__tk = {
+        tab: (t) => {
+          setTab(t);
+          setVisit((v) => v + 1);
+        },
+      };
   }, []);
+  // on the studio's laptop, Impact opens at the top, then glides down to the year-one targets
+  // about when the script reaches them ("…against year-one targets", some 4 seconds in)
+  useEffect(() => {
+    if (embed !== "laptop") return;
+    window.scrollTo({ top: 0 });
+    if (tab !== "impact") return;
+    const id = window.setTimeout(() => document.querySelector(".staff-goals")?.scrollIntoView({ block: "end", behavior: "smooth" }), 3000);
+    return () => window.clearTimeout(id);
+  }, [tab, visit]);
   const [hostId, setHostId] = useState(() => readHost(state));
   const tabs: { id: Tab; label: string }[] = [
     { id: "feed", label: "Today" },
@@ -225,34 +241,93 @@ function Feed({ state, now }: { state: State; now: number }) {
 function Impact({ state, now }: { state: State; now: number }) {
   const n = impact(state, now);
   const { reached, next } = seaLife(state, now);
-  const here = inHouse(state, now);
+  const shift = n.feel.after - n.feel.before;
 
   return (
-    <>
+    <div className="staff-impact">
       <h1 className="staff-title">Impact</h1>
 
-      <dl className="kpis">
-        <div>
-          <dt>Corals growing</dt>
-          <dd className="num">{n.growing}</dd>
-          <p>One for each guest in house.</p>
-        </div>
-        <div>
-          <dt>Ready for the reef</dt>
-          <dd className="num">{n.ready}</dd>
-          <p>Waiting to be planted.</p>
-        </div>
-        <div>
-          <dt>Planted this season</dt>
-          <dd className="num">{n.planted}</dd>
-          <p>On the reef in the bay.</p>
-        </div>
-        <div>
-          <dt>Guests taking part</dt>
-          <dd className="num">{pct(n.participation)}</dd>
-          <p>Of {here.length} in house.</p>
-        </div>
-      </dl>
+      <section className="staff-block" aria-labelledby="eng-h">
+        <h2 id="eng-h" className="section-head">
+          Engagement
+        </h2>
+        <dl className="kpis">
+          <div>
+            <dt>Stays joining</dt>
+            <dd className="num">{pct(n.participation)}</dd>
+            <p>Of {n.rooms} rooms in house.</p>
+          </div>
+          <div>
+            <dt>Choices per guest</dt>
+            <dd className="num">{n.perGuest.toFixed(1)}</dd>
+            <p>Checked, this week.</p>
+          </div>
+          <div>
+            <dt>Outings led</dt>
+            <dd className="num">{n.sessions}</dd>
+            <p>This week.</p>
+          </div>
+          <div>
+            <dt>Corals earned</dt>
+            <dd className="num">{n.earned}</dd>
+            <p>One per room, in house now.</p>
+          </div>
+        </dl>
+      </section>
+
+      <section className="staff-block" aria-labelledby="imp-h">
+        <h2 id="imp-h" className="section-head">
+          Impact
+        </h2>
+        <dl className="kpis">
+          <div>
+            <dt>Refill-station scans</dt>
+            <dd className="num">{n.refills.toLocaleString("en-US")}</dd>
+            <p>This season, one a day each.</p>
+          </div>
+          <div>
+            <dt>Towel washes saved</dt>
+            <dd className="num">{n.towels.toLocaleString("en-US")}</dd>
+            <p>This season.</p>
+          </div>
+          <div>
+            <dt>Planted this season</dt>
+            <dd className="num">{n.planted}</dd>
+            <p>On the reef in the bay.</p>
+          </div>
+          <div>
+            <dt>Ready for the reef</dt>
+            <dd className="num">{n.ready}</dd>
+            <p>Waiting to be planted.</p>
+          </div>
+        </dl>
+      </section>
+
+      <section className="staff-block" aria-labelledby="feel-h">
+        <h2 id="feel-h" className="section-head">
+          Perception: &ldquo;How much can one hotel stay help a reef?&rdquo; (1 to 5)
+        </h2>
+        <dl className="kpis">
+          <div>
+            <dt>At check-in</dt>
+            <dd className="num">{n.feel.before.toFixed(1)}</dd>
+            <p>Average answer.</p>
+          </div>
+          <div>
+            <dt>At checkout</dt>
+            <dd className="num">{n.feel.after.toFixed(1)}</dd>
+            <p>Same question.</p>
+          </div>
+          <div>
+            <dt>Shift</dt>
+            <dd className="num">
+              {shift >= 0 ? "+" : "−"}
+              {Math.abs(shift).toFixed(1)}
+            </dd>
+            <p>Points, this season.</p>
+          </div>
+        </dl>
+      </section>
 
       <section className="staff-block staff-goals" aria-labelledby="goal-h">
         <h2 id="goal-h" className="section-head">
@@ -260,9 +335,9 @@ function Impact({ state, now }: { state: State; now: number }) {
         </h2>
         <dl className="kpis">
           <div>
-            <dt>Stays taking part</dt>
+            <dt>Stays joining</dt>
             <dd className="num">50%</dd>
-            <p>Of every stay in the pilot year.</p>
+            <p>Of every stay in year one.</p>
           </div>
           <div>
             <dt>Corals alive after a year</dt>
@@ -270,40 +345,17 @@ function Impact({ state, now }: { state: State; now: number }) {
             <p>On the reef, checked on dives.</p>
           </div>
           <div>
-            <dt>Direct bookings</dt>
-            <dd className="num">Up</dd>
-            <p>Guests come back to see their coral.</p>
+            <dt>Perception</dt>
+            <dd className="num">+1</dd>
+            <p>Point, check-in to checkout.</p>
           </div>
           <div>
-            <dt>New tasks for staff</dt>
-            <dd className="num">0</dd>
-            <p>Every good thing counts itself.</p>
+            <dt>Rebook direct</dt>
+            <dd className="num">1 in 20</dd>
+            <p>Of stays that join. That repays the year&rsquo;s corals.</p>
           </div>
         </dl>
       </section>
-
-      <dl className="kpis kpis-quiet">
-        <div>
-          <dt>Checked actions</dt>
-          <dd className="num">{n.week}</dd>
-          <p>This week.</p>
-        </div>
-        <div>
-          <dt>Outings led</dt>
-          <dd className="num">{n.sessions}</dd>
-          <p>This week.</p>
-        </div>
-        <div>
-          <dt>Bottles refilled</dt>
-          <dd className="num">{n.refills.toLocaleString("en-US")}</dd>
-          <p>This season.</p>
-        </div>
-        <div>
-          <dt>Towel washes saved</dt>
-          <dd className="num">{n.towels.toLocaleString("en-US")}</dd>
-          <p>This season.</p>
-        </div>
-      </dl>
 
       <section className="staff-block" aria-labelledby="life-h">
         <h2 id="life-h" className="section-head">
@@ -328,12 +380,12 @@ function Impact({ state, now }: { state: State; now: number }) {
         </h2>
         <ul className="staff-plain">
           <li>The Tidekeeper app. Guests open it from the card in their room.</li>
-          <li>Nothing to approve. Every good thing counts itself: a station code, a host's card, housekeeping's round or the till.</li>
-          <li>One staghorn fragment per stay that takes part, on a licensed partner's coral trees in La Sagesse bay, paid for by the Regenerative Impact Fund.</li>
-          <li>One screen in the lobby.</li>
+          <li>Nothing to approve. Every good thing counts itself: a station code, a host&rsquo;s card, housekeeping&rsquo;s round or the till. Staff: one tap on the usual round, no hours cut.</li>
+          <li>One staghorn fragment per room that joins, earned by the room&rsquo;s first good thing, on a licensed partner&rsquo;s coral trees in La Sagesse bay. The Regenerative Impact Fund pays per coral earned.</li>
+          <li>One reef screen, in the Earth Lab.</li>
         </ul>
       </section>
-    </>
+    </div>
   );
 }
 
@@ -464,8 +516,8 @@ function Program() {
         <div>
           <h1 className="staff-title">The program</h1>
           <p className="staff-lede">
-            Every guest grows a real staghorn fragment on a partner's coral tree in La Sagesse bay. Their habits and outings, counted by systems
-            the resort already runs, grow it. When it's ready, the marine team plants it on the reef.
+            Every room that joins earns a real staghorn fragment in a licensed Grenadian reef partner's nursery. The party's green choices, counted
+            by systems the resort already runs, grow it. When it's ready, the partner's divers plant it on the reef.
           </p>
         </div>
         <Photo name="nursery" className="program-photo" />
@@ -518,13 +570,13 @@ function Program() {
           How it stays honest
         </h2>
         <ul className="staff-plain">
-          <li>A fragment needs months on the tree. The marine team plants a guest's coral when it's big enough, then sends them its photo. If it dies, the guest is told and another is planted; survival is published.</li>
+          <li>A fragment needs months on the tree. The reef partner's divers plant a room's coral when it's big enough, then sends them its photo. If it dies, the guest is told and another is planted; survival is published.</li>
           <li>The fish on screen show the week's shared goal, not a fish count.</li>
           <li>
             Nobody just taps "done", and nobody approves anything. Refills are scanned at the water station, outings with the host's card, towels on
             housekeeping's round, and mineral sunscreen or a lionfish dinner at the till.
           </li>
-          <li>What it takes: four station stickers, six host cards, one lobby screen and a web app. No download, and it runs on the Earth Lab team that's already there.</li>
+          <li>What it takes: four water-station codes, six host cards, one reef screen in the Earth Lab, and the app. It runs on the Earth Lab team that's already there.</li>
           <li>Pilot for a year and measure refills, towel reuse, how many guests join, and how many come back direct to see their coral.</li>
         </ul>
       </section>

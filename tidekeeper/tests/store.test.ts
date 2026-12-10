@@ -7,8 +7,12 @@ import {
   askFor,
   cancel,
   dueRounds,
+  feed,
   getSnapshot,
+  impact,
+  isEarned,
   nextSeaLife,
+  perception,
   participation,
   pointsOf,
   reefNow,
@@ -44,7 +48,13 @@ test("the seed is a believable week where everything counted itself", () => {
   assert.ok(s.logs.every((l) => !unnamed.has(l.stayId)));
   const part = participation(s, TWO_PM_GRENADA);
   assert.ok(part > 0.5 && part < 0.9, `participation ${part}`);
-  assert.equal(new Set(s.stays.map((st) => st.tag)).size, s.stays.length, "tags are unique");
+  // one coral per room: everyone in a party shares its tag, and no two rooms share one
+  const tagOf = new Map<string, number>();
+  for (const st of s.stays) {
+    assert.equal(tagOf.get(st.partyId) ?? st.tag, st.tag, "a room has one coral");
+    tagOf.set(st.partyId, st.tag);
+  }
+  assert.equal(new Set(tagOf.values()).size, tagOf.size, "rooms' tags are unique");
   assert.ok(s.logs.every((l) => l.at <= s.seededAt));
   // nothing waits on a person: every log is grown, or towels waiting for this morning's round
   assert.ok(s.logs.every((l) => l.status === "grown" || ACTION_BY_ID[l.actionId]?.ask), "only round requests wait");
@@ -105,8 +115,48 @@ test("a guest starts a stay, names their coral and picks a pace", () => {
   const mine = getSnapshot().state.stays.find((s) => s.id === me.id)!;
   assert.equal(mine.coralName, "Nutmeg");
   assert.equal(mine.pace, "some");
-  assert.equal(getSnapshot().state.stays.filter((s) => s.partyId === me.partyId).length, 2);
+  const room = getSnapshot().state.stays.filter((s) => s.partyId === me.partyId);
+  assert.equal(room.length, 2);
+  // one coral per room: the companion shares its tag and name, and the card only reserved it
+  assert.ok(room.every((s) => s.tag === me.tag && s.coralName === "Nutmeg"), "the room shares one coral");
+  updateMyStay({ coralColor: 3 });
+  assert.ok(getSnapshot().state.stays.filter((s) => s.partyId === me.partyId).every((s) => s.coralColor === 3));
+  assert.ok(!getSnapshot().state.logs.some((l) => room.some((s) => s.id === l.stayId)), "nobody in the room has done anything yet");
+  assert.equal(isEarned(getSnapshot().state, me.id), false, "reserved, not earned");
   assert.equal(startStay().id, me.id, "starting again returns the same stay");
+});
+
+test("a room's first counted good thing earns its coral, and the reef screen says so", () => {
+  const s = seed(TWO_PM_GRENADA);
+  const now = TWO_PM_GRENADA;
+  const party = s.parties.find((p) => s.stays.filter((st) => st.partyId === p.id && st.coralName && st.arrived < now && st.departs > now).length >= 2)!;
+  const [a, b] = s.stays.filter((st) => st.partyId === party.id);
+  const ids = new Set([a.id, b.id, ...s.stays.filter((st) => st.partyId === party.id).map((st) => st.id)]);
+  const bare = { ...s, logs: s.logs.filter((l) => !ids.has(l.stayId)) };
+  assert.equal(isEarned(bare, a.id), false);
+  const refill = ACTION_BY_ID.refill;
+  const first = { id: "earn", stayId: b.id, actionId: "refill", at: now - 1000, status: "grown" as const, growth: refill.growth, station: "POOL", resolvedAt: now - 1000 };
+  const earned = { ...bare, logs: [...bare.logs, first] };
+  assert.equal(isEarned(earned, a.id), true, "anyone in the room earns it for everyone");
+  assert.equal(pointsOf(earned, a.id), pointsOf(earned, b.id), "the room grows one coral together");
+  assert.equal(feed(earned, 1)[0].log.id, "earn");
+  assert.equal(feed(earned, 1)[0].first, true, "the reef screen says it was earned");
+  const again = { ...earned, logs: [...earned.logs, { ...first, id: "grow", stayId: a.id, resolvedAt: now - 500, at: now - 500 }] };
+  assert.equal(feed(again, 1)[0].first, false, "after that, it grew");
+  assert.equal(pointsOf(again, b.id), 2 * refill.growth);
+  // participation counts rooms, not guests
+  assert.ok(participation(again, now) >= participation(bare, now));
+  assert.ok(impact(again, now).earned >= 1);
+});
+
+test("one question at check-in and checkout shows how perception moves", () => {
+  const s = seed(TWO_PM_GRENADA);
+  const p = perception(s);
+  assert.ok(p.before > 2 && p.before < 3.2, `before ${p.before}`);
+  assert.ok(p.after > 3.4 && p.after < 4.2, `after ${p.after}`);
+  const answered = { ...s, stays: s.stays.map((st, i) => (i === 0 ? { ...st, feel: { before: 2, after: 5 } } : st)) };
+  assert.ok(perception(answered).after > p.after, "a new answer counts");
+  assert.ok(Math.abs(impact(s, TWO_PM_GRENADA).feel.after - p.after) < 1e-9);
 });
 
 test("nothing is photographed or approved: every good thing has a way to count itself", () => {
@@ -128,7 +178,7 @@ test("a till charge to the villa counts the lionfish straight away, once a day",
   assert.equal(systemReport(me.id, "refill"), null, "a till can't report a refill");
   const feed = systemsToday(getSnapshot().state, resortNow());
   assert.equal(feed[0].log.id, lunch.id, "newest first");
-  assert.equal(feed[0].source, "Restaurant till");
+  assert.equal(feed[0].source, "Restaurant till · Eat With Six Senses");
 });
 
 test("scanning a water station grows the coral straight away, once a day", () => {

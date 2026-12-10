@@ -9,9 +9,13 @@ import { ACTION_BY_ID, ACTIONS, cardByCode, cardFor, checkerOf, CORAL_NAMES, fit
 import { atHour, dayKey, isNestingSeason, nightAmount, resortClock, sessionHour, sessionLabel } from "./clock.ts";
 import { clearPhotos } from "./photos.ts";
 
+/**
+ * One guest's stay. A room (a party) grows one coral together: everyone in it carries the
+ * same tag, name, seed and colour, and every member's good things grow it.
+ */
 export interface Stay {
   id: string;
-  /** the coral's tag number, No. 0417 */
+  /** the room's coral's tag number, No. 0417 (shared by the party) */
   tag: number;
   first: string;
   last: string;
@@ -27,6 +31,10 @@ export interface Stay {
   coralColor: number;
   /** a real person using this demo (housekeeping's round reaches their requests on its own) */
   live?: boolean;
+  /** "How much can one hotel stay help a reef?", 1 to 5, at check-in and at checkout */
+  feel?: { before?: number; after?: number };
+  /** the monthly coral photo by email: only if the guest asks, at checkout */
+  emailOptIn?: boolean;
 }
 
 export interface Party {
@@ -38,6 +46,8 @@ export interface Host {
   id: string;
   name: string;
   post: string;
+  /** thanked by name on the reef screen (staff choose; off means "Housekeeping" alone) */
+  optIn?: boolean;
 }
 
 /**
@@ -84,6 +94,12 @@ export interface ClockPin {
   rate: number;
 }
 
+/** Perception answers from guests already gone this season: [sum, count] at check-in and at checkout. */
+export interface Feel {
+  before: [number, number];
+  after: [number, number];
+}
+
 export interface State {
   v: typeof STATE_VERSION;
   seededAt: number;
@@ -93,7 +109,7 @@ export interface State {
   logs: Log[];
   settings: Settings;
   /** guests who already left this week and season, as plain counts */
-  season: { weekBase: number; planted: number; refills: number; towels: number };
+  season: { weekBase: number; planted: number; refills: number; towels: number; feel: Feel };
   returns: { coralVisits: number; returnStays: number };
 }
 
@@ -145,16 +161,16 @@ const PARTIES: { name: string; guests: [string, string][]; pace: Pace }[] = [
 const ROOMS = ["Ocean Suite", "Garden Villa", "Beach Villa", "Hillside Villa"];
 
 const HOSTS: Host[] = [
-  { id: "h-kerry", name: "Kerry-Ann Joseph", post: "Reef Host, marine team" },
-  { id: "h-shem", name: "Shem Charles", post: "Reef Host, snorkel guide" },
-  { id: "h-nadine", name: "Nadine Francis", post: "Earth Lab host" },
-  { id: "h-rooms", name: "Marcia Pierre", post: "Housekeeping, Ocean Suites" },
+  { id: "h-kerry", name: "Kerry-Ann Joseph", post: "Reef Host, marine team", optIn: true },
+  { id: "h-shem", name: "Shem Charles", post: "Reef Host, snorkel guide", optIn: true },
+  { id: "h-nadine", name: "Nadine Francis", post: "Earth Lab host", optIn: true },
+  { id: "h-rooms", name: "Marcia Pierre", post: "Housekeeping, Ocean Suites", optIn: true },
 ];
 
 /** The other guests' corals. Mango is kept free for the demo guest (the video names theirs Mango). */
 const SEED_NAMES = CORAL_NAMES.filter((n) => n !== "Mango");
 
-export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 417, companion: "Jordan", companionCoral: "Sorrel" };
+export const DEMO_GUEST = { first: "Avery", last: "Collins", tag: 417, companion: "Jordan" };
 
 /** A guest who stayed in July, so /coral/0212 shows a coral that's already on the reef. */
 export const PAST_GUEST = { first: "Marisol", last: "Reyes", tag: 212, coral: "Marley", monthsAgo: 5 };
@@ -167,7 +183,7 @@ const SEEDED_WEEK = UNLOCKS[3].at - 8;
 
 /** A believable week at the resort, generated the same way every time. */
 export function seed(now: number): State {
-  const r = rng(20261211);
+  const r = rng(20261218);
   const stays: Stay[] = [];
   const parties: Party[] = [];
   const logs: Log[] = [];
@@ -182,15 +198,20 @@ export function seed(now: number): State {
     const arrived = now - arrivedDaysAgo * DAY - Math.floor(r() * 6) * HOUR;
     const departs = now + (1 + Math.floor(r() * 4)) * DAY;
     const room = `${ROOMS[Math.floor(r() * ROOMS.length)]} ${1 + Math.floor(r() * 24)}`;
+    // one coral per room: the whole party grows it
+    tag += 1 + Math.floor(r() * 2);
+    // keep No. 0417 for the demo guest's room
+    if (tag === DEMO_GUEST.tag) tag += 1;
+    // about one room in four hasn't scanned the card yet: no coral, nothing done
+    const joined = n++ % 4 !== 3;
+    const coralName = joined ? SEED_NAMES[(n * 7) % SEED_NAMES.length] : null;
+    const coralColor = Math.floor(r() * 7);
     for (const [first, last] of p.guests) {
-      tag += 1 + Math.floor(r() * 2);
-      // keep No. 0417 and 0418 for the demo guest and their companion
-      if (tag === DEMO_GUEST.tag || tag === DEMO_GUEST.tag + 1) tag = DEMO_GUEST.tag + 2;
-      // about one guest in four hasn't scanned the card yet: no coral, nothing done
-      const joined = n++ % 4 !== 3;
       const stay: Stay = {
         id: uid(), tag, first, last, room, partyId: party.id, pace: p.pace, arrived, departs, checkedOut: null,
-        coralName: joined ? SEED_NAMES[(n * 7) % SEED_NAMES.length] : null, coralSeed: tag * 37, coralColor: Math.floor(r() * 7),
+        coralName, coralSeed: tag * 37, coralColor,
+        // most answer the check-in question: mostly 2s and 3s
+        ...(joined && r() < 0.8 ? { feel: { before: r() < 0.45 ? 2 : r() < 0.75 ? 3 : r() < 0.6 ? 1 : 4 } } : {}),
       };
       stays.push(stay);
       if (!joined) continue;
@@ -250,7 +271,8 @@ export function seed(now: number): State {
     hosts: HOSTS,
     logs,
     settings: { clockOffsetMs: 0, autoSystems: true, simulate: true, nesting: false, boost: 0 },
-    season: { weekBase: Math.max(0, SEEDED_WEEK - verified), planted: 186, refills: 2_940, towels: 1_210 },
+    // the season so far: guests already gone answered 2.6 on arrival and 3.8 at checkout, on average
+    season: { weekBase: Math.max(0, SEEDED_WEEK - verified), planted: 186, refills: 2_940, towels: 1_210, feel: { before: [499, 192], after: [619, 163] } },
     returns: { coralVisits: 412, returnStays: 23 },
   };
 }
@@ -329,9 +351,19 @@ export function keepMine(remote: State, local: State, mineId: string | null = me
   }
   const used = new Set(remote.stays.map((st) => st.tag));
   const ours = local.stays.filter((st) => st.partyId === mine.partyId && !remote.stays.some((r) => r.id === st.id));
-  let tag = DEMO_GUEST.tag;
-  while (ours.some((_, i) => used.has(tag + i))) tag += ours.length;
-  const stays = ours.map((st, i) => (used.has(st.tag) ? { ...st, tag: tag + i, coralSeed: (tag + i) * 37 } : st));
+  // the room's coral keeps its number unless the shared reef has it already: then the next free one
+  const moved = new Map<number, number>();
+  let next = DEMO_GUEST.tag;
+  for (const t of new Set(ours.map((st) => st.tag))) {
+    if (!used.has(t)) continue;
+    while (used.has(next)) next += 1;
+    moved.set(t, next);
+    used.add(next);
+  }
+  const stays = ours.map((st) => {
+    const t = moved.get(st.tag);
+    return t === undefined ? st : { ...st, tag: t, coralSeed: t * 37 };
+  });
   const ids = new Set(stays.map((st) => st.id));
   const parties = local.parties.filter((p) => p.id === mine.partyId && !remote.parties.some((r) => r.id === p.id));
   const logs = local.logs.filter((l) => ids.has(l.stayId) && !remote.logs.some((r) => r.id === l.id));
@@ -397,7 +429,10 @@ const patchLog = (id: string, patch: Partial<Log>) =>
 
 // ------------------------------------------------------------------ guest
 
-/** Start the demo guest's stay (and their companion's), or return it if it's started. */
+/**
+ * Start the demo guest's stay (and their companion's), or return it if it's started. The
+ * room card reserves the room's coral; nothing is earned until someone's first good thing.
+ */
 export function startStay(): Stay {
   fresh();
   const existing = me ? state.stays.find((s) => s.id === me) : undefined;
@@ -406,29 +441,46 @@ export function startStay(): Stay {
   const party: Party = { id: uid(), name: "The Collins party" };
   const used = new Set(state.stays.map((s) => s.tag));
   let tag = DEMO_GUEST.tag;
-  while (used.has(tag) || used.has(tag + 1)) tag += 2;
-  const base = { last: DEMO_GUEST.last, room: "Beach Villa 12", partyId: party.id, arrived: now - 2 * HOUR, departs: now + 3 * DAY, checkedOut: null, live: true };
+  while (used.has(tag)) tag += 1;
+  const base = {
+    last: DEMO_GUEST.last, room: "Beach Villa 12", partyId: party.id, arrived: now - 2 * HOUR, departs: now + 3 * DAY, checkedOut: null, live: true,
+    tag, coralName: null, coralSeed: tag * 37, coralColor: 1,
+  };
   // in the studio the guest goes for "Some", so Earth Lab is on their Today
-  const mine: Stay = { id: uid(), tag, first: DEMO_GUEST.first, pace: inStudio ? "some" : "easy", coralName: null, coralSeed: tag * 37, coralColor: 1, ...base };
-  const companion: Stay = { id: uid(), tag: tag + 1, first: DEMO_GUEST.companion, pace: "some", coralName: DEMO_GUEST.companionCoral, coralSeed: (tag + 1) * 37, coralColor: 5, ...base };
-  const refill = ACTION_BY_ID.refill;
-  const theirs: Log = { id: uid(), stayId: companion.id, actionId: refill.id, at: now - 70 * MIN, status: "grown", growth: refill.growth, station: "POOL", resolvedAt: now - 60 * MIN };
+  const mine: Stay = { id: uid(), first: DEMO_GUEST.first, pace: inStudio ? "some" : "easy", ...base };
+  const companion: Stay = { id: uid(), first: DEMO_GUEST.companion, pace: "some", ...base };
   me = mine.id;
   try {
     localStorage.setItem(ME_KEY, mine.id);
   } catch {
     // ignore
   }
-  commit({ ...state, parties: [...state.parties, party], stays: [...state.stays, mine, companion], logs: [...state.logs, theirs] });
+  commit({ ...state, parties: [...state.parties, party], stays: [...state.stays, mine, companion] });
   return mine;
 }
 
-export function updateMyStay(patch: Partial<Pick<Stay, "pace" | "coralName" | "first" | "coralColor">>) {
+/** The guest's own pace and name; the coral's name and colour are the whole room's. */
+export function updateMyStay(patch: Partial<Pick<Stay, "pace" | "coralName" | "first" | "coralColor" | "emailOptIn">>) {
   fresh();
   if (!me) return;
-  const clean = { ...patch };
-  if (clean.coralName !== undefined) clean.coralName = clean.coralName?.trim().slice(0, 18) || null;
-  commit({ ...state, stays: state.stays.map((s) => (s.id === me ? { ...s, ...clean } : s)) });
+  const mine = state.stays.find((s) => s.id === me);
+  if (!mine) return;
+  const { coralName, coralColor, ...own } = patch;
+  const coral: Partial<Stay> = {};
+  if (coralName !== undefined) coral.coralName = coralName?.trim().slice(0, 18) || null;
+  if (coralColor !== undefined) coral.coralColor = coralColor;
+  commit({
+    ...state,
+    stays: state.stays.map((s) => (s.id === me ? { ...s, ...own, ...coral } : s.partyId === mine.partyId ? { ...s, ...coral } : s)),
+  });
+}
+
+/** The guest's answer to "How much can one hotel stay help a reef?" (1 to 5), at check-in or at checkout. */
+export function setFeel(when: "before" | "after", value: number) {
+  fresh();
+  if (!me) return;
+  const v = Math.max(1, Math.min(5, Math.round(value)));
+  commit({ ...state, stays: state.stays.map((s) => (s.id === me ? { ...s, feel: { ...s.feel, [when]: v } } : s)) });
 }
 
 /** Today's log for an action. */
@@ -747,8 +799,29 @@ const isLive = (stayId: string) => !!state.stays.find((s) => s.id === stayId)?.l
 
 export const grown = (s: State) => s.logs.filter((l) => l.status === "grown");
 
-/** Growth a guest's coral has earned. */
-export const pointsOf = (s: State, stayId: string) => grown(s).reduce((t, l) => t + (l.stayId === stayId ? l.growth : 0), 0);
+/** Everyone in a guest's room (their own stay included). */
+export function roomOf(s: State, stayId: string): Set<string> {
+  const st = s.stays.find((x) => x.id === stayId);
+  return new Set(st ? s.stays.filter((x) => x.partyId === st.partyId).map((x) => x.id) : []);
+}
+
+/** Growth the room's coral has earned: every good thing anyone in the room did. */
+export function pointsOf(s: State, stayId: string): number {
+  const room = roomOf(s, stayId);
+  return grown(s).reduce((t, l) => t + (room.has(l.stayId) ? l.growth : 0), 0);
+}
+
+/** The room card reserves a coral; the room's first counted good thing earns it. */
+export const isEarned = (s: State, stayId: string) => {
+  const room = roomOf(s, stayId);
+  return s.logs.some((l) => l.status === "grown" && room.has(l.stayId));
+};
+
+/** One stay per coral (rooms share one), in the order given: for drawing the nursery. */
+export function oneEach(stays: Stay[]): Stay[] {
+  const seen = new Set<number>();
+  return stays.filter((st) => (seen.has(st.tag) ? false : (seen.add(st.tag), true)));
+}
 
 export const stayLogs = (s: State, stayId: string) => s.logs.filter((l) => l.stayId === stayId).sort((a, b) => a.at - b.at);
 
@@ -781,30 +854,69 @@ export function inHouse(s: State, now: number): Stay[] {
   return s.stays.filter((st) => !st.checkedOut && st.arrived <= now && st.departs > now);
 }
 
-/** Share of in-house guests whose coral has grown at least once. */
+/** Share of in-house stays (rooms) whose coral has been earned. */
 export function participation(s: State, now: number): number {
-  const here = inHouse(s, now);
-  if (!here.length) return 0;
-  const active = new Set(grown(s).map((l) => l.stayId));
-  return here.filter((st) => active.has(st.id)).length / here.length;
+  const rooms = new Set(inHouse(s, now).map((st) => st.partyId));
+  if (!rooms.size) return 0;
+  const party = new Map(s.stays.map((st) => [st.id, st.partyId]));
+  const active = new Set(grown(s).map((l) => party.get(l.stayId)));
+  return [...rooms].filter((p) => active.has(p)).length / rooms.size;
 }
 
-/** The newest growth across the resort, for the lobby feed. */
+/** Each room's first counted good thing (the one that earned its coral), by party. */
+function firstGrowth(s: State): Map<string, string> {
+  const party = new Map(s.stays.map((st) => [st.id, st.partyId]));
+  const first = new Map<string, Log>();
+  for (const l of grown(s)) {
+    const p = party.get(l.stayId);
+    if (!p) continue;
+    const at = l.resolvedAt ?? l.at;
+    const was = first.get(p);
+    if (!was || at < (was.resolvedAt ?? was.at)) first.set(p, l);
+  }
+  return new Map([...first].map(([p, l]) => [p, l.id]));
+}
+
+/** The newest growth across the resort, for the reef screen's feed. `first`: it earned the coral. */
 export function feed(s: State, count = 6) {
+  const firsts = new Set(firstGrowth(s).values());
   return grown(s)
     .filter((l) => l.resolvedAt)
     .sort((a, b) => b.resolvedAt! - a.resolvedAt!)
     .slice(0, count)
-    .map((log) => ({ log, stay: s.stays.find((st) => st.id === log.stayId)!, action: ACTION_BY_ID[log.actionId], source: sourceOf(log.actionId, log.station) }))
+    .map((log) => ({ log, stay: s.stays.find((st) => st.id === log.stayId)!, action: ACTION_BY_ID[log.actionId], source: sourceOf(log.actionId, log.station), first: firsts.has(log.id) }))
     .filter((x) => x.stay?.coralName && x.action);
+}
+
+const average = (pairs: [number, number][]) => {
+  const [sum, n] = pairs.reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]);
+  return n ? sum / n : 0;
+};
+
+/** "How much can one hotel stay help a reef?": the season's average at check-in and at checkout. */
+export function perception(s: State): { before: number; after: number } {
+  const answers = (k: "before" | "after") => s.stays.map((st) => st.feel?.[k]).filter((v): v is number => typeof v === "number");
+  const before = answers("before");
+  const after = answers("after");
+  return {
+    before: average([s.season.feel.before, [before.reduce((a, b) => a + b, 0), before.length]]),
+    after: average([s.season.feel.after, [after.reduce((a, b) => a + b, 0), after.length]]),
+  };
 }
 
 /** Plain counts for the staff page. */
 export function impact(s: State, now: number) {
   const g = grown(s);
-  const ready = s.stays.filter((st) => pointsOf(s, st.id) >= 10);
+  const corals = oneEach(s.stays);
+  const ready = corals.filter((st) => pointsOf(s, st.id) >= 10);
+  const here = inHouse(s, now);
+  const weekLogs = g.filter((l) => (l.resolvedAt ?? l.at) > now - 7 * DAY);
   return {
-    growing: inHouse(s, now).filter((st) => st.coralName).length,
+    earned: oneEach(here).filter((st) => isEarned(s, st.id)).length,
+    rooms: new Set(here.map((st) => st.partyId)).size,
+    guests: here.length,
+    perGuest: here.length ? weekLogs.filter((l) => here.some((st) => st.id === l.stayId)).length / here.length : 0,
+    feel: perception(s),
     ready: ready.filter((st) => !st.checkedOut).length,
     planted: s.season.planted + ready.filter((st) => st.checkedOut).length,
     week: weekTotal(s, now),

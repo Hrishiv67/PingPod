@@ -113,22 +113,18 @@ export function Reef({ stay }: { stay: Stay }) {
           })}
         </ul>
 
-        <h2 className="g-label">Your party's corals</h2>
+        <h2 className="g-label">Your room&rsquo;s coral</h2>
         <ul className="r-party">
-          {party.map((p) => {
-            const shot: ReefShot = { kind: "coral", tag: p.tag };
-            return (
-              <li key={p.id}>
-                <button type="button" className={`r-coral${on(shot) ? " is-on" : ""}`} aria-pressed={on(shot)} onClick={() => toggle(shot)}>
-                  <span className="r-dot" style={{ background: CORAL_COLOURS[p.coralColor ?? 0]?.css }} aria-hidden="true" />
-                  <span className="r-coral-name">{p.coralName ?? "Not named yet"}</span>
-                  <span className="r-coral-who">
-                    {p.id === stay.id ? "You" : p.first} · {stageOf(pointsOf(state, p.id)).name}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+          <li>
+            <button type="button" className={`r-coral${on({ kind: "coral", tag: stay.tag }) ? " is-on" : ""}`} aria-pressed={on({ kind: "coral", tag: stay.tag })} onClick={() => toggle({ kind: "coral", tag: stay.tag })}>
+              <span className="r-dot" style={{ background: CORAL_COLOURS[stay.coralColor ?? 0]?.css }} aria-hidden="true" />
+              <span className="r-coral-name">{stay.coralName ?? "Not named yet"}</span>
+              <span className="r-coral-who">
+                {stageOf(pointsOf(state, stay.id)).name} · grown by{" "}
+                {party.map((p) => `${p.id === stay.id ? "you" : p.first} (${state.logs.filter((l) => l.stayId === p.id && l.status === "grown").length})`).join(", ")}
+              </span>
+            </button>
+          </li>
         </ul>
       </section>
     </main>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { BEATS, SHOWS, type Beat, type Layout } from "./beats.ts";
+import { BEATS, coversStage, photosOf, SHOWS, type Beat, type Layout } from "./beats.ts";
 import type { FrameApi } from "./frame.ts";
 import { PHOTOS } from "../lib/places.ts";
 import { DEVICES, measure, preload, readTier, saveTier, studioPerf, TIERS, watchFrames, type Device } from "./perf.ts";
@@ -23,7 +23,7 @@ const GOOD_LONG = 0.05;
 
 /** a step that shows each layout, with its words: the cards over the lobby screen first */
 const SAMPLES: Beat[] = (["card", "phone", "duo", "tv", "pip", "laptop"] as Layout[]).map(
-  (l) => BEATS.find((b) => b.layout === l && (l !== "card" || b.card?.kind === "number")) ?? BEATS.find((b) => b.layout === l)!,
+  (l) => BEATS.find((b) => b.layout === l && (l !== "card" || b.card?.kind === "facts")) ?? BEATS.find((b) => b.layout === l)!,
 );
 
 const frameApi = (f: HTMLIFrameElement | null) => (f?.contentWindow as unknown as { __tkFrame?: FrameApi } | null)?.__tkFrame ?? null;
@@ -32,7 +32,7 @@ const frameApi = (f: HTMLIFrameElement | null) => (f?.contentWindow as unknown a
 function wakeFor(frames: Frames, b: Beat) {
   const show = SHOWS[b.layout];
   frameApi(frames.phone)?.sleep(!show.phone);
-  frameApi(frames.tv)?.sleep(!(show.tv && b.card?.kind !== "photo"));
+  frameApi(frames.tv)?.sleep(!(show.tv && !coversStage(b)));
 }
 
 /** tell every frame the sharpness to draw at */
@@ -115,7 +115,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 const FONTS = ["400 1em Marcellus", "300 1em 'Nunito Sans'", "400 1em 'Nunito Sans'", "600 1em 'Nunito Sans'", "700 1em 'Nunito Sans'"];
 /** the slides' pictures */
-const PICTURES = ["/icon.svg", ...new Set(BEATS.flatMap((b) => (b.card?.kind === "photo" ? [PHOTOS[b.card.photo].src] : [])))];
+const PICTURES = ["/icon.svg", ...new Set(BEATS.flatMap((b) => photosOf(b).map((p) => PHOTOS[p].src))), "/photos/nursery.jpg"];
 
 const loadFonts = (doc: Document) => Promise.all(FONTS.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready);
 

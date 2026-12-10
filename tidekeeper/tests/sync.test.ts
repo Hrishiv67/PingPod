@@ -81,8 +81,10 @@ test("a phone joining the shared reef keeps its own guest, on a free tag", () =>
   assert.ok(kept);
   assert.ok(merged.parties.some((p) => p.id === "p-me"));
   assert.ok(merged.logs.some((l) => l.id === "l-me"));
-  const tags = merged.stays.map((st) => st.tag);
-  assert.equal(new Set(tags).size, tags.length, "tags stay unique");
+  // rooms keep one tag each, and no two rooms share one
+  const tagOf = new Map(merged.stays.map((st) => [st.partyId, st.tag]));
+  assert.equal(new Set(tagOf.values()).size, tagOf.size, "tags stay unique per room");
+  assert.ok(merged.stays.filter((st) => st.partyId === "p-me").every((st) => st.tag === kept.tag));
 
   // already shared: only logs made in the meantime are added
   const later = { ...log, id: "l-later", at: log.at + 1 };

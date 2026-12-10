@@ -1545,3 +1545,44 @@ html[data-embed] .g-tabs {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* the one question, at check-in and checkout */
+.g-feel {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.g-feel-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.g-feel-chip {
+  min-height: 46px;
+  padding: 0;
+}
+
+.g-feel-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 2px 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.g-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.g-check input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--coral);
+}

@@ -6,6 +6,7 @@ import { advanceScroll, clamp01, smootherstep, type ScrollMotion } from "../reef
 import { Button, Icon, reduced, type IconName } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
 import { CORAL_COLOURS } from "./look.ts";
+import { Feel } from "./Feel.tsx";
 
 const tone = (t: string) => ({ "--tone": t }) as CSSProperties;
 
@@ -61,7 +62,7 @@ export function Dive({ onDone }: { onDone: () => void }) {
     <section className="g-dive">
       <div className="g-dive-ui">
         {end ? (
-          <h1 className="g-title g-dive-end">This one's yours.</h1>
+          <h1 className="g-title g-dive-end">This one's waiting for you.</h1>
         ) : (
           <header className={`g-dive-brand${started ? " is-gone" : ""}`}>
             <span className="g-brand">Six Senses</span>
@@ -85,12 +86,12 @@ export function Dive({ onDone }: { onDone: () => void }) {
 }
 
 const HOW: { icon: IconName; tone: string; title: string; line: string }[] = [
-  { icon: "coral", tone: "var(--coral)", title: "It's a real coral", line: "A piece of staghorn coral on a coral tree in La Sagesse bay, grown with a licensed Grenadian partner." },
+  { icon: "coral", tone: "var(--coral)", title: "It's a real coral", line: "A piece of staghorn coral on a coral tree in La Sagesse bay, grown with a licensed Grenadian partner. One per room: your party grows it together." },
   {
     icon: "sparkle",
     tone: "var(--gold)",
-    title: "Do good things here, and it grows",
-    line: "Refill your bottle, keep your towels, snorkel with the marine team. Everything the resort does together brings fish and turtles back too.",
+    title: "Your first good thing makes it yours",
+    line: "Refill your bottle, keep your towels, snorkel with the reef team. Every one after grows it, and everyone's together bring fish and turtles back.",
   },
   { icon: "turtle", tone: "var(--cyan)", title: "Then it goes on the reef", line: "When it's big enough, it's planted on the reef. If it doesn't make it, we'll tell you, and plant another." },
 ];
@@ -141,8 +142,9 @@ export function HowItWorks({ stay, onDone }: { stay: Stay; onDone: () => void })
 export function NameCoral({ stay, onDone }: { stay: Stay; onDone: () => void }) {
   useShot({ kind: "coral", tag: stay.tag });
   const { state } = useResort();
-  const party = state.stays.filter((s) => s.partyId === stay.partyId && s.id !== stay.id).map((s) => s.coralName ?? "");
-  const names = suggestNames(stay.tag, party);
+  // names other rooms' corals already have, so yours stands out on the reef screen
+  const taken = state.stays.filter((s) => s.partyId !== stay.partyId && !s.checkedOut).map((s) => s.coralName ?? "");
+  const names = suggestNames(stay.tag, taken);
   const [name, setName] = useState(stay.coralName ?? "");
   const typed = name && !names.includes(name) ? name : "";
   const ok = name.trim().length > 0;
@@ -157,7 +159,7 @@ export function NameCoral({ stay, onDone }: { stay: Stay; onDone: () => void }) 
         onDone();
       }}
     >
-      <p className="eyebrow">{tagLabel(stay.tag)}</p>
+      <p className="eyebrow">{tagLabel(stay.tag)} · reserved for your room</p>
       <h1 className="g-title">Name your coral</h1>
       <div className="g-chips" role="radiogroup" aria-label="Names">
         {names.map((n) => (
@@ -229,6 +231,7 @@ export function PickPace({ stay, onDone }: { stay: Stay; onDone: () => void }) {
           </button>
         ))}
       </div>
+      <Feel stay={stay} when="before" />
       <Button
         wide
         onClick={() => {

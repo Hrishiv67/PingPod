@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { stageOf, UNLOCKS } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { pointsOf, reefNow, weekTotal } from "../lib/store.ts";
+import { oneEach, pointsOf, reefNow, weekTotal } from "../lib/store.ts";
 import { GUIDE, type GuideEntry } from "../reef3d/guide.ts";
 import { MARLEY_SPOT } from "../reef3d/siteMath.ts";
 import type { PickInfo } from "../reef3d/shot.ts";
@@ -17,7 +17,9 @@ function useNote(pick: PickInfo, me?: string | null): string | undefined {
   if (pick.tag !== undefined) {
     const stay = state.stays.find((s) => s.tag === pick.tag);
     if (!stay?.coralName) return undefined;
-    const whose = stay.id === me ? "Yours" : `${stay.first}'s`;
+    // corals are named, never guests: this screen can be a public one
+    const mine = state.stays.find((s) => s.id === me);
+    const whose = mine && mine.partyId === stay.partyId ? "Your room's" : "Another room's";
     return `${stay.coralName} · ${whose} · ${stageOf(pointsOf(state, stay.id)).name}`;
   }
   if (pick.id === "site") {
@@ -26,8 +28,8 @@ function useNote(pick: PickInfo, me?: string | null): string | undefined {
     return `${planted} corals planted here this year`;
   }
   if (pick.id === "tree") {
-    const n = state.stays.filter((s) => !s.checkedOut && s.coralName).length;
-    return `${n} guests' corals hanging now`;
+    const n = oneEach(state.stays.filter((s) => !s.checkedOut && s.coralName)).length;
+    return `${n} rooms' corals hanging now`;
   }
   if (g.unlock !== undefined) return `Back this week: ${UNLOCKS[g.unlock].at} good things from guests brought it (${weekTotal(state, now)} so far)`;
   return undefined;

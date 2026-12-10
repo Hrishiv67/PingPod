@@ -2,6 +2,7 @@ import "../styles/card.css";
 import { useQr, useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
 import { Button, Icon, Wordmark } from "../components/ui.tsx";
+import { ROOMCARD } from "./words.ts";
 
 // The card on the desk in every room (A6, printed in-house). Its QR code is the whole
 // sign-up: in a live build it carries the room, so the stay opens directly. The coral on
@@ -26,17 +27,17 @@ export function RoomCard() {
 
       <article className="roomcard" aria-label="Room card">
         <div className="roomcard-art">
-          <img src="/renders/coral.jpg" alt="A young staghorn coral hanging in the nursery" />
+          <img src={ROOMCARD.art} alt="Young staghorn corals growing on a nursery tree" />
           <Wordmark invert />
         </div>
         <div className="roomcard-body">
-          <h1 className="roomcard-title">Grow your own coral</h1>
-          <p className="roomcard-line">Scan to name it. What you do here this week grows it, and the marine team plants it on the reef.</p>
+          <h1 className="roomcard-title">{ROOMCARD.title}</h1>
+          <p className="roomcard-line">{ROOMCARD.line}</p>
           <div className="roomcard-scan">{qr ? <img src={qr} alt={`QR code for ${url}`} /> : <span className="roomcard-qr-blank" />}</div>
         </div>
         <footer className="roomcard-foot">
           <span>Ocean Suite 12</span>
-          <span>La Sagesse bay nursery</span>
+          <span>One coral per room</span>
         </footer>
       </article>
 

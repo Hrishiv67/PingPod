@@ -13,7 +13,7 @@ import type { State } from "./store.ts";
 
 export type Kind = "meta" | "stay" | "party" | "host" | "log";
 /** The shape of the resort's state. A shared copy in an older shape is replaced, not merged. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 export interface Row {
   kind: Kind;
   id: string;
@@ -57,7 +57,8 @@ export function fromRows(rows: Row[]): State | null {
   const meta = rows.find((r) => r.kind === "meta")?.body as Omit<State, "stays" | "parties" | "hosts" | "logs"> | undefined;
   if (!meta) return null;
   const of = <T,>(k: Kind) => rows.filter((r) => r.kind === k).map((r) => r.body as T);
-  const stays = of<State["stays"][number]>("stay").sort((a, b) => a.arrived - b.arrived || a.tag - b.tag);
+  // a room shares one coral (and its tag), so the id settles the order within it
+  const stays = of<State["stays"][number]>("stay").sort((a, b) => a.arrived - b.arrived || a.tag - b.tag || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const first = (id: string) => {
     const i = stays.findIndex((st) => st.partyId === id);
     return i < 0 ? stays.length : i;

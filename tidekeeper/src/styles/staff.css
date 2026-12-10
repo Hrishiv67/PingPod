@@ -713,3 +713,22 @@
 .staff-goals dd {
   color: var(--cyan);
 }
+
+/* the studio's laptop (1280×800): the four groups, targets included, fit one screen once it
+   has glided down to them */
+html[data-embed="laptop"] .staff-impact .staff-title {
+  margin-bottom: 4px;
+}
+html[data-embed="laptop"] .staff-impact .staff-block {
+  margin-top: 22px;
+}
+html[data-embed="laptop"] .staff-impact .section-head {
+  margin-bottom: 8px;
+}
+html[data-embed="laptop"] .staff-impact .kpis > div {
+  gap: 4px;
+  padding: 12px 18px 14px;
+}
+html[data-embed="laptop"] .staff-impact .kpis dd {
+  font-size: 2.25rem;
+}

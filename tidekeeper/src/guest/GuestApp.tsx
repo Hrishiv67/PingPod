@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { coralGrowth, stageOf, UNLOCKS } from "../lib/actions.ts";
 import { useRounds, useNight, useNow, useResort } from "../lib/live.ts";
-import { pointsOf, reefNow, scanCode, startStay, type State } from "../lib/store.ts";
+import { oneEach, pointsOf, reefNow, scanCode, startStay, type State } from "../lib/store.ts";
 import { Link, navigate } from "../lib/router.tsx";
 import { keyed } from "../lib/mode.ts";
 import { Icon, type IconName } from "../components/ui.tsx";
@@ -41,14 +41,11 @@ function saveIntro(id: string, step: Intro) {
   }
 }
 
-/** Who hangs in the nursery: you first (the best-lit slot), your party, then everyone else here. */
+/** Who hangs in the nursery: your room's coral first (the best-lit slot), then every other room's here. */
 function sceneCorals(state: State, me: string | null) {
   const mine = me ? state.stays.find((s) => s.id === me) : undefined;
-  const party = mine ? state.stays.filter((s) => s.partyId === mine.partyId && s.id !== mine.id) : [];
-  const others = state.stays
-    .filter((s) => !s.checkedOut && s.coralName && s.id !== me && !party.includes(s))
-    .sort((a, b) => a.tag - b.tag);
-  return [...(mine ? [mine] : []), ...party, ...others]
+  const others = state.stays.filter((s) => !s.checkedOut && s.coralName && s.partyId !== mine?.partyId).sort((a, b) => a.tag - b.tag);
+  return oneEach([...(mine ? [mine] : []), ...others])
     .slice(0, 120)
     .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) }));
 }
@@ -156,7 +153,9 @@ export function GuestApp({ path, scan }: { path: string; scan?: string }) {
     const plus = grew.reduce((t, l) => t + l.growth, 0);
     const was = stageOf(points - plus);
     const is = stageOf(points);
-    say(is.index > was.index ? `${stay.coralName} is ${is.name.toLowerCase()}!` : `${stay.coralName} grew!`, is.next ? `${is.next.left} more to ${is.next.name}` : undefined, plus);
+    // the room's first good thing earns the coral the card reserved
+    if (points - plus <= 0) say(`${stay.coralName} is yours!`, "Your first good thing earned it", plus);
+    else say(is.index > was.index ? `${stay.coralName} is ${is.name.toLowerCase()}!` : `${stay.coralName} grew!`, is.next ? `${is.next.left} more to ${is.next.name}` : undefined, plus);
     if (path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [mineLogs.map((l) => l.status).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 

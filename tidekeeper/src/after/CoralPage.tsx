@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { coralGrowth, stageOf } from "../lib/actions.ts";
 import { formatDate, formatMonth, monthsBetween } from "../lib/clock.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { bookReturn, PAST_GUEST, pointsOf, recordCoralVisit, reefNow, returnKey, stayByTag, stayLogs } from "../lib/store.ts";
+import { bookReturn, oneEach, PAST_GUEST, pointsOf, roomOf, recordCoralVisit, reefNow, returnKey, stayByTag } from "../lib/store.ts";
 import { spotFor } from "../reef3d/siteMath.ts";
 import { useTitle } from "../lib/hooks.ts";
 import { Link } from "../lib/router.tsx";
@@ -86,12 +86,13 @@ export function CoralPage({ tag }: { tag: number }) {
   const atCheckout = pointsOf(state, stay.id);
   const c = coralLater(atCheckout, months);
   const stage = stageOf(c.points);
-  const grownCount = stayLogs(state, stay.id).filter((l) => l.status === "grown").length;
+  // everything the room did grew it
+  const room = roomOf(state, stay.id);
+  const grownCount = state.logs.filter((l) => room.has(l.stayId) && l.status === "grown").length;
   // yours first (the best-lit slot), then the guests in the nursery now
   const corals = [
     { tag: stay.tag, seed: stay.coralSeed, tint: stay.coralColor ?? 0, growth: coralGrowth(c.points) },
-    ...state.stays
-      .filter((s) => s.id !== stay.id && !s.checkedOut && s.coralName)
+    ...oneEach(state.stays.filter((s) => s.tag !== stay.tag && !s.checkedOut && s.coralName))
       .slice(0, 100)
       .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) })),
   ];

@@ -3,36 +3,73 @@ import type { ReefShot, SwimmerId, TourStop } from "../reef3d/shot.ts";
 /**
  * The video, one beat at a time. Each beat is a line or two of the narration (from
  * VIDEO_SCRIPT.md) and what the stage shows while you say it: a slide, the phone, the
- * reef team's laptop, the lobby screen, or two of them at once.
+ * reef team's laptop, the reef screen, or two of them at once.
  *
  * Layouts:
- * - card: a slide over the live reef (or a full-screen photograph)
+ * - card: a slide over the live reef (or over a photograph)
  * - phone: the guest's phone, big, with a caption beside it
  * - duo: the phone and the laptop side by side
- * - tv: the lobby screen, full frame
- * - pip: the lobby screen with the phone standing over its right side
+ * - tv: the reef screen, full frame
+ * - pip: the reef screen with the phone standing over its right side
  * - laptop: the reef team's laptop, big
  *
- * In slide words, **two stars** mark the one word that lands in colour.
+ * In slide words, **two stars** mark the words that land in colour. A slide's lines arrive
+ * as you say them: `at` is a word or phrase from the step's narration (see `saidAt`).
  */
 export type Layout = "card" | "phone" | "duo" | "tv" | "pip" | "laptop";
 
 export type SlidePhoto = "molinere" | "sagesse" | "split" | "market" | "nesting" | "mangroves" | "nursery";
 
+/** One line on a slide: a label and its words (or a few short points), arriving on `at`. */
+export interface Item {
+  head?: string;
+  text: string | string[];
+  at?: string;
+}
+
+/** A big figure (counting up) or a big phrase, its line, and where it comes from. */
+export interface Fact {
+  value?: number;
+  prefix?: string;
+  suffix?: string;
+  big?: string;
+  line: string;
+  more?: string;
+  source: string;
+  at?: string;
+}
+
 export type Card =
-  | { kind: "title" }
-  /** a full-screen photograph, slowly pushing in, with one huge line */
-  | { kind: "photo"; photo: SlidePhoto; title: string; line?: string }
-  /** a giant figure that counts up, and one short line */
-  | { kind: "number"; value: number; prefix?: string; suffix?: string; line: string }
-  /** one huge phrase, rising word by word */
-  | { kind: "words"; text: string }
-  /** huge words over the live reef, the camera drifting */
-  | { kind: "reef"; text: string }
-  /** a few huge items, arriving one after another */
-  | { kind: "sequence"; items: string[] }
-  /** where Grenada is, and where its visitors come from */
-  | { kind: "map" }
+  /** you, big, beside the words: the tagline rises on `at`, the QR code on `qr` */
+  | { kind: "me"; title?: string; tagline: string; at: string; caption?: string; photo?: SlidePhoto; credit?: string; qr?: string }
+  /** the name, and how it works in four steps */
+  | { kind: "title"; steps: Item[] }
+  /** labelled lines, with a photograph or the map beside them, or three columns */
+  | {
+      kind: "panel";
+      title?: string;
+      photo?: SlidePhoto;
+      photoLine?: string;
+      map?: boolean;
+      cols?: boolean;
+      rows: Item[];
+      strip?: { head: string; at?: string; items: Item[] };
+      source?: string;
+    }
+  /** big figures, one under another, each with its source */
+  | { kind: "facts"; items: Fact[] }
+  /** a table: the rows you say light up */
+  | { kind: "table"; head: [string, string, string]; rows: { cells: [string, string, string]; at?: string; glow?: boolean }[]; foot?: Item; source?: string }
+  /** a problem, and its answer */
+  | { kind: "pairs"; head: [string, string]; rows: { a: string; b: string; at?: string }[] }
+  /** two by two: who takes part, and whose it is */
+  | { kind: "grid"; cols: [string, string]; rows: [string, string]; cells: { items: string[]; at?: string; us?: boolean }[]; foot?: Item; source?: string }
+  /** one big statement, its parts, and a closing line */
+  | { kind: "statement"; lead: string; text: string; items: Item[]; foot?: Item }
+  /** who runs it, and the real things it needs */
+  | { kind: "kit"; roles: Item[]; at?: string }
+  /** the money, then the risks */
+  | { kind: "strips"; strips: { head: string; rows: Item[] }[] }
   | { kind: "end" };
 
 /** Things a beat sets up as you arrive at it (going forward, once a take; or with Redo). */
@@ -41,7 +78,7 @@ export type Setup = "prepare" | "ray" | "lapse";
 /** A button (and key) for something to happen on cue, while you talk. */
 export type Cue = "lapse" | "ray" | "till";
 
-/** A tour of the lobby's reef: the camera goes from one thing to the next and opens its card. */
+/** A tour of the reef screen: the camera goes from one thing to the next and opens its card. */
 export type Tour = "bay" | "life";
 
 export interface Beat {
@@ -49,9 +86,9 @@ export interface Beat {
   section: number;
   layout: Layout;
   card?: Card;
-  /** what the lobby screen shows: a held shot, or null for its own view */
+  /** what the reef screen shows: a held shot, or null for its own view */
   tv?: ReefShot | null;
-  /** hide the lobby screen's clock, code and feed (cued moments still show) */
+  /** hide the reef screen's clock, code and feed (cued moments still show) */
   clean?: boolean;
   laptop?: "feed" | "impact" | "people" | "program" | "demo";
   /** send the phone to a page as you arrive */
@@ -60,27 +97,41 @@ export interface Beat {
   lower?: string;
   /** the narration, as you'll say it */
   say: string;
+  /** words you can leave out if the take clock says you're behind (each is in `say`) */
+  skip?: string[];
   /** what to click while you say it */
   todo?: string;
   /** the least time the screen needs, in seconds (taps, scans, a shot playing), if longer than the words */
   hold?: number;
   setup?: Setup;
   cue?: { kind: Cue; label: string; key: string };
-  /** tour the lobby's reef on this step (and let the mouse turn it and click on things) */
+  /** tour the reef screen on this step (and let the mouse turn it and click on things) */
   tour?: Tour;
+  /** something held up to the camera: the card in every room */
+  prop?: "roomcard";
+  /** something beside the screen: the monthly email a guest gets */
+  overlay?: "email";
 }
 
+/** each section's title, shown small at the top of its slides */
 export const SECTIONS = [
   "",
   "Tidekeeper",
   "The brand and its guests",
-  "Environmental issues in hospitality and tourism",
-  "Issues and trends in hotels",
-  "The experience and its objective",
-  "Impact on stakeholders",
-  "Research, what's new, and the brand",
-  "Delivery and feasibility",
+  "The problem",
+  "Industry trends",
+  "What hotels do today",
+  "The concept",
+  "A guest's stay",
+  "Impact",
+  "Why it's new",
+  "Why it's Six Senses",
+  "How it runs",
+  "Thank you",
 ];
+
+/** the live app, for the QR codes on the last slides (a take recorded anywhere still points here) */
+export const LIVE_URL = "https://tidekeeper-gamma.vercel.app/";
 
 const shot = (name: "above" | "nursery" | "reef" | "outplant"): ReefShot => ({ kind: "shot", name });
 
@@ -102,268 +153,471 @@ export function tourStops(t: Tour, mine: number | null): TourStop[] {
 export const BEATS: Beat[] = [
   // 1. Who's talking, and the idea ------------------------------------------------------
   {
-    id: "intro",
+    id: "open",
     section: 1,
     layout: "card",
-    card: { kind: "title" },
+    card: { kind: "me", tagline: "Do good. **Watch it grow.**", at: "Do good", caption: "Six Senses La Sagesse · a luxury resort in Grenada, the Caribbean" },
     clean: true,
-    tv: shot("nursery"),
-    say: "Hello judges, I'm [Your name]. This is **Tidekeeper**, an app I designed for Six Senses La Sagesse, a resort on the Caribbean island of **Grenada**.",
+    tv: shot("reef"),
+    say: "Hi judges, I'm [Your name]. On holiday, refilling this bottle does good you never see. At Six Senses La Sagesse, in Grenada, it earns you a **real coral**. Do good. Watch it grow. (lift the bottle)",
+    todo: "Hold your bottle up to the camera on “refilling this bottle”, and again on “Do good”.",
   },
   {
     id: "how",
     section: 1,
     layout: "card",
-    card: { kind: "sequence", items: ["A real coral in the bay", "Its 3D twin in the app", "Green choices grow it", "Divers plant it on the reef"] },
+    card: {
+      kind: "title",
+      steps: [
+        { text: "Scan the card in your room", at: "my guest app" },
+        { text: "Your first green choice earns a real coral", at: "Your first" },
+        { text: "Every choice after grows it in 3D", at: "every choice after" },
+        { text: "Divers plant the real one on the reef", at: "Later" },
+      ],
+    },
     clean: true,
     tv: shot("nursery"),
-    say: "Guests' everyday green choices earn them a **real** baby coral, tagged on a nursery tree in the bay. Its **3D twin** in the app grows with every choice, and later, divers plant the real one on the reef.",
+    say: "Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral in an underwater nursery; every choice after grows it in 3D. Later, divers **plant** it on the reef.",
   },
 
   // 2. The brand and its guests -------------------------------------------------------
   {
-    id: "sagesse",
+    id: "brand",
     section: 2,
     layout: "card",
-    card: { kind: "photo", photo: "sagesse", title: "Six Senses La Sagesse", line: "Grenada · the brand's first in the Caribbean" },
-    say: "First, **the hospitality brand I selected, and its guests' profile**. Six Senses is IHG's wellness brand, built to help people reconnect with the world around them, with an Earth Lab at every resort.",
+    card: {
+      kind: "panel",
+      photo: "sagesse",
+      photoLine: "La Sagesse, Grenada: opened 2024, the brand's first in the Caribbean · 71 suites and villas · from about US$630 a night · bottles its own water · grows food for its kitchens",
+      rows: [
+        { head: "Six Senses", text: "IHG (InterContinental Hotels Group)'s luxury wellness brand", at: "Six Senses is" },
+        { head: "Its purpose", text: "Reconnect people with themselves, others and the world", at: "built to" },
+        { head: "Tidekeeper", text: "Does it through the reef", at: "Tidekeeper does" },
+        { head: "Every resort", text: "A Regenerative Impact Fund (0.5% of revenue), which pays for the corals, and an Earth Lab, a sustainability workshop", at: "Every resort" },
+      ],
+      source: "Sources: IHG; Six Senses; Michelin Guide; Mr & Mrs Smith",
+    },
+    clean: true,
+    tv: shot("reef"),
+    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. Every resort has an Impact Fund and an Earth Lab.",
   },
   {
     id: "guests",
     section: 2,
     layout: "card",
-    card: { kind: "map" },
+    card: {
+      kind: "panel",
+      map: true,
+      rows: [
+        { head: "Who", text: "Affluent couples and families", at: "affluent" },
+        { head: "From", text: "Mostly the US: 54% of Grenada's stayover visitors (a destination figure)", at: "mostly American" },
+        { head: "Here for", text: "Nature, wellness and the reef", at: "here for" },
+        { head: "They want", text: "To know their trip did good: 93% want greener travel (Booking.com 2025)", at: "wanting" },
+        { head: "A typical stay", text: "About 5 nights (est.)", at: "wanting" },
+        { head: "Families", text: "Kids join through Grow With Six Senses (The Nest); couples snorkel the nursery", at: "wanting" },
+      ],
+      source: "Sources: Grenada Tourism Authority, via Travel Weekly; Booking.com 2025; Six Senses La Sagesse",
+    },
     clean: true,
     tv: shot("reef"),
-    say: "La Sagesse opened in 2024, the brand's first Caribbean resort. Guests are couples and families seeking wellness and nature; over **half** of Grenada's visitors are American. They want to do good, with **proof**.",
+    say: "Its guests: **affluent** couples and families, mostly American like most of Grenada's visitors, here for nature and wellness, and wanting to know their trip did **good**.",
   },
 
-  // 3. Environmental sustainability issues in hospitality and tourism ------------------------
+  // 3. The problem ------------------------------------------------------------------------
   {
     id: "issues",
     section: 3,
     layout: "card",
-    card: { kind: "photo", photo: "split", title: "Everything up here ends up **down there**" },
-    say: "Next, **the environmental sustainability issues in hospitality and tourism**. My focus is **marine conservation**: on an island, a resort's plastic and laundry water end up on the reef guests came to see.",
+    card: {
+      kind: "table",
+      head: ["Pressure", "What it does to the reef", "Tidekeeper choice"],
+      rows: [
+        { cells: ["Carbon", "Hotter seas, bleaching", "Grow corals back"], at: "8 percent", glow: true },
+        { cells: ["Plastic", "Debris", "Refill your bottle"], at: "plastic", glow: true },
+        { cells: ["Laundry", "Wastewater, energy", "Keep your towels"], at: "laundry", glow: true },
+        { cells: ["Sunscreen", "Chemical stress", "Mineral sunscreen"], at: "On an island" },
+        { cells: ["Lionfish", "Eat young reef fish", "Order the lionfish"], at: "On an island" },
+        { cells: ["Mangrove loss", "Silt, lost fish nurseries", "Plant mangroves"], at: "On an island" },
+      ],
+      foot: { text: "My focus: **marine conservation**", at: "my focus" },
+      source: "Tourism's 8% of emissions: Lenzen et al., Nature Climate Change 2018",
+    },
+    clean: true,
+    tv: shot("above"),
+    say: "Next, the environmental issues in hospitality and tourism. Tourism causes about **8 percent** of global emissions; resorts add plastic and laundry wastewater. On an island, the reef takes the hit, so my focus is **marine conservation**.",
   },
   {
     id: "lost",
     section: 3,
     layout: "card",
-    card: { kind: "number", value: 97, suffix: "%", line: "of staghorn coral lost since the 1980s" },
+    card: {
+      kind: "facts",
+      items: [
+        {
+          value: 97,
+          suffix: "%",
+          line: "of staghorn coral lost since the 1980s",
+          more: "Causes: disease, heat and storms. Restoration replants what disease and heat killed.",
+          source: "NOAA Fisheries",
+          at: "NOAA",
+        },
+        { value: 31, suffix: "%", line: "of Grenada's economy is tourism", source: "Grenada Tourism Satellite Account 2024", at: "Tourism is" },
+      ],
+    },
     clean: true,
     tv: shot("outplant"),
-    say: "NOAA says staghorn coral, a key reef builder, has crashed **97 percent** since the 1980s; **warming** seas are its greatest threat. That's a **business** risk: reefs bring tourism 36 billion dollars a year.",
-  },
-  {
-    id: "molinere",
-    section: 3,
-    layout: "card",
-    card: { kind: "photo", photo: "molinere", title: "Molinere Bay, Grenada", line: "The world's first underwater sculpture park" },
-    say: "Grenada is fighting back. After Hurricane **Ivan** wrecked its reefs in 2004, it built the world's first underwater sculpture park, and divers now grow corals on underwater **trees**. But hotel guests **rarely get to help**.",
+    say: "NOAA scientists say staghorn, the coral Tidekeeper grows, has crashed **97 percent** since the 1980s. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
   },
 
-  // 4. Current issues and trends in the hotel and lodging industry ------------------------
+  // 4. Industry trends --------------------------------------------------------------------
   {
     id: "trend-want",
     section: 4,
     layout: "card",
-    card: { kind: "number", value: 93, suffix: "%", line: "of travellers want more sustainable choices" },
-    clean: true,
-    tv: shot("above"),
-    say: "Now, **current issues and trends in the hotel and lodging industry**. Booking.com found 93 percent of travellers want more sustainable choices, but the EU now bans green claims a business can't **prove**.",
-  },
-  {
-    id: "trend-ehl",
-    section: 4,
-    layout: "card",
-    card: { kind: "reef", text: "Take part. Leave it **better**." },
+    card: {
+      kind: "facts",
+      items: [
+        { value: 93, suffix: "%", line: "of travellers want greener choices", source: "Booking.com Sustainable Travel Report 2025", at: "Booking.com" },
+        { value: 42, suffix: "%", line: "say finding them takes too much effort", source: "Booking.com 2026 · 32,500 travellers", at: "but over" },
+        { big: "Prove it", line: "Green claims must be provable", source: "EU Directive 2024/825 · US FTC Green Guides", at: "Regulators" },
+      ],
+    },
     clean: true,
     tv: shot("reef"),
-    say: "EHL's 2026 Outlook says guests now want to **take part**, not just watch, and hotels aim for **net positive**.",
+    say: "Now, the hotel industry's issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say it takes too much **effort**. Regulators now police green claims hotels can't **prove**.",
   },
   {
-    id: "trend-staff",
+    id: "trend-more",
     section: 4,
     layout: "card",
-    card: { kind: "words", text: "Prove it. Add **zero** work." },
+    card: {
+      kind: "facts",
+      items: [
+        { big: "Take part", line: "Guests want to take part, not just watch. Hotels aim to leave places better.", source: "EHL Hospitality Industry Outlook 2026", at: "EHL" },
+        { big: "Over half", line: "of US hotels are short-staffed (a US benchmark)", source: "AHLA, March 2026", at: "Yet" },
+      ],
+    },
     clean: true,
     tv: shot("nursery"),
-    say: "And over half of US hoteliers are **understaffed**. So Tidekeeper has two rules: every choice proves itself, and staff get **zero** extra work.",
+    say: "EHL's 2026 Outlook: guests want to **take part**, not just watch, and hotels aim to leave places **better**. Yet over half of US hotels are **short-staffed**.",
+    skip: ["not just watch"],
   },
-
-  // 5. The proposed experience and its underlying objective ---------------------------------
   {
-    id: "objective",
-    section: 5,
+    id: "why",
+    section: 4,
     layout: "card",
-    card: { kind: "sequence", items: ["Raise awareness", "Involve every guest", "Change behaviour"] },
+    card: {
+      kind: "pairs",
+      head: ["The problem", "Tidekeeper's answer"],
+      rows: [
+        { a: "Too much effort", b: "One scan, or nothing at all", at: "take seconds" },
+        { a: "Claims hard to trust", b: "Every choice checked", at: "get checked" },
+        { a: "Short-staffed", b: "No new staff", at: "need no" },
+        { a: "Want to take part", b: "A real coral", at: "end in" },
+      ],
+    },
     clean: true,
     tv: shot("outplant"),
+    say: "So Tidekeeper answers each problem: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.",
+  },
+
+  // 5. What hotels do today -----------------------------------------------------------------
+  {
+    id: "gap",
+    section: 5,
+    layout: "card",
+    card: {
+      kind: "grid",
+      cols: ["Good for the planet", "Your own"],
+      rows: ["Some guests", "Every guest"],
+      cells: [
+        { items: [] },
+        { items: ["Four Seasons Maldives: buy a coral sponsorship", "Six Senses Laamu, Maldives: dive to plant one"], at: "resorts that sell" },
+        { items: ["Marriott Make a Green Choice: skip housekeeping, earn points (since dropped)", "Accor Plant for the Planet: reused towels fund trees"], at: "hotels that reward" },
+        { items: ["Tidekeeper"], at: "None", us: true },
+      ],
+      foot: { text: "Outside hotels: Alipay's Ant Forest, where people earn real trees (UN Champions of the Earth 2019)", at: "None" },
+      source: "Sources: Four Seasons; Six Senses; Marriott; Accor; UNEP",
+    },
+    clean: true,
+    tv: shot("reef"),
+    say: "My research found hotels that reward green choices with points or trees, and resorts that sell corals or let divers plant them. **None** lets every guest earn their own.",
+  },
+
+  // 6. The concept ------------------------------------------------------------------------------
+  {
+    id: "objective",
+    section: 6,
+    layout: "card",
+    card: {
+      kind: "statement",
+      lead: "The underlying objective",
+      text: "Close the gap between wanting greener choices and **making** them",
+      items: [
+        { text: "Raise awareness", at: "by bringing" },
+        { text: "Involve every guest", at: "by bringing" },
+        { text: "Change behaviour", at: "by bringing" },
+      ],
+      foot: { text: "From behind the scenes to front of house", at: "behind the scenes" },
+    },
+    clean: true,
+    tv: shot("nursery"),
     setup: "prepare",
-    say: "Here's **the proposed experience and its underlying objective**: raise awareness of the reef, involve **every** guest, not just divers, and change behaviour. Here it is, live.",
+    say: "The concept's underlying objective: close the gap between wanting greener choices and **making** them, by bringing La Sagesse's green work from **behind the scenes**.",
     todo: "Arriving here starts a fresh guest on the phone, ready for check-in.",
   },
+
+  // 7. A guest's stay, live ------------------------------------------------------------------------
   {
     id: "checkin",
-    section: 5,
+    section: 7,
     layout: "pip",
     tv: null,
-    hold: 16,
-    lower: "Scan the card. Name your coral.",
-    say: "At check-in, I scan the QR card in my room, and the Tidekeeper **app** opens. Taking part earns me a real staghorn fragment, tag 0417, on the reef partner's nursery tree. I name it **Mango**, and pick how much I'll do.",
-    todo: "Dive in → What is it? → Next… → Name your coral → type Mango, pick a colour → Next → Some → Start.",
+    hold: 15,
+    prop: "roomcard",
+    lower: "Reef partner: a licensed Grenadian coral nursery",
+    say: "Now I'm a guest. In my room, this card. One scan opens the app and **reserves our room** a real baby coral in a Grenadian reef partner's nursery. I name it **Mango**, and pick how much I'll do.",
+    todo: "The room card slides in by itself. Phone: Dive in → What is it? → Next… → Name your coral: type Mango, pick a colour → Next → Some → tap a number if you like → Start.",
   },
   {
     id: "refill",
-    section: 5,
+    section: 7,
     layout: "pip",
     tv: null,
     hold: 12,
-    lower: "A few easy things a day",
-    say: "Each day brings a few easy green choices. I refill at the pool and scan the sticker. Being there **is** the proof: Mango grows, in the app and the lobby.",
-    todo: "Scan → Open camera. The phone films the POOL sticker, finds the code, and counts it. The lobby cuts to Mango as it grows.",
+    lower: "Easiest first: a refill keeps plastic off day trips · counts once a day",
+    say: "Today shows three of eleven choices. My first: I refill at the pool and scan the station's code. Being there is the check, and **Mango is ours**, here and on the Earth Lab's reef screen.",
+    todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
   {
     id: "towels",
-    section: 5,
+    section: 7,
     layout: "pip",
     tv: null,
     hold: 12,
-    lower: "Counted by what the resort already runs",
-    say: "Some choices **count themselves**. Housekeeping's normal round records that I kept my towels. Another guest orders lionfish, an invasive species, and the restaurant till counts it. **Nobody** approves anything.",
-    todo: "Phone: Keep your towels → Keep them. A few seconds later the round reaches the room: Mango grows, and the lobby shows Housekeeping. The lionfish lands on the till 3 seconds after that, or press T on “the restaurant till counts it”.",
-    cue: { kind: "till", label: "Another guest's lionfish at the till", key: "t" },
+    lower: "Checked by: a scan where it happens · housekeeping's round · the bill · a host's card",
+    say: "Some choices **count themselves**: housekeeping marks my reused towels in one tap on their usual round, and when any guest orders lionfish, a reef pest, the bill counts it. No forms.",
+    skip: ["a reef pest", "No forms."],
+    todo: "Phone: Keep your towels → Keep them. A few seconds later the round reaches the room: Mango grows, and the reef screen shows Housekeeping. The lionfish lands on the bill 3 seconds after that, or press T on “the bill counts it”.",
+    cue: { kind: "till", label: "Another guest's lionfish on the bill", key: "t" },
   },
   {
     id: "host",
-    section: 5,
+    section: 7,
     layout: "pip",
     tv: null,
     setup: "ray",
-    hold: 14,
-    say: "At the Earth Lab, I scan the host's card. **Everyone's** choices add up and bring sea life back, like the **eagle ray**, in the app and the lobby. Shared on purpose: studies show guests copy guests.",
-    todo: "Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the ray comes back on both screens. Press R only if it hasn't.",
+    hold: 13,
+    lower: "Guests copy guests: hotel towel study, Goldstein, Cialdini & Griskevicius 2008",
+    say: "At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on the shared reef screen and bring back sea life. It's shared because **guests copy guests**.",
+    todo: "Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the eagle ray comes back on both screens. Press R only if it hasn't.",
     cue: { kind: "ray", label: "Bring the ray back now", key: "r" },
   },
   {
-    id: "bay",
-    section: 5,
-    layout: "tv",
-    tv: shot("above"),
-    clean: true,
-    tour: "bay",
-    hold: 14,
-    lower: "Every real coral has a 3D twin here",
-    say: "This is the live **3D** bay. Every real coral in the nursery has a twin here, like **Mango**. It grows a stage with each proven choice; real nursery corals here grow about **15 centimetres** a year.",
-    todo: "The camera goes to the nursery, then Mango, by itself. You can also drag the screen to turn the reef, or click anything.",
-  },
-  {
     id: "after",
-    section: 5,
+    section: 7,
     layout: "phone",
     hold: 9,
     lower: "A photo every month. Then the reef.",
-    say: "At checkout, I get Mango's **receipt**. Every month, the reef partner's divers **photograph each tagged coral**, so I watch Mango grow, then see it **planted** after about six months.",
-    todo: "My stay → Check out → Check out again on the card that slides up → Follow Mango.",
+    say: "At checkout, my **reef receipt**. Every month, divers photograph every coral, so from home I watch Mango grow, then get **planted**.",
+    todo: "My stay → Check out → tap a number if you like → Check out again on the card that slides up → Follow Mango.",
   },
 
-  // 6. Its impact amongst stakeholders -------------------------------------------------------
+  // 8. Impact ---------------------------------------------------------------------------------------
   {
     id: "stake-guests",
-    section: 6,
+    section: 8,
     layout: "tv",
     tv: null,
     clean: true,
     setup: "lapse",
     hold: 12,
-    lower: "A pilot year, sped up: guests' corals planted, rubble becoming reef",
-    say: "Now for **its impact amongst stakeholders**. Here's a pilot year, simulated and sped up. **Guests** get proof their holiday did good, and a coral to follow home.",
+    overlay: "email",
+    lower: "Guests: a reef receipt · The hotel: green claims it can prove",
+    say: "Now, the impact on each stakeholder. **Guests** get a reef receipt and a coral to follow home. **The hotel** gets green claims it can prove, and monthly photos that invite direct rebookings.",
     todo: "The year plays by itself, about 11 seconds. Press L to play it again.",
     cue: { kind: "lapse", label: "Play the year again", key: "l" },
   },
   {
-    id: "stake-staff",
-    section: 6,
-    layout: "laptop",
-    laptop: "people",
-    lower: "Named credit. No new task.",
-    say: "**Hotel employees** get named credit on the lobby screen, and fewer laundry loads for a **stretched** team.",
-  },
-  {
-    id: "stake-grenada",
-    section: 6,
+    id: "stake-people",
+    section: 8,
     layout: "card",
-    card: { kind: "photo", photo: "market", title: "Every coral pays **local** partners", line: "Regenerative Impact Fund · 0.5% of revenue" },
-    say: "And **the wider community**: Six Senses' Impact Fund pays local reef partners for every coral, and healthier reefs feed **fishers**.",
+    card: {
+      kind: "panel",
+      photo: "market",
+      photoLine: "St George's market, Grenada",
+      rows: [
+        {
+          head: "Hotel employees",
+          text: ["Fewer towels to change: reuse cuts laundry loads by up to about 17% (AHLA, a full programme)", "Lighter work, no hours cut", "Thanked by name on the reef screen, if they opt in"],
+          at: "Hotel employees",
+        },
+        {
+          head: "The wider community",
+          text: ["Our reef partner is paid US$23 a coral", "Lionfish bought from local fishers", "Guests sent to Grenadian makers, and to Ocean Spirits' turtle watch (a Grenadian charity)"],
+          at: "The wider community",
+        },
+        { head: "The reef", text: ["Pilot: 300 corals planted, about 210 alive after a year (the 70% target)"], at: "turtle charity" },
+      ],
+      source: "Sources: AHLA, via Smithsonian; Maurer et al., PLoS ONE 2022; Ocean Spirits",
+    },
+    clean: true,
+    tv: shot("reef"),
+    say: "**Hotel employees** get fewer towels to change, and thanks by name. **The wider community**: our reef partner is paid per coral, local fishers sell the lionfish, and guests visit local makers and a turtle charity.",
   },
   {
     id: "targets",
-    section: 6,
+    section: 8,
     layout: "laptop",
     laptop: "impact",
     hold: 10,
-    lower: "Measured live. Published either way.",
-    say: "We **measure** it live on the reef team's dashboard. Year-one targets: **half** of stays taking part, seven in ten corals alive a year after planting, and more **direct** bookings.",
+    lower: "The reef team's live dashboard · demo data",
+    say: "A live dashboard tracks **engagement**, **impact** and guest **perception**, against year-one targets: half of stays joining, seven in ten corals surviving, and **one in twenty** rebooking direct.",
   },
 
-  // 7. Research, what's new, and the brand ------------------------------------------------------
+  // 9. Why it's new ---------------------------------------------------------------------------------
   {
-    id: "research",
-    section: 7,
+    id: "innovation",
+    section: 9,
     layout: "card",
-    card: { kind: "sequence", items: ["Four Seasons: buy a coral", "Six Senses Laamu: dive to plant one", "Tidekeeper: every guest earns one"] },
+    card: {
+      kind: "panel",
+      title: "Every guest earns their **own**",
+      rows: [
+        { head: "Technology", text: "A real coral for every room, grown in 3D on a live reef screen", at: "every guest" },
+        { head: "Delivery", text: "Checked by what already runs: station codes, housekeeping's round, the bill, host cards", at: "through systems" },
+        { head: "Resources", text: "The reef partner's dives and the Impact Fund", at: "already runs" },
+        { head: "Then", text: "Monthly photos bring guests back", at: "following it home" },
+      ],
+    },
     clean: true,
-    tv: shot("reef"),
-    say: "My **research into hospitality sustainability practices** found a gap: Four Seasons Maldives sells coral sponsorships, and Six Senses Laamu has guests **dive** to plant coral.",
+    tv: shot("nursery"),
+    say: "What's **creative and innovative** isn't the coral. It's **every guest** earning their own, through systems the resort already runs, then following it home.",
   },
-  {
-    id: "new",
-    section: 7,
-    layout: "card",
-    card: { kind: "words", text: "You can't buy it. You **earn** it." },
-    clean: true,
-    tv: shot("outplant"),
-    say: "So what's **creative and innovative**: you can't buy a coral, or need to dive. You **earn** one, with choices that prove themselves.",
-  },
+
+  // 10. Why it's Six Senses -------------------------------------------------------------------------
   {
     id: "brandfit",
-    section: 7,
+    section: 10,
     layout: "card",
-    card: { kind: "reef", text: "Six Senses' own ideas, for **every** guest" },
+    card: {
+      kind: "panel",
+      title: "Reconnect with yourself, others and **the world**",
+      cols: true,
+      rows: [
+        { head: "Yourself", text: "Your own coral, and a quiet snorkel at the nursery", at: "with yourself" },
+        { head: "Others", text: "One coral per room, and one reef everyone grows", at: "with others" },
+        { head: "The world", text: "A real coral on Grenada's reef", at: "with the world" },
+      ],
+      strip: {
+        head: "Every guest can join",
+        at: "every guest can",
+        items: [
+          { head: "Kids", text: "Grow With Six Senses" },
+          { head: "No phone", text: "Tell your GEM (Guest Experiences Maker, 24 h)" },
+          { head: "Lionfish", text: "Eat With Six Senses" },
+        ],
+      },
+      source: "Six Senses La Sagesse",
+    },
     clean: true,
-    tv: shot("nursery"),
-    say: "And it **authentically reflects the brand's identity**: wellness, nature, and Six Senses' own Earth Labs and Impact Fund. It **encourages guest participation**: anyone can join in seconds.",
+    tv: shot("outplant"),
+    say: "It's true to Six Senses: reconnect with **yourself** through your own coral, with **others** through a reef you grow together, with **the world** through a real one. And every guest can join, at any pace.",
   },
 
-  // 8. Delivery and feasibility, and the close ---------------------------------------------------
+  // 11. How it runs --------------------------------------------------------------------------------
   {
     id: "takes",
-    section: 8,
+    section: 11,
     layout: "card",
-    card: { kind: "sequence", items: ["One owner", "One reef partner", "One app", "Zero new tasks"] },
+    card: {
+      kind: "kit",
+      roles: [
+        { head: "Owner", text: "The Sustainability Manager", at: "Sustainability Manager" },
+        {
+          head: "Reef partner",
+          text: "Licensed, chosen by tender from Grenada's existing coral nurseries (e.g. the Reef Rescue Network's staghorn trees off Grand Anse, 2025)",
+          at: "licensed reef partner",
+        },
+        { head: "Housekeeping, restaurant, hosts", text: "One tap, or none", at: "grows" },
+      ],
+      at: "plants each",
+    },
     clean: true,
     tv: shot("nursery"),
-    say: "Finally, **the design of its delivery, and its feasibility**. The Sustainability Manager owns it, a licensed reef partner grows and plants the corals, the Impact Fund pays, and staff get **zero** new tasks.",
+    say: "Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows, photographs and plants each coral.",
   },
   {
-    id: "callback",
-    section: 8,
+    id: "money",
+    section: 11,
     layout: "card",
-    card: { kind: "photo", photo: "molinere", title: "Now every guest gets to **help**", line: "Tidekeeper · Six Senses La Sagesse" },
-    say: "Twenty years ago, Grenada grew a reef on statues. Now every guest can **help** it grow. Thank you!",
+    card: {
+      kind: "strips",
+      strips: [
+        {
+          head: "The money (estimates)",
+          rows: [
+            { head: "Per coral", text: "US$22.97 (Maurer et al., PLoS ONE 2022), paid by the Impact Fund. Free to guests. One coral per room that joins.", at: "Impact Fund" },
+            { head: "Pilot", text: "The first 300 corals ≈ 2 months ≈ US$6,900. Go or no-go at month 3; survival reported at month 14.", at: "two-month" },
+            { head: "Year one", text: "71 rooms × 65% ÷ 5-night stays ≈ 3,370 stays × 50% joining ≈ 1,700 corals ≈ US$39,000. The Fund, at 0.5% of revenue: est. ≥ US$53,000.", at: "costs about" },
+            { head: "Hotel's own cost", text: "Reef screen, print and hosting ≈ US$2,500, from the marketing budget", at: "costs about" },
+            { head: "Payback", text: "Each direct rebooking saves ≈ US$470 in agency commission (5 nights × US$630 × 15%). If 1 in 20 joining stays rebooks direct: ≈ 84 × US$470 ≈ US$39,700, which covers the year's corals.", at: "costs about" },
+          ],
+        },
+        {
+          head: "The risks",
+          rows: [
+            { head: "A coral dies", text: "The guest is told, and a spare fragment is planted", at: "If one dies" },
+            { head: "Storms, heatwaves", text: "Two nursery sites at different depths", at: "If one dies" },
+            { head: "Privacy", text: "No login, just a room code. Email only if you opt in. Data deleted 12 months after planting.", at: "If one dies" },
+            { head: "Data", text: "The pilot uses a nightly export from the housekeeping and till systems; the demo shows it live", at: "If one dies" },
+            { head: "Partner capacity", text: "About 140 corals a month, with photos, confirmed before launch", at: "If one dies" },
+          ],
+        },
+      ],
+    },
+    clean: true,
+    tv: shot("outplant"),
+    hold: 13,
+    say: "The **Impact Fund** pays about 23 dollars a coral, free to guests: a two-month pilot of **300 corals** costs about 7,000 dollars. If one dies, we say so and **replant**.",
+  },
+
+  // 12. The close ------------------------------------------------------------------------------------
+  {
+    id: "close",
+    section: 12,
+    layout: "card",
+    card: {
+      kind: "me",
+      title: "Tidekeeper",
+      photo: "molinere",
+      tagline: "Do good. **Watch it grow.**",
+      at: "Do good",
+      caption: "Try it: scan the code",
+      qr: "Now every guest",
+      credit: "Molinere Underwater Sculpture Park, Grenada · Jason deCaires Taylor, 2006 · photo: SunCat, CC BY 2.0",
+    },
+    say: "Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Try it: scan the code. Do good. Watch it grow. (raise the bottle) Thank you!",
+    skip: ["Try it: scan the code."],
+    todo: "Raise the bottle on “Do good”.",
   },
   {
     id: "end",
-    section: 8,
+    section: 12,
     layout: "card",
     card: { kind: "end" },
     clean: true,
     tv: shot("above"),
-    hold: 5,
-    say: "(Smile. Hold for 5 seconds, then stop.)",
+    hold: 3,
+    say: "(Hold for 3 seconds, then stop.)",
   },
 ];
+
+/** a slide with a photograph over the whole stage (the reef screen under it holds its last shot) */
+export const coversStage = (b: Beat) => b.card?.kind === "me" && !!b.card.photo;
+
+/** the photographs a step's slide shows */
+export const photosOf = (b: Beat): SlidePhoto[] => (b.card && "photo" in b.card && b.card.photo ? [b.card.photo] : []);
 
 /** which frames each layout shows (the rest sleep) */
 export const SHOWS: Record<Layout, { phone: boolean; laptop: boolean; tv: boolean }> = {
@@ -377,7 +631,57 @@ export const SHOWS: Record<Layout, { phone: boolean; laptop: boolean; tv: boolea
 
 /** the narration with your name in it, and **bold** as plain words (for counting) */
 export const spoken = (say: string, name: string) => say.replaceAll("[Your name]", name || "[Your name]");
-export const words = (s: string) => s.replace(/\*\*|\(.*?\)/g, "").split(/\s+/).filter(Boolean).length;
+const plain = (s: string) => s.replace(/\*\*|\(.*?\)/g, "");
+export const words = (s: string) => plain(s).split(/\s+/).filter(Boolean).length;
 
 /** about how long a beat runs on camera: the words at a speaking pace, or what the screen needs */
 export const beatSecs = (b: Beat, wpm: number) => Math.max((words(b.say) / wpm) * 60, b.hold ?? 0);
+
+/** where the plan has each step start, in seconds from the top */
+export function planStarts(wpm: number): number[] {
+  const at: number[] = [];
+  let t = 0;
+  for (const b of BEATS) {
+    at.push(t);
+    t += beatSecs(b, wpm);
+  }
+  return at;
+}
+
+/** how far into a step's line `at` comes, in seconds at this pace (null: it isn't in the line) */
+export function saidAt(say: string, at: string, wpm: number): number | null {
+  const line = plain(say).toLowerCase();
+  const k = line.indexOf(at.toLowerCase());
+  if (k < 0) return null;
+  return (words(line.slice(0, k)) / wpm) * 60;
+}
+
+/** every `at` a card waits for, so a test can check each one is in its step's line */
+export function cardCues(c: Card | undefined): string[] {
+  if (!c) return [];
+  const of = (xs: { at?: string }[]) => xs.flatMap((x) => (x.at ? [x.at] : []));
+  switch (c.kind) {
+    case "me":
+      return [c.at, ...(c.qr ? [c.qr] : [])];
+    case "title":
+      return of(c.steps);
+    case "panel":
+      return [...of(c.rows), ...(c.strip?.at ? [c.strip.at] : []), ...of(c.strip?.items ?? [])];
+    case "facts":
+      return of(c.items);
+    case "table":
+      return [...of(c.rows), ...of(c.foot ? [c.foot] : [])];
+    case "pairs":
+      return of(c.rows);
+    case "grid":
+      return [...of(c.cells), ...of(c.foot ? [c.foot] : [])];
+    case "statement":
+      return [...of(c.items), ...of(c.foot ? [c.foot] : [])];
+    case "kit":
+      return [...of(c.roles), ...(c.at ? [c.at] : [])];
+    case "strips":
+      return c.strips.flatMap((s) => of(s.rows));
+    case "end":
+      return [];
+  }
+}

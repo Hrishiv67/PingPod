@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cardFor, stageOf, STAGES, stationByCode, SYSTEMS, type Action } from "../lib/actions.ts";
 import { useNow, useResort } from "../lib/live.ts";
-import { askFor, cancel, pointsOf, todayFor, type State, type Stay, type Suggestion } from "../lib/store.ts";
+import { askFor, cancel, isEarned, pointsOf, todayFor, type State, type Stay, type Suggestion } from "../lib/store.ts";
 import { ACTION_PHOTO, PHOTOS } from "../lib/places.ts";
 import { Button, Icon, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
@@ -16,10 +16,15 @@ export function CoralHead({ stay }: { stay: Stay }) {
   const { state } = useResort();
   const points = pointsOf(state, stay.id);
   const stage = stageOf(points);
+  const earned = isEarned(state, stay.id);
   return (
     <header className="g-coral-head">
-      <span className="g-tag">{tagLabel(stay.tag)}</span>
+      <span className="g-tag">
+        {tagLabel(stay.tag)}
+        {earned ? " · yours" : " · reserved"}
+      </span>
       <h1 className="g-coral-name">{stay.coralName}</h1>
+      {!earned && <p className="g-grow-line">Your first good thing makes it yours.</p>}
       <div className="g-grow">
         <div className="meter" role="progressbar" aria-label="Growth" aria-valuemin={0} aria-valuemax={READY} aria-valuenow={Math.min(points, READY)}>
           <div className="meter-fill" style={{ transform: `scaleX(${Math.min(1, points / READY)})` }} />

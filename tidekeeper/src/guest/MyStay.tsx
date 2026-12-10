@@ -7,6 +7,7 @@ import { hostFirst } from "./Scan.tsx";
 import { Link } from "../lib/router.tsx";
 import { Button, Sheet } from "../components/ui.tsx";
 import { tagLabel, useShot } from "./stage.ts";
+import { Feel } from "./Feel.tsx";
 import { CoralHead } from "./Today.tsx";
 
 /** what proved it: the water station, the host's card, or the system that counted it */
@@ -112,6 +113,11 @@ export function MyStay({ stay }: { stay: Stay }) {
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Check out?">
         <div className="g-proof">
           <p>{stay.coralName} stays in the nursery until it's ready, then goes onto the reef.</p>
+          <Feel stay={stay} when="after" />
+          <label className="g-check">
+            <input type="checkbox" checked={!!stay.emailOptIn} onChange={(e) => updateMyStay({ emailOptIn: e.target.checked })} />
+            <span>Email me {stay.coralName}&rsquo;s photo each month</span>
+          </label>
           <Button
             wide
             onClick={() => {

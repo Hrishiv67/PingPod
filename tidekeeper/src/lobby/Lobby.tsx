@@ -3,7 +3,7 @@ import "../styles/lobby.css";
 import { coralGrowth, sourceOf, UNLOCKS, YEAR_GOAL } from "../lib/actions.ts";
 import { ago, formatDay, formatTime } from "../lib/clock.ts";
 import { useNight, useNow, useResort } from "../lib/live.ts";
-import { feed, pointsOf, reefNow, seaLife, simulateOne } from "../lib/store.ts";
+import { feed, oneEach, pointsOf, reefNow, seaLife, simulateOne } from "../lib/store.ts";
 import { lapseCaption, useTimelapse } from "../lib/timelapse.ts";
 import { useQr, useTitle, useWakeLock } from "../lib/hooks.ts";
 import { Icon, Wordmark } from "../components/ui.tsx";
@@ -42,8 +42,7 @@ export function Lobby() {
 
   const corals = useMemo(
     () =>
-      state.stays
-        .filter((s) => !s.checkedOut && s.coralName)
+      oneEach(state.stays.filter((s) => !s.checkedOut && s.coralName))
         .sort((a, b) => a.tag - b.tag)
         .slice(0, 120)
         .map((s) => ({ tag: s.tag, seed: s.coralSeed, tint: s.coralColor ?? 0, growth: coralGrowth(pointsOf(state, s.id)) })),
@@ -184,7 +183,11 @@ export function Lobby() {
   }, []);
 
   // the host who checked it gets the credit, on the big screen
-  const checkedBy = (hostId?: string) => state.hosts.find((h) => h.id === hostId)?.name.split(" ")[0];
+  // staff are named only if they chose to be
+  const checkedBy = (hostId?: string) => {
+    const h = state.hosts.find((x) => x.id === hostId);
+    return h?.optIn ? h.name.split(" ")[0] : undefined;
+  };
   // what counted it: a host's card, a water station, housekeeping's round, a till
   const credit = (log: { hostId?: string; actionId: string; station?: string }) => {
     const src = sourceOf(log.actionId, log.station);
@@ -206,10 +209,10 @@ export function Lobby() {
     seen.current = newest;
     // the first load of the shared reef, a reset, or the year playing out: the feed updates, quietly
     if (!loaded.current || reseeded || lapsing.current) return;
-    const { stay, action, log } = latest[0];
+    const { stay, action, log, first } = latest[0];
     // in the studio, only the guest on camera
     if (studio && stay.id !== watching.current) return;
-    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${did(action.done)} · ${credit(log)}`, id: Date.now() });
+    setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} ${first ? "was earned" : "grew"}`, line: `${did(action.done)} · ${credit(log)}`, id: Date.now() });
   }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // sea life came back: go and meet it
@@ -288,7 +291,7 @@ export function Lobby() {
 
       {cap && (
         <div className="lobby-moment lobby-lapse" role="status">
-          <p className="lobby-lapse-tag">A pilot year, simulated</p>
+          <p className="lobby-lapse-tag">Simulated first year: the pilot&rsquo;s 300 corals planted</p>
           <p className="lobby-moment-title">{cap.month}</p>
           <p className="lobby-moment-line">
             <span className="num">{cap.planted}</span> corals planted on the reef this year
@@ -345,9 +348,11 @@ export function Lobby() {
             Just now
           </h2>
           <ol className="lobby-feed" aria-live="polite">
-            {latest.map(({ log, stay, action }) => (
+            {latest.map(({ log, stay, action, first }) => (
               <li key={log.id}>
-                <span className="lobby-who">{stay.coralName} grew</span>
+                <span className="lobby-who">
+                  {stay.coralName} {first ? "was earned" : "grew"}
+                </span>
                 <span className="lobby-what">
                   {did(action.done)}
                   {" · "}
@@ -360,7 +365,7 @@ export function Lobby() {
 
         <section className="lobby-join">
           {qr ? <img src={qr} alt="QR code to open the app on your phone" /> : <span className="lobby-qr-blank" />}
-          <p className="lobby-join-title">Grow your own coral</p>
+          <p className="lobby-join-title">Earn your room&rsquo;s coral</p>
         </section>
       </footer>
     </main>

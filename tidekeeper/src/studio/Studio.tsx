@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "../styles/studio.css";
-import { BEATS, beatSecs, SECTIONS, SHOWS, spoken, tourStops, type Beat, type Card } from "./beats.ts";
+import { BEATS, beatSecs, coversStage, LIVE_URL, planStarts, saidAt, SECTIONS, SHOWS, spoken, tourStops, type Beat, type Card } from "./beats.ts";
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
 import { TakeLog, TILL, towelsCounted } from "./take.ts";
@@ -9,6 +9,8 @@ import { unlocksFor } from "../lib/actions.ts";
 import { PHOTOS } from "../lib/places.ts";
 import { MAP } from "./mapData.ts";
 import { useResort } from "../lib/live.ts";
+import { useQr } from "../lib/hooks.ts";
+import { ROOMCARD } from "../card/words.ts";
 import type { ReefShot, TourStop } from "../reef3d/shot.ts";
 import { DEVICES, place, publishScale, studioPerf, transformOf } from "./perf.ts";
 import { Check, useReady } from "./Check.tsx";
@@ -33,6 +35,12 @@ const WPM = 155;
 const NOT_TYPING = new Set(["checkbox", "radio", "button", "range", "submit", "reset"]);
 const W = 1920;
 const H = 1080;
+/** where the plan has each step start, and the whole take */
+const STARTS = planStarts(WPM);
+const TOTAL = STARTS[STARTS.length - 1] + beatSecs(BEATS[BEATS.length - 1], WPM);
+/** the clock turns amber this far behind, and warns if the take is heading past this */
+const LATE = 4;
+const WARN_AT = 295;
 
 type LobbyApi = {
   shot: (s: ReefShot | null) => void;
@@ -108,7 +116,7 @@ export function Studio() {
     // (and hitches) on camera; under a full-screen photo the lobby keeps its last shot
     const next = BEATS[BEATS.indexOf(b) + 1];
     const wanted = (d: "phone" | "tv") => show[d] || (!!next && SHOWS[next.layout][d]);
-    const tvOn = show.tv && b.card?.kind !== "photo";
+    const tvOn = show.tv && !coversStage(b);
     const f = frames.current;
     if (which === "all" || which === "phone") sleep("phone", !wanted("phone"));
     if (which === "all" || which === "tv") {
@@ -148,7 +156,9 @@ export function Studio() {
   }, []);
   // ...3 s after the guest's towels are counted on that step, or on T, whichever comes first
   const { state: resort, me } = useResort();
-  mineTag.current = resort.stays.find((s) => s.id === me)?.tag ?? null;
+  const myStay = resort.stays.find((s) => s.id === me);
+  mineTag.current = myStay?.tag ?? null;
+  const coralName = myStay?.coralName || "Mango";
   meRef.current = me;
   const towels = beat.cue?.kind === "till" && towelsCounted(resort.logs, me);
   useEffect(() => {
@@ -403,9 +413,9 @@ export function Studio() {
   useEffect(() => {
     if (!cam) return;
     let stream: MediaStream | null = null;
-    // a 240px bubble: more than this only costs the shared main thread decoding frames
+    // sharp enough for the big shot at the start and the end (and no more: decoding shares the main thread)
     navigator.mediaDevices
-      .getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 }, facingMode: "user" }, audio: false })
+      .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 }, facingMode: "user" }, audio: false })
       .then((s) => {
         stream = s;
         if (camVideo.current) {
@@ -429,9 +439,30 @@ export function Studio() {
   const week = unlocksFor(weekTotal(state, resortNow(state)));
 
   // the words at a speaking pace, or the time the screen needs (taps, scans, the build), whichever is longer
-  const elapsed = BEATS.slice(0, i).reduce((s, b) => s + beatSecs(b, WPM), 0);
-  const total = BEATS.reduce((s, b) => s + beatSecs(b, WPM), 0);
+  const elapsed = STARTS[i];
   const recording = rec === "on" || rec === "paused";
+
+  // --- the take clock: real time against the plan ------------------------------------------
+  // it runs while recording (the recording's own time, pauses left out), or from "Time me"
+  const [practice, setPractice] = useState<number | null>(null);
+  const [now, setNow] = useState(() => performance.now());
+  const clocking = recording || practice !== null;
+  useEffect(() => {
+    if (!clocking) return;
+    const id = window.setInterval(() => setNow(performance.now()), 250);
+    return () => window.clearInterval(id);
+  }, [clocking]);
+  const real = recording ? secs : practice !== null ? (now - practice) / 1000 : null;
+  const realRef = useRef(real);
+  realRef.current = real;
+  // when (on the take clock) you arrived at this step
+  const arrivedAt = useRef<number | null>(null);
+  useEffect(() => {
+    arrivedAt.current = realRef.current;
+  }, [i, clocking]);
+  const behind = real === null ? 0 : real - (elapsed + Math.min(Math.max(0, real - (arrivedAt.current ?? real)), beatSecs(beat, WPM)));
+  const late = real !== null && behind >= LATE;
+  const finish = TOTAL + Math.max(0, behind);
   const showName = name.trim() || "[Your name]";
 
   return (
@@ -467,6 +498,8 @@ export function Studio() {
             </div>
 
             <Cards beat={view} name={showName} />
+            {view.prop === "roomcard" && <RoomCardProp key={view.id} />}
+            {view.overlay === "email" && <EmailMock key={view.id} coral={coralName} />}
 
             {lowers.map(({ id, item: b, out }) => (
               <div key={id} className={`st-lower${out ? " is-out" : ""}`} data-layout={b.layout}>
@@ -489,7 +522,7 @@ export function Studio() {
       {/* the line to say, top and centre: right under the webcam, so your eyes stay on it */}
       <section className="st-prompt" aria-label="Script">
         <div className="st-script" key={beat.id}>
-          <p className="st-say">{bold(spoken(beat.say, showName))}</p>
+          <p className="st-say">{prompter(spoken(beat.say, showName), beat.skip ?? [], late)}</p>
           {(beat.todo || beat.cue || beat.setup) && (
             <div className="st-acts">
               {beat.todo && <p className="st-todo">{beat.todo}</p>}
@@ -516,7 +549,7 @@ export function Studio() {
           <div className="st-where">
             <span className="st-where-sec">{SECTIONS[beat.section]}</span>
             <span className="st-where-n">
-              {i + 1} of {BEATS.length} · {clock(elapsed)} of {clock(total)}
+              {i + 1} of {BEATS.length} · {clock(elapsed)} of {clock(TOTAL)}
             </span>
           </div>
           <button type="button" className="st-btn is-next" onClick={() => go(i + 1)} disabled={i === BEATS.length - 1} aria-label="Next step">
@@ -528,6 +561,24 @@ export function Studio() {
             <span>Next:</span> {strip(spoken(BEATS[i + 1].say, showName))}
           </p>
         )}
+        <div className={`st-clock${late ? " is-late" : ""}`} role="status">
+          {real === null ? (
+            <button type="button" className="st-btn is-quiet" onClick={() => setPractice(performance.now())} title="Start a practice clock as you start the first line">
+              ⏱ Time me
+            </button>
+          ) : (
+            <>
+              <span className="st-clock-now">{clock(real)}</span>
+              <span>{Math.abs(behind) < 1 ? "on time" : behind > 0 ? `${Math.round(behind)} s behind` : `${Math.round(-behind)} s ahead`}</span>
+              {!recording && (
+                <button type="button" className="st-btn is-quiet" onClick={() => setPractice(null)}>
+                  Stop
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        {real !== null && finish > WARN_AT && <p className="st-clock-warn">On course for {clock(finish)}: skip the words in [brackets]</p>}
         <p className="st-week">{week.next ? `${week.next.name}: ${week.next.left} good thing${week.next.left === 1 ? "" : "s"} away` : "All the sea life is back"}</p>
       </section>
 
@@ -629,9 +680,13 @@ export function Studio() {
 
 /** where the presenter's camera sits, so it never covers what matters */
 function camSpot(b: Beat) {
+  // you, big, beside the words
+  if (b.card?.kind === "me") return "full";
+  // the end card's sources run up the right side: you've said goodbye on the step before
+  if (b.card?.kind === "end") return "off";
   if (b.layout === "phone") return "left";
-  // the map's top right is open sea; its bottom right is Grenada
-  if (b.layout === "card") return b.card?.kind === "photo" || b.card?.kind === "map" ? "right-top" : "right";
+  // every slide keeps its top right corner clear for you
+  if (b.layout === "card") return "right-top";
   if (b.layout === "tv") return b.clean ? "right-top" : "off";
   return "off";
 }
@@ -672,6 +727,9 @@ function useLeaving<T>(id: string | null, item: T, wait: boolean): Slot<T>[] {
   return slots;
 }
 
+/** slides that carry their section's title, small, top left */
+const TOPICS = new Set<Card["kind"]>(["panel", "facts", "table", "pairs", "grid", "statement", "kit", "strips"]);
+
 /** The current card; the last one leaves first, then this one comes in. */
 function Cards({ beat, name }: { beat: Beat; name: string }) {
   const slots = useLeaving(beat.card ? beat.id : null, beat, true);
@@ -679,15 +737,16 @@ function Cards({ beat, name }: { beat: Beat; name: string }) {
     <>
       {slots.map(({ id, item: b, out }) => (
         <div key={id} className={`st-card is-${b.card!.kind}${out ? " is-out" : ""}`}>
-          <CardBody card={b.card!} name={name} />
+          {TOPICS.has(b.card!.kind) && <p className="stc-topic">{SECTIONS[b.section]}</p>}
+          <CardBody beat={b} name={name} />
         </div>
       ))}
     </>
   );
 }
 
-/** Slide words: each word rises in turn, and the one between **two stars** lands in colour. */
-function Rise({ text, from = 0 }: { text: string; from?: number }) {
+/** Slide words: each word rises in turn (from `delay` seconds), and words between **two stars** land in colour. */
+function Rise({ text, from = 0, delay = 0 }: { text: string; from?: number; delay?: number }) {
   let i = from;
   return (
     <>
@@ -699,7 +758,7 @@ function Rise({ text, from = 0 }: { text: string; from?: number }) {
             /^\s+$/.test(w) ? (
               " "
             ) : (
-              <span key={`${n}.${k}`} className={`stc-w${n % 2 ? " is-accent" : ""}`} style={{ ["--i" as string]: i++ }}>
+              <span key={`${n}.${k}`} className={`stc-w${n % 2 ? " is-accent" : ""}`} style={{ ["--i" as string]: i++, ["--d0" as string]: `${delay}s` }}>
                 {w}
               </span>
             ),
@@ -709,12 +768,29 @@ function Rise({ text, from = 0 }: { text: string; from?: number }) {
   );
 }
 
-/** A giant figure that counts up, keeping its width (it starts from the first number with as many digits). */
-function CountUp({ value, prefix = "", suffix = "" }: { value: number; prefix?: string; suffix?: string }) {
+/** words between **two stars** in colour, without the rise */
+function Accent({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("**").map((part, n) =>
+        n % 2 ? (
+          <span key={n} className="is-accent">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+/** A giant figure that counts up from `delay`, keeping its width (it starts from the first number with as many digits). */
+function CountUp({ value, prefix = "", suffix = "", delay = 0 }: { value: number; prefix?: string; suffix?: string; delay?: number }) {
   const from = 10 ** (String(value).length - 1);
   const [n, setN] = useState(from);
   useEffect(() => {
-    const t0 = performance.now() + 250;
+    const t0 = performance.now() + 250 + delay * 1000;
     let raf = 0;
     const tick = (now: number) => {
       const p = Math.min(1, Math.max(0, (now - t0) / 1300));
@@ -723,80 +799,296 @@ function CountUp({ value, prefix = "", suffix = "" }: { value: number; prefix?: 
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value, from]);
+  }, [value, from, delay]);
   return (
-    <p className="stc-figure" aria-label={`${prefix}${value}${suffix}`}>
+    <span aria-label={`${prefix}${value}${suffix}`}>
       {prefix && <span className="stc-unit">{prefix}</span>}
       {n}
       {suffix && <span className="stc-unit">{suffix}</span>}
-    </p>
+    </span>
   );
 }
 
-const SEQ_TONES = ["var(--coral)", "var(--cyan)", "var(--gold)", "var(--lime)"];
-/** what Tidekeeper is, in three steps, under its name */
-const TITLE_STEPS = ["Easy green choices", "Grow your own coral", "Bring the reef back"];
+/**
+ * When each line arrives, in seconds: as you say its word (at the script's pace), a beat
+ * apart if several share one. `len` is how long it stays lit: until the next word arrives.
+ */
+type Timed = { d: number; len: number };
+function timing(say: string, ats: (string | undefined)[]): Timed[] {
+  const raw = ats.map((at, n) => (at ? (saidAt(say, at, WPM) ?? 0.3 + n * 0.3) + 0.15 : 0.3 + n * 0.3));
+  const d: number[] = [];
+  raw.forEach((r, n) => d.push(n === 0 ? r : Math.max(r, d[n - 1] + 0.28)));
+  return d.map((x, n) => {
+    // lit until the next line with a different word
+    const next = raw.findIndex((r, k) => k > n && r !== raw[n]);
+    return { d: x, len: next < 0 ? 600 : Math.max(0.4, d[next] - x) };
+  });
+}
+const at = (t: Timed, extra: Record<string, string | number> = {}) => ({ ["--d" as string]: `${t.d}s`, ["--len" as string]: `${t.len}s`, ...extra });
 
-function CardBody({ card, name }: { card: Card; name: string }) {
+const SEQ_TONES = ["var(--coral)", "var(--cyan)", "var(--gold)", "var(--lime)"];
+
+function Lines({ text }: { text: string | string[] }) {
+  return typeof text === "string" ? (
+    <p className="stc-r-text">
+      <Accent text={text} />
+    </p>
+  ) : (
+    <ul className="stc-r-list">
+      {text.map((t) => (
+        <li key={t}>{t}</li>
+      ))}
+    </ul>
+  );
+}
+
+function CardBody({ beat, name }: { beat: Beat; name: string }) {
+  const card = beat.card!;
+  const say = spoken(beat.say, name);
   switch (card.kind) {
-    case "title":
+    case "me": {
+      const [tag, qr] = timing(say, [card.at, card.qr]);
+      return (
+        <div className={`stc-me${card.photo ? " has-photo" : ""}`}>
+          {card.photo && (
+            <div className="stc-me-photo">
+              <img src={PHOTOS[card.photo].src} alt={PHOTOS[card.photo].alt} />
+            </div>
+          )}
+          <div className="stc-me-words">
+            <p className="stc-me-name">{card.title ?? name}</p>
+            {card.caption && !card.qr && <p className="stc-me-cap">{card.caption}</p>}
+            {card.qr && <LiveQr style={at(qr)} caption={card.caption} />}
+            <p className="stc-me-tag">
+              <Rise text={card.tagline} delay={tag.d} />
+            </p>
+          </div>
+          {card.credit && <p className="stc-credit">{card.credit}</p>}
+        </div>
+      );
+    }
+    case "title": {
+      const t = timing(say, card.steps.map((s) => s.at));
       return (
         <div className="stc-title">
           <h1>
             <Rise text="Tidekeeper" />
           </h1>
-          <ol className="stc-how">
-            {TITLE_STEPS.map((t, n) => (
-              <li key={t} style={{ ["--i" as string]: n, ["--tone" as string]: SEQ_TONES[n] }}>
-                {t}
+          <p className="stc-title-for">
+            An app for Six Senses La Sagesse, Grenada · <span>{name}</span>
+          </p>
+          <ol className="stc-steps">
+            {card.steps.map((s, n) => (
+              <li key={n} className="stc-r is-live" style={at(t[n], { ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] })}>
+                <span className="stc-step-n">{n + 1}</span>
+                {s.text as string}
               </li>
             ))}
           </ol>
-          <p className="stc-by">{name}</p>
-          <p className="stc-for stc-title-for">An app for Six Senses La Sagesse, Grenada</p>
         </div>
       );
-    case "map":
-      return <CaribbeanMap />;
-    case "number":
+    }
+    case "panel": {
+      const t = timing(say, [...card.rows.map((r) => r.at), card.strip?.at]);
       return (
-        <div className="stc-number">
-          <CountUp value={card.value} prefix={card.prefix} suffix={card.suffix} />
-          <p className="stc-line">
-            <Rise text={card.line} from={4} />
-          </p>
+        <div className={`stc-panel${card.photo ? " has-photo" : ""}${card.map ? " has-map" : ""}${card.cols ? " is-cols" : ""}`}>
+          {card.photo && (
+            <figure className="stc-panel-photo">
+              <img src={PHOTOS[card.photo].src} alt={PHOTOS[card.photo].alt} />
+              {card.photoLine && <figcaption>{card.photoLine}</figcaption>}
+            </figure>
+          )}
+          {card.map && (
+            <div className="stc-panel-map">
+              <CaribbeanMap compact />
+            </div>
+          )}
+          <div className="stc-panel-main">
+            {card.title && (
+              <h2 className="stc-panel-title">
+                <Rise text={card.title} />
+              </h2>
+            )}
+            <div className="stc-rows">
+              {card.rows.map((r, n) => (
+                <div key={n} className="stc-r is-live" style={at(t[n], { ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] })}>
+                  {r.head && <p className="stc-r-head">{r.head}</p>}
+                  <Lines text={r.text} />
+                </div>
+              ))}
+            </div>
+            {card.strip && (
+              <div className="stc-strip stc-r" style={at(t[card.rows.length])}>
+                <p className="stc-strip-head">{card.strip.head}</p>
+                {card.strip.items.map((it, n) => (
+                  <p key={n} className="stc-strip-item">
+                    <b>{it.head}</b> {it.text as string}
+                  </p>
+                ))}
+              </div>
+            )}
+            {card.source && <p className="stc-source">{card.source}</p>}
+          </div>
         </div>
       );
-    case "words":
-    case "reef":
+    }
+    case "facts": {
+      const t = timing(say, card.items.map((f) => f.at));
       return (
-        <div className={`stc-${card.kind}`}>
-          <p className="stc-big">
-            <Rise text={card.text} />
-          </p>
-        </div>
-      );
-    case "sequence":
-      return (
-        <div className={`stc-seq${card.items.some((it) => it.length > 18) ? " is-long" : ""}`}>
-          {card.items.map((it, n) => (
-            <p key={it} style={{ ["--i" as string]: n, ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] }}>
-              {it}
-            </p>
+        <div className={`stc-facts is-${card.items.length}`}>
+          {card.items.map((f, n) => (
+            <div key={n} className="stc-fact stc-r is-live" style={at(t[n], { ["--tone" as string]: n % 2 ? "var(--cyan)" : "var(--coral)" })}>
+              <p className={`stc-fact-big${f.big ? " is-words" : ""}`}>
+                {f.value !== undefined ? <CountUp value={f.value} prefix={f.prefix} suffix={f.suffix} delay={t[n].d} /> : f.big}
+              </p>
+              <div className="stc-fact-words">
+                <p className="stc-fact-line">{f.line}</p>
+                {f.more && <p className="stc-fact-more">{f.more}</p>}
+                <p className="stc-source">{f.source}</p>
+              </div>
+            </div>
           ))}
         </div>
       );
-    case "photo": {
-      const p = PHOTOS[card.photo];
+    }
+    case "table": {
+      const t = timing(say, [...card.rows.map((r) => r.at), card.foot?.at]);
       return (
-        <div className="stc-photo">
-          <img src={p.src} alt={p.alt} />
-          <div className="stc-photo-words">
-              <h2>
-              <Rise text={card.title} />
-            </h2>
-            {card.line && <p className="stc-sub">{card.line}</p>}
+        <div className="stc-table">
+          <div className="stc-tr is-head">
+            {card.head.map((h) => (
+              <p key={h}>{h}</p>
+            ))}
           </div>
+          {card.rows.map((r, n) => (
+            <div key={n} className={`stc-tr stc-r${r.glow ? " is-live is-said" : ""}`} style={at(t[n])}>
+              {r.cells.map((c, k) => (
+                <p key={k}>{c}</p>
+              ))}
+            </div>
+          ))}
+          {card.foot && (
+            <p className="stc-foot stc-r" style={at(t[card.rows.length])}>
+              <Accent text={card.foot.text as string} />
+            </p>
+          )}
+          {card.source && <p className="stc-source">{card.source}</p>}
+        </div>
+      );
+    }
+    case "pairs": {
+      const t = timing(say, card.rows.map((r) => r.at));
+      return (
+        <div className="stc-pairs">
+          <div className="stc-pair is-head">
+            <p>{card.head[0]}</p>
+            <span />
+            <p>{card.head[1]}</p>
+          </div>
+          {card.rows.map((r, n) => (
+            <div key={n} className="stc-pair stc-r is-live" style={at(t[n])}>
+              <p>{r.a}</p>
+              <span aria-hidden="true">→</span>
+              <p>{r.b}</p>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    case "grid": {
+      const t = timing(say, [...card.cells.map((c) => c.at), card.foot?.at]);
+      return (
+        <div className="stc-grid">
+          <span />
+          {card.cols.map((c) => (
+            <p key={c} className="stc-grid-col">
+              {c}
+            </p>
+          ))}
+          {card.rows.map((row, r) => (
+            <Fragment key={row}>
+              <p className="stc-grid-row">{row}</p>
+              {[0, 1].map((c) => {
+                const n = r * 2 + c;
+                const cell = card.cells[n];
+                return (
+                  <div key={c} className={`stc-cell${cell.us ? " is-us stc-r" : cell.items.length ? " stc-r" : " is-empty"}`} style={at(t[n])}>
+                    {cell.items.map((it) => (
+                      <p key={it}>{it}</p>
+                    ))}
+                  </div>
+                );
+              })}
+            </Fragment>
+          ))}
+          {card.foot && (
+            <p className="stc-grid-foot stc-r" style={at(t[card.cells.length])}>
+              {card.foot.text as string}
+            </p>
+          )}
+          {card.source && <p className="stc-source stc-grid-source">{card.source}</p>}
+        </div>
+      );
+    }
+    case "statement": {
+      const t = timing(say, [...card.items.map((r) => r.at), card.foot?.at]);
+      return (
+        <div className="stc-statement">
+          <p className="stc-lead">{card.lead}</p>
+          <p className="stc-state">
+            <Rise text={card.text} />
+          </p>
+          <div className="stc-chips">
+            {card.items.map((it, n) => (
+              <p key={n} className="stc-chip stc-r" style={at(t[n], { ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] })}>
+                {it.text as string}
+              </p>
+            ))}
+          </div>
+          {card.foot && (
+            <p className="stc-foot stc-r" style={at(t[card.items.length])}>
+              {card.foot.text as string}
+            </p>
+          )}
+        </div>
+      );
+    }
+    case "kit": {
+      const t = timing(say, [...card.roles.map((r) => r.at), card.at]);
+      return (
+        <div className="stc-kit">
+          <div className="stc-rows">
+            {card.roles.map((r, n) => (
+              <div key={n} className="stc-r is-live" style={at(t[n], { ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] })}>
+                <p className="stc-r-head">{r.head}</p>
+                <Lines text={r.text} />
+              </div>
+            ))}
+          </div>
+          <Kit style={at(t[card.roles.length])} />
+        </div>
+      );
+    }
+    case "strips": {
+      const rows = card.strips.flatMap((s) => s.rows);
+      const t = timing(say, rows.map((r) => r.at));
+      let n = 0;
+      return (
+        <div className="stc-strips">
+          {card.strips.map((s) => (
+            <section key={s.head} className="stc-strip-col">
+              <h2 className="stc-strip-title">{s.head}</h2>
+              {s.rows.map((r) => {
+                const k = n++;
+                return (
+                  <div key={k} className="stc-sr stc-r" style={at(t[k])}>
+                    <p className="stc-r-head">{r.head}</p>
+                    <Lines text={r.text} />
+                  </div>
+                );
+              })}
+            </section>
+          ))}
         </div>
       );
     }
@@ -807,6 +1099,7 @@ function CardBody({ card, name }: { card: Card; name: string }) {
             <h2>Tidekeeper</h2>
             <p className="stc-by">{name}</p>
             <p className="stc-for">for Six Senses La Sagesse, Grenada</p>
+            <LiveQr caption="Try the live app" />
             <p className="stc-disclaimer">DECA × EHL Hospitality Sustainability Innovation Challenge. A student concept, not affiliated with Six Senses or IHG.</p>
           </div>
           <div className="stc-sources">
@@ -822,17 +1115,95 @@ function CardBody({ card, name }: { card: Card; name: string }) {
   }
 }
 
+/** the live app's QR code and address, for anyone watching to try it */
+function LiveQr({ caption, style }: { caption?: string; style?: CSSProperties }) {
+  const qr = useQr(LIVE_URL, 480);
+  return (
+    <div className="stc-qr stc-r" style={style}>
+      {qr ? <img src={qr} alt={`QR code for ${LIVE_URL}`} /> : <span className="stc-qr-blank" />}
+      <p>
+        {caption && <b>{caption}</b>}
+        {LIVE_URL.replace(/^https:\/\/|\/$/g, "")}
+      </p>
+    </div>
+  );
+}
+
+/** The real things it needs, as printed: the room card, a water station's code, a host's card, and the reef screen. */
+function Kit({ style }: { style: CSSProperties }) {
+  const station = useQr(`${LIVE_URL}s/POOL`, 360);
+  const host = useQr(`${LIVE_URL}s/EARTHLAB`, 360);
+  return (
+    <div className="stc-kit-things stc-r" style={style}>
+      <figure className="stc-thing">
+        <div className="stc-thing-card">
+          <img src={ROOMCARD.art} alt="" />
+          <span>{ROOMCARD.title}</span>
+        </div>
+        <figcaption>Room card · one per room</figcaption>
+      </figure>
+      <figure className="stc-thing">
+        {station ? <img className="stc-thing-qr" src={station} alt="The pool water station's code" /> : <span className="stc-thing-qr" />}
+        <figcaption>Water-station code · POOL</figcaption>
+      </figure>
+      <figure className="stc-thing">
+        {host ? <img className="stc-thing-qr" src={host} alt="The Earth Lab host's card" /> : <span className="stc-thing-qr" />}
+        <figcaption>Host card · Earth Lab</figcaption>
+      </figure>
+      <figure className="stc-thing">
+        <div className="stc-thing-screen" />
+        <figcaption>Reef screen · in the Earth Lab</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+/** The room card, held up to the camera as you say "this card" (the printed one, at a size the video can read). */
+function RoomCardProp() {
+  return (
+    <div className="st-prop" aria-hidden="true">
+      <div className="st-prop-card">
+        <img src={ROOMCARD.art} alt="" />
+        <div className="st-prop-body">
+          <p className="st-prop-title">{ROOMCARD.title}</p>
+          <p className="st-prop-line">{ROOMCARD.line}</p>
+          <PropQr />
+        </div>
+      </div>
+      <p className="st-prop-cap">Tidekeeper room card · one per room</p>
+    </div>
+  );
+}
+function PropQr() {
+  const qr = useQr(LIVE_URL, 360);
+  return qr ? <img className="st-prop-qr" src={qr} alt="" /> : <span className="st-prop-qr" />;
+}
+
+/** The monthly email a guest gets, if they ask for it: their coral's photo, and a way back. */
+function EmailMock({ coral }: { coral: string }) {
+  return (
+    <div className="st-email" aria-hidden="true">
+      <p className="st-email-from">Tidekeeper · Six Senses La Sagesse</p>
+      <p className="st-email-subject">{coral} is on the reef</p>
+      <img src={PHOTOS.nursery.src} alt="" />
+      <p className="st-email-line">This month the divers planted {coral} on Grenada&rsquo;s reef. Here&rsquo;s its photo.</p>
+      <span className="st-email-btn">Come and see {coral}</span>
+      <p className="st-email-note">Links to direct booking, with a perk · only if you opted in</p>
+    </div>
+  );
+}
+
 /**
  * Where Grenada is, for someone who has never heard of it: the Caribbean from the US to
  * South America, Grenada pinned at its south-east corner, and the line its visitors fly.
  */
-function CaribbeanMap() {
+function CaribbeanMap({ compact = false }: { compact?: boolean }) {
   const [px, py] = MAP.pin;
   const [fx, fy] = MAP.from;
   // the flight bows out over the Atlantic, clear of the islands
   const arc = `M${fx} ${fy} Q${(fx + px) / 2 + 170} ${(fy + py) / 2 - 190} ${px - 10} ${py - 14}`;
   return (
-    <div className="stc-map">
+    <div className={`stc-map${compact ? " is-compact" : ""}`}>
       <svg viewBox="0 0 1920 1080" aria-hidden="true">
         <path className="stc-map-land" d={MAP.land} />
         <path className="stc-map-grenada" d={MAP.grenada} />
@@ -844,42 +1215,42 @@ function CaribbeanMap() {
       <p className="stc-map-label is-us" style={{ left: fx - 30, top: fy - 112 }}>
         United States
       </p>
-      <p className="stc-map-label is-sea" style={{ left: 560, top: 640 }}>
+      <p className="stc-map-label is-sea" style={compact ? { left: 1010, top: 610 } : { left: 560, top: 640 }}>
         Caribbean Sea
       </p>
       <p className="stc-map-label is-gren" style={{ right: 1920 - px + 40, top: py - 92 }}>
         <span>Grenada</span>
         Six Senses La Sagesse
       </p>
-      <p className="stc-map-label is-flow" style={{ left: 1290, top: 300 }}>
-        <span>54%</span>
-        of Grenada's visitors come from the US
-      </p>
+      {!compact && (
+        <p className="stc-map-label is-flow" style={{ left: 1290, top: 300 }}>
+          <span>54%</span>
+          of Grenada's visitors come from the US
+        </p>
+      )}
     </div>
   );
 }
 
 /** every fact in the video, as the end card lists it (links are in VIDEO_SCRIPT.md) */
 const SOURCES = [
-  "Wikipedia: Hurricane Ivan; Molinere Underwater Sculpture Park",
-  "Six Senses and IHG; Caribbean Journal",
-  "Grenada Tourism Authority, via Travel Weekly 2026",
+  "Six Senses, IHG: brand purpose, Earth Lab, Regenerative Impact Fund",
+  "La Sagesse: Six Senses; Michelin Guide; Mr & Mrs Smith",
+  "Grenada Tourism Authority, via Travel Weekly",
+  "Lenzen et al., Nature Climate Change 2018",
   "NOAA Fisheries: staghorn coral",
-  "Spalding et al., Marine Policy 2017",
+  "Grenada Tourism Satellite Account 2024",
+  "Booking.com Sustainable Travel 2025 and 2026",
+  "EU Directive 2024/825; US FTC Green Guides",
+  "EHL Hospitality Industry Outlook 2026; AHLA 2026",
+  "Four Seasons Maldives; Six Senses Laamu; Marriott; Accor; UNEP",
+  "Goldstein, Cialdini & Griskevicius, J. Consumer Research 2008",
+  "AHLA, via Smithsonian: towel reuse",
+  "Maurer et al., PLoS ONE 2022: cost per coral",
   "Perry Institute: Reef Rescue Network, Grenada 2025",
-  "IW:LEARN: Grenada's coral nursery",
-  "Six Senses Laamu: Restore the Reef",
-  "Booking.com Sustainable Travel Research 2025",
-  "EU Directive 2024/825",
-  "EHL Hospitality Outlook 2026",
-  "AHLA, March 2026",
-  "Goldstein, Cialdini & Griskevicius 2008",
-  "Four Seasons Maldives: coral frame sponsorships",
-  "Six Senses Regenerative Impact Fund",
-  "NOAA Ocean Service: coral reef economy",
-  "Calle-Triviño et al., PeerJ 2020: staghorn survival",
-  "Map: Natural Earth (public domain)",
-  "Photos: Wikimedia Commons: SunCat (CC BY 2.0), Stefan und Bille (CC BY-SA 3.0), Stabbur's Master (CC BY-SA 2.0)",
+  "Ocean Spirits, Grenada; GEF: lionfish in the Caribbean",
+  "Cloudbeds: online travel agency commissions",
+  "Map: Natural Earth. Photos: Wikimedia Commons (SunCat, CC BY 2.0; Stefan und Bille, CC BY-SA 3.0; Stabbur's Master, CC BY-SA 2.0); NOAA",
 ];
 
 // --- the how-to ------------------------------------------------------------------------------
@@ -908,7 +1279,11 @@ function Help({ onClose }: { onClose: () => void }) {
             for something to happen on cue (like <kbd>T</kbd> for the lionfish at the till).
           </li>
           <li>Click and type on the phone and the laptop as you would on a real one. A dot shows the viewer where you tapped.</li>
-          <li>On the two steps that tour the reef, the camera goes from one thing to the next by itself. You can also drag the lobby screen to turn the reef, and click any fish or coral to open its card.</li>
+          <li>
+            The <b>take clock</b> on the left runs while you record (or press <b>Time me</b> to practise). It turns amber when you're 4 seconds behind; then the
+            words in [brackets] are safe to skip.
+          </li>
+          <li>Tick <b>Me on camera</b>: you're big at the start and the end, and in the corner on the slides. Hold your bottle up when the script says so.</li>
           <li>
             Fluffed a line? <b>Pause</b>, go back a step, <b>Resume</b>. Cut the pause out later, or record each section as its own take.
           </li>
@@ -930,7 +1305,30 @@ function Help({ onClose }: { onClose: () => void }) {
 
 // --- text helpers ------------------------------------------------------------------------------
 
-function bold(s: string): ReactNode[] {
-  return s.split("**").map((part, n) => (n % 2 ? <strong key={n}>{part}</strong> : part));
+function bold(s: string, from = 0): ReactNode[] {
+  return s.split("**").map((part, n) => ((n + from) % 2 ? <strong key={n}>{part}</strong> : part));
+}
+
+/** the line to say: words you can leave out are marked, and bracketed once you're behind */
+function prompter(say: string, skip: string[], late: boolean): ReactNode[] {
+  const out: ReactNode[] = [];
+  let rest = say;
+  let stars = 0;
+  for (;;) {
+    const hits = skip.map((w) => ({ w, k: rest.indexOf(w) })).filter((h) => h.k >= 0);
+    if (!hits.length) break;
+    const { w, k } = hits.reduce((a, b) => (b.k < a.k ? b : a));
+    const before = rest.slice(0, k);
+    out.push(...bold(before, stars));
+    stars += before.split("**").length - 1;
+    out.push(
+      <span key={out.length} className={`st-skip${late ? " is-late" : ""}`}>
+        {late ? `[${w}]` : w}
+      </span>,
+    );
+    rest = rest.slice(k + w.length);
+  }
+  out.push(...bold(rest, stars));
+  return out;
 }
 const strip = (s: string) => s.replace(/\*\*/g, "");

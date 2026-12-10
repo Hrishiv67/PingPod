@@ -147,52 +147,73 @@ test("the reef tours stop only on things the field guide knows, and the sea life
   assert.deepEqual(life, UNLOCKS.slice(0, 4).map((u) => u.step));
 });
 
-test("the script fits inside five minutes and speaks every judged part in its own words, in order", async () => {
-  const { BEATS, beatSecs, SECTIONS } = await import("../src/studio/beats.ts");
-  const total = BEATS.reduce((t, b) => t + beatSecs(b, 155), 0);
-  assert.ok(total <= 298, `runs ${total.toFixed(1)} s at 155 words a minute`);
-  for (let n = 2; n < SECTIONS.length; n++) assert.ok(BEATS.some((b) => b.section === n), `section ${n} has a step`);
-  const said = BEATS.map((b) => b.say.replaceAll("**", "").toLowerCase());
-  const at = (phrase: string) => said.findIndex((s) => s.includes(phrase));
-  // the judging form's rows, in the form's own words and order (never named as a rubric)
-  const parts = [
-    "the hospitality brand i selected, and its guests' profile",
-    "environmental sustainability issues in hospitality and tourism",
-    "current issues and trends in the hotel and lodging industry",
-    "proposed experience and its underlying objective",
-    "impact amongst stakeholders",
-    "research into hospitality sustainability practices",
-    "creative and innovative",
-    "authentically reflects the brand's identity",
-    "encourages guest participation",
-    "the design of its delivery, and its feasibility",
-  ];
-  for (const p of parts) assert.ok(at(p) >= 0, `says "${p}"`);
-  assert.deepEqual([...parts].sort((a, b) => at(a) - at(b)), parts, "in the order of the judging form");
-  for (const who of ["guests", "hotel employees", "the wider community"]) assert.ok(at(who) >= 0, `names ${who}`);
-  for (const w of ["marine conservation", "objective", "measure"]) assert.ok(at(w) >= 0, `says "${w}"`);
-  // the presentation never talks about the judging itself, and Tidekeeper is an app
-  const shown = BEATS.flatMap((b) => [b.say, b.lower ?? "", JSON.stringify(b.card ?? {})].map((s) => s.toLowerCase()));
-  for (const s of shown) {
-    for (const bad of ["criterion", "criteria", "rubric", "no app", "web page"]) assert.ok(!s.includes(bad), `"${bad}" in: ${s}`);
+test("the script fits inside five minutes, with room to spare at a slower pace", async () => {
+  const { BEATS, beatSecs } = await import("../src/studio/beats.ts");
+  const at = (wpm: number) => BEATS.reduce((t, b) => t + beatSecs(b, wpm), 0);
+  assert.ok(at(155) <= 286, `runs ${at(155).toFixed(1)} s at 155 words a minute`);
+  assert.ok(at(150) <= 294, `runs ${at(150).toFixed(1)} s at 150 words a minute`);
+  // the words you can skip are really in their lines, and buy back a few seconds
+  const skips = BEATS.flatMap((b) => (b.skip ?? []).map((w) => ({ b, w })));
+  for (const { b, w } of skips) assert.ok(b.say.includes(w), `${b.id}: "${w}" is in its line`);
+  assert.ok(skips.length >= 4);
+});
+
+test("every slide line arrives on a word you actually say", async () => {
+  const { BEATS, cardCues, saidAt } = await import("../src/studio/beats.ts");
+  for (const b of BEATS) for (const w of cardCues(b.card)) assert.notEqual(saidAt(b.say, w, 155), null, `${b.id}: "${w}" is in its line`);
+  // and in order down the slide (the two by two fills its cells in the order you name them)
+  for (const b of BEATS.filter((x) => x.card && x.card.kind !== "me" && x.card.kind !== "grid")) {
+    const times = cardCues(b.card).map((w) => saidAt(b.say, w, 155)!);
+    for (let n = 1; n < times.length; n++) assert.ok(times[n] >= times[n - 1], `${b.id}: line ${n + 1} comes after line ${n}`);
   }
-  assert.ok(said.some((s) => s.includes("tidekeeper app")), "calls it the Tidekeeper app");
-  // what's real and what's on screen is plain within the first half minute
-  const how = BEATS.findIndex((b) => b.id === "how");
-  const before = BEATS.slice(0, how).reduce((t, b) => t + beatSecs(b, 155), 0);
-  assert.ok(before < 30, `how it works starts at ${before.toFixed(0)} s`);
-  for (const w of ["real", "3d twin", "divers plant"]) assert.ok(said[how].includes(w), `how it works says "${w}"`);
-  assert.ok(said.some((s) => s.includes("photograph each tagged coral")), "says who takes the photos");
-  // where Grenada is, on a map
-  assert.ok(BEATS.some((b) => b.card?.kind === "map"), "a map shows where Grenada is");
-  // the year plays as the impact begins; the targets are on the reef team's live dashboard
+});
+
+test("the script covers everything the judges look for, from scratch, without naming the judging", async () => {
+  const { BEATS, SECTIONS } = await import("../src/studio/beats.ts");
+  const said = BEATS.map((b) => b.say.replaceAll("**", "").toLowerCase());
+  const all = said.join(" ");
+  const has = (w: string) => assert.ok(all.includes(w), `says "${w}"`);
+  // the brand and its guests
+  for (const w of ["luxury", "affluent", "does it through the reef", "impact fund", "earth lab"]) has(w);
+  // the issues, and the trends
+  for (const w of ["8 percent", "marine conservation", "97 percent", "31 percent", "93 percent", "four in ten", "regulators", "short-staffed"]) has(w);
+  // research, and the concept
+  for (const w of ["my research", "every guest earn their own", "underlying objective"]) has(w);
+  // the stay, live
+  for (const w of ["reserves our room", "mango is ours", "count themselves", "guests copy guests", "reef receipt", "photograph every coral"]) has(w);
+  // impact, and how it's measured
+  for (const w of ["impact on each stakeholder", "guests get", "the hotel gets", "hotel employees", "the wider community", "engagement", "perception", "one in twenty"]) has(w);
+  // what's new, and why it's Six Senses
+  for (const w of ["creative and innovative", "yourself", "others", "the world", "every guest can join"]) has(w);
+  // delivery and feasibility
+  for (const w of ["delivery and feasibility", "sustainability manager", "23 dollars", "300 corals", "if one dies"]) has(w);
+  // nothing that overclaims, or talks about the judging
+  const shown = BEATS.flatMap((b) => [b.say, b.lower ?? "", JSON.stringify(b.card ?? {})].map((x) => x.toLowerCase()));
+  for (const x of shown) for (const bad of ["rubric", "criteria", "criterion", "no download", "zero staff", "twin"]) assert.ok(!x.includes(bad), `"${bad}" in: ${x}`);
+  for (const x of said) for (const bad of ["proof", "lobby", "17 percent"]) assert.ok(!x.includes(bad), `"${bad}" said in: ${x}`);
+  // every section has a step, and the title of each is sentence case
+  for (let n = 1; n < SECTIONS.length; n++) assert.ok(BEATS.some((b) => b.section === n), `section ${n} has a step`);
+  for (const t of SECTIONS.slice(1)) assert.equal(t[0], t[0].toUpperCase(), t), assert.ok(t.slice(1) === t.slice(1).replace(/[A-Z]{2,}/g, ""), `${t} is sentence case`);
+});
+
+test("you open and close the video yourself, and every figure carries its source", async () => {
+  const { BEATS } = await import("../src/studio/beats.ts");
+  assert.equal(BEATS[0].card?.kind, "me");
+  assert.equal(BEATS[BEATS.length - 2].card?.kind, "me");
+  assert.equal(BEATS[BEATS.length - 1].card?.kind, "end");
+  for (const b of BEATS) if (b.card?.kind === "facts") for (const f of b.card.items) assert.ok(f.source.length > 3, `${b.id}: ${f.line} has a source`);
+  const money = BEATS.find((b) => b.id === "money")?.card;
+  assert.ok(money?.kind === "strips" && money.strips.length === 2, "the money and the risks");
+  // the demo: one shot of the phone over the reef screen, from the room card to the Earth Lab
+  const demo = ["checkin", "refill", "towels", "host"].map((id) => BEATS.find((b) => b.id === id));
+  assert.deepEqual(demo.map((b) => b?.layout), ["pip", "pip", "pip", "pip"]);
+  assert.equal(demo[0]?.prop, "roomcard");
+  assert.equal(BEATS.find((b) => b.id === "objective")?.setup, "prepare");
+  assert.equal(BEATS.find((b) => b.id === "host")?.setup, "ray");
   assert.equal(BEATS.find((b) => b.id === "stake-guests")?.setup, "lapse");
+  assert.equal(BEATS.find((b) => b.id === "stake-guests")?.overlay, "email");
   assert.equal(BEATS.find((b) => b.id === "targets")?.laptop, "impact");
-  // the demo is one shot: the phone over the lobby, from check-in to the Earth Lab
-  const demo = ["checkin", "refill", "towels", "host"].map((id) => BEATS.find((b) => b.id === id)?.layout);
-  assert.deepEqual(demo, ["pip", "pip", "pip", "pip"]);
-  // captions are plain lines
-  for (const b of BEATS) if (b.lower !== undefined) assert.equal(typeof b.lower, "string");
+  assert.ok(BEATS.some((b) => b.card?.kind === "panel" && b.card.map), "a map shows where Grenada is");
 });
 
 test("the map is baked from real coastlines, with Grenada on it", async () => {

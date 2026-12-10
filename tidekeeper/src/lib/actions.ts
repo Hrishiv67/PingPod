@@ -11,7 +11,7 @@ export type Proof = "scan" | "card" | "system";
 /** The resort systems that already know what a guest did, and who stands behind each. */
 export const SYSTEMS = {
   rooms: { name: "Housekeeping", counted: "Counted on housekeeping's round", hostId: "h-rooms" },
-  dining: { name: "Restaurant till", counted: "Counted from your bill", hostId: undefined },
+  dining: { name: "Restaurant till · Eat With Six Senses", counted: "Counted from your bill", hostId: undefined },
   boutique: { name: "Boutique till", counted: "Counted at the boutique till", hostId: undefined },
   dive: { name: "Dive shop", counted: "Counted at the dive shop", hostId: undefined },
 } as const;
@@ -50,7 +50,7 @@ export const ACTIONS: Action[] = [
   { id: "refill", title: "Refill your bottle", proof: "scan", growth: 1, pace: "easy", best: [7, 18], how: "Scan the code on any water station", done: "refilled a bottle" },
   { id: "towels", title: "Keep your towels another day", proof: "system", via: "rooms", ask: "Keep them", growth: 1, pace: "easy", best: [6, 12], how: "Counted on housekeeping's round", done: "kept their towels" },
   { id: "sunscreen", title: "Switch to mineral sunscreen", proof: "system", via: "dive", growth: 1, pace: "easy", best: [8, 15], once: true, how: "Oxybenzone-free, from the dive shop, signed to your villa", where: "The dive shop", done: "switched to mineral sunscreen" },
-  { id: "lionfish", title: "Order the lionfish", proof: "system", via: "dining", growth: 1, pace: "easy", best: [12, 22], how: "An invasive fish that eats young reef fish. Counted from your bill", done: "ordered the lionfish" },
+  { id: "lionfish", title: "Order the lionfish", proof: "system", via: "dining", growth: 1, pace: "easy", best: [12, 22], how: "An invasive fish that eats young reef fish, bought from local fishers for the Eat With Six Senses menu. Counted from your bill", done: "ordered the lionfish" },
   { id: "market", title: "Buy from Grenadian makers", proof: "system", via: "boutique", growth: 1, pace: "some", best: [8, 18], how: "The makers' table in the boutique, counted at the till", where: "The boutique", done: "bought from Grenadian makers" },
   { id: "nursery", title: "Snorkel the coral nursery", proof: "card", by: "Reef Host", growth: 2, pace: "some", best: [6, 9.5], session: "9:00", where: "La Sagesse bay", once: true, done: "snorkelled the coral nursery" },
   { id: "earth-lab", title: "Make something at Earth Lab", proof: "card", by: "Earth Lab team", growth: 2, pace: "some", best: [8, 11.5], session: "11:00", where: "Earth Lab", done: "made something at Earth Lab" },
