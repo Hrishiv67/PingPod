@@ -500,6 +500,11 @@ export function Studio() {
             <Cards beat={view} name={showName} />
             {view.prop === "roomcard" && <RoomCardProp key={view.id} />}
             {view.overlay === "email" && <EmailMock key={view.id} coral={coralName} />}
+            {view.tag && (
+              <p key={`tag-${view.id}`} className="st-tag">
+                {view.tag}
+              </p>
+            )}
 
             {lowers.map(({ id, item: b, out }) => (
               <div key={id} className={`st-lower${out ? " is-out" : ""}`} data-layout={b.layout}>
@@ -737,7 +742,7 @@ function Cards({ beat, name }: { beat: Beat; name: string }) {
     <>
       {slots.map(({ id, item: b, out }) => (
         <div key={id} className={`st-card is-${b.card!.kind}${out ? " is-out" : ""}`}>
-          {TOPICS.has(b.card!.kind) && <p className="stc-topic">{SECTIONS[b.section]}</p>}
+          {TOPICS.has(b.card!.kind) && <p className="stc-topic">{b.topic ?? SECTIONS[b.section]}</p>}
           <CardBody beat={b} name={name} />
         </div>
       ))}
@@ -1013,9 +1018,7 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
                 const cell = card.cells[n];
                 return (
                   <div key={c} className={`stc-cell${cell.us ? " is-us stc-r" : cell.items.length ? " stc-r" : " is-empty"}`} style={at(t[n])}>
-                    {cell.items.map((it) => (
-                      <p key={it}>{it}</p>
-                    ))}
+                    {cell.items.length ? cell.items.map((it) => <p key={it}>{it}</p>) : <p aria-label="none">—</p>}
                   </div>
                 );
               })}
@@ -1081,7 +1084,7 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
               {s.rows.map((r) => {
                 const k = n++;
                 return (
-                  <div key={k} className="stc-sr stc-r" style={at(t[k])}>
+                  <div key={k} className="stc-sr stc-r is-live" style={at(t[k])}>
                     <p className="stc-r-head">{r.head}</p>
                     <Lines text={r.text} />
                   </div>
@@ -1089,6 +1092,11 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
               })}
             </section>
           ))}
+          {card.source && (
+            <p className="stc-source stc-strips-source stc-r" style={at(t[0])}>
+              {card.source}
+            </p>
+          )}
         </div>
       );
     }
@@ -1151,7 +1159,7 @@ function Kit({ style }: { style: CSSProperties }) {
         <figcaption>Host card · Earth Lab</figcaption>
       </figure>
       <figure className="stc-thing">
-        <div className="stc-thing-screen" />
+        <img className="stc-thing-screen" src="/photos/reefscreen.jpg" alt="The reef screen" />
         <figcaption>Reef screen · in the Earth Lab</figcaption>
       </figure>
     </div>
@@ -1184,9 +1192,9 @@ function EmailMock({ coral }: { coral: string }) {
   return (
     <div className="st-email" aria-hidden="true">
       <p className="st-email-from">Tidekeeper · Six Senses La Sagesse</p>
-      <p className="st-email-subject">{coral} is on the reef</p>
+      <p className="st-email-subject">{coral}, month 3</p>
       <img src={PHOTOS.nursery.src} alt="" />
-      <p className="st-email-line">This month the divers planted {coral} on Grenada&rsquo;s reef. Here&rsquo;s its photo.</p>
+      <p className="st-email-line">This month&rsquo;s photo: {coral} has grown on its nursery tree. Next stop, Grenada&rsquo;s reef.</p>
       <span className="st-email-btn">Come and see {coral}</span>
       <p className="st-email-note">Links to direct booking, with a perk · only if you opted in</p>
     </div>
@@ -1239,15 +1247,14 @@ const SOURCES = [
   "Grenada Tourism Authority, via Travel Weekly",
   "Lenzen et al., Nature Climate Change 2018",
   "NOAA Fisheries: staghorn coral",
-  "Grenada Tourism Satellite Account 2024",
+  "Grenada Tourism Satellite Account 2024 (2018 data)",
   "Booking.com Sustainable Travel 2025 and 2026",
   "EU Directive 2024/825; US FTC Green Guides",
   "EHL Hospitality Industry Outlook 2026; AHLA 2026",
   "Four Seasons Maldives; Six Senses Laamu; Marriott; Accor; UNEP",
   "Goldstein, Cialdini & Griskevicius, J. Consumer Research 2008",
   "AHLA, via Smithsonian: towel reuse",
-  "Maurer et al., PLoS ONE 2022: cost per coral",
-  "Perry Institute: Reef Rescue Network, Grenada 2025",
+  "Perry Institute: Reef Rescue Network, Grenada 2025; US$25 to grow and plant a coral",
   "Ocean Spirits, Grenada; GEF: lionfish in the Caribbean",
   "Cloudbeds: online travel agency commissions",
   "Map: Natural Earth. Photos: Wikimedia Commons (SunCat, CC BY 2.0; Stefan und Bille, CC BY-SA 3.0; Stabbur's Master, CC BY-SA 2.0); NOAA",

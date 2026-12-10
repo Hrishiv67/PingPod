@@ -334,13 +334,13 @@ export function Lobby() {
 
         <section className="lobby-year" aria-labelledby="lobby-year-h">
           <h2 id="lobby-year-h" className="lobby-label">
-            This year
+            The pilot
           </h2>
           <p className="lobby-year-n">
             <span className="num">{reef.planted}</span>
             <span className="lobby-year-of"> of {YEAR_GOAL}</span>
           </p>
-          <p className="lobby-year-line">corals planted on the reef</p>
+          <p className="lobby-year-line">corals planted · demo data</p>
         </section>
 
         <section className="lobby-feed-wrap" aria-labelledby="lobby-feed-h">

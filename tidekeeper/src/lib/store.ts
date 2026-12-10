@@ -917,8 +917,9 @@ export function impact(s: State, now: number) {
     guests: here.length,
     perGuest: here.length ? weekLogs.filter((l) => here.some((st) => st.id === l.stayId)).length / here.length : 0,
     feel: perception(s),
-    ready: ready.filter((st) => !st.checkedOut).length,
-    planted: s.season.planted + ready.filter((st) => st.checkedOut).length,
+    // the same count the reef screen shows; a ready coral waits for the next planting dive
+    ready: ready.length,
+    planted: s.season.planted,
     week: weekTotal(s, now),
     participation: participation(s, now),
     refills: s.season.refills + g.filter((l) => l.actionId === "refill").length,

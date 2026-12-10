@@ -115,7 +115,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 const FONTS = ["400 1em Marcellus", "300 1em 'Nunito Sans'", "400 1em 'Nunito Sans'", "600 1em 'Nunito Sans'", "700 1em 'Nunito Sans'"];
 /** the slides' pictures */
-const PICTURES = ["/icon.svg", ...new Set(BEATS.flatMap((b) => photosOf(b).map((p) => PHOTOS[p].src))), "/photos/nursery.jpg"];
+const PICTURES = ["/icon.svg", ...new Set([...BEATS.flatMap((b) => photosOf(b).map((p) => PHOTOS[p].src)), "/photos/nursery.jpg", "/photos/reefscreen.jpg"])];
 
 const loadFonts = (doc: Document) => Promise.all(FONTS.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready);
 

@@ -255,7 +255,7 @@ function Impact({ state, now }: { state: State; now: number }) {
           <div>
             <dt>Stays joining</dt>
             <dd className="num">{pct(n.participation)}</dd>
-            <p>Of {n.rooms} rooms in house.</p>
+            <p>Of {n.rooms} demo rooms in house.</p>
           </div>
           <div>
             <dt>Choices per guest</dt>
@@ -352,7 +352,7 @@ function Impact({ state, now }: { state: State; now: number }) {
           <div>
             <dt>Rebook direct</dt>
             <dd className="num">1 in 20</dd>
-            <p>Of stays that join. That repays the year&rsquo;s corals.</p>
+            <p>Of stays that join, above the rate for stays that don&rsquo;t.</p>
           </div>
         </dl>
       </section>

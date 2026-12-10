@@ -146,7 +146,7 @@ export function CoralPage({ tag }: { tag: number }) {
             </li>
             <li className={c.planted ? "is-done" : "is-now"}>
               <span className="a-plan-when">Every month</span>
-              <span>The reef team photographs it on their cleaning dive</span>
+              <span>The reef team photographs its nursery tree on their cleaning dive, its tag marked</span>
             </li>
             <li className={c.planted ? "is-done" : ""}>
               <span className="a-plan-when">

@@ -11,14 +11,17 @@ DECA × EHL Hospitality Sustainability Innovation Challenge. A solo video of **3
 
   | Pace | Finish |
   | --- | --- |
-  | 155 words a minute (target; a normal reading pace) | **4:46** |
-  | 150 | **4:54** |
-  | 145 (slow) | 5:02: use the take clock and the skip list |
+  | 155 words a minute (target; a normal reading pace) | **4:45** |
+  | 150 | **4:53** |
+  | 145 (slow) | 5:02, or **4:53** with the skip list: use the take clock |
 
 - **The take clock** (left of the studio) shows real time against this plan: "2:21 · on time", "3 s behind". At 4 seconds behind it turns amber, and the prompter puts the skippable words in [brackets].
-- **The skip list** (about 6 seconds in all; nothing judged is lost):
+- **The skip list** (about 8 seconds in all; nothing judged is lost, and every skipped point stays on screen):
+  - step 3: "its Earth Lab runs workshops."
+  - step 6: "since the 1980s"
   - step 8: "not just watch"
-  - step 14: "a reef pest" and "No forms."
+  - step 14: "No forms."
+  - step 21: "at any pace."
   - step 24: "Try it: scan the code." (the QR stays on screen)
 
 **Record it all on one computer:** open **https://tidekeeper-gamma.vercel.app/studio** in Chrome. See [Recording in the studio](#recording-in-the-studio).
@@ -32,7 +35,7 @@ The questions a first-time viewer asks, answered plainly. Use these for Q&A too.
 **Is it an app, real coral in the sea, or both?**
 Both, and they're linked.
 
-- **In the sea:** each room that joins gets one real staghorn coral fragment. Scanning the room card reserves it (Mango is No. 0417). The guest's first green choice makes it theirs. It hangs on an underwater nursery tree run by a licensed Grenadian reef partner, chosen by tender from Grenada's existing coral nurseries. For example, the Reef Rescue Network and Eco Dive set up staghorn trees off Grand Anse in 2025, and the Grenada Coral Reef Foundation has run nurseries since 2016. The Regenerative Impact Fund pays the partner about US$23 a coral; it's free to guests.
+- **In the sea:** each room that joins gets one real staghorn coral fragment. Scanning the room card reserves it (Mango is No. 0417). The guest's first green choice makes it theirs. It hangs on an underwater nursery tree run by a licensed Grenadian reef partner, chosen by tender from Grenada's existing coral nurseries. For example, the Reef Rescue Network and Eco Dive set up five staghorn and elkhorn trees off Quarantine Point, near Grand Anse, in 2025, and the Grenada Coral Reef Foundation has run nurseries since 2016. The tender asks for one site shallow enough to snorkel. The Regenerative Impact Fund pays the partner US$25 a coral, the Reef Rescue Network's own price to grow and plant one; it's free to guests.
 - **On screen:**
   - the guest app, opened from the room card;
   - the reef screen in the Earth Lab, which shows everyone's corals and choices;
@@ -40,13 +43,13 @@ Both, and they're linked.
 - **One coral per room:** a couple or a family grow the same coral together. Each person still keeps their own pace and their own list of choices.
 
 **How are the photos taken?**
-Nursery trees are cleaned by hand, so the partner's divers are down there every month anyway. On that dive they photograph each tagged coral, and the tag number files the photo on that coral's page. After about six months it's planted on the reef and photographed there. If a coral dies, the guest is told, a spare fragment is planted, and survival is published either way.
+Nursery trees are cleaned by hand, so the partner's divers are down there every month anyway. On that dive they photograph each nursery tree (a few dozen photos a month, not hundreds), and each coral's tag marks it in its tree's photo, which files on that coral's page. After about six months it's planted on the reef and photographed there. If a coral dies, the guest is told, a spare fragment is planted, and survival is published either way.
 
 **How does the 3D coral show growth?**
 On two clocks:
 
 - **During the stay:** the 3D coral grows a stage with each counted choice. That's the guest's progress, drawn as their coral; a real fragment can't grow that much in a week.
-- **After the stay:** the coral page follows the real one: monthly dive photos, then the month it's planted.
+- **After the stay:** the coral page follows the real one: a monthly photo of its nursery tree, then the month it's planted.
 - **The reef screen's year (step 17)** is labelled on screen "Simulated first year: the pilot's 300 corals planted".
 
 **What does the guest actually do?**
@@ -56,7 +59,7 @@ Eleven choices are on offer. At the "Some" pace, Today shows three, with the res
 | --- | --- |
 | Refill a bottle | Scan the water station's code; it counts once per station a day |
 | Keep your towels | Housekeeping taps once on their usual round |
-| Order the lionfish (an invasive reef pest on the Eat With Six Senses menu) | The bill counts it |
+| Order the lionfish (an invasive reef pest; putting it on the Eat With Six Senses menu is part of the proposal) | The bill counts it |
 | Join an Earth Lab workshop or a snorkel | Scan the host's card |
 
 **Is the data live?**
@@ -66,7 +69,7 @@ In the demo, yes: everything updates as it happens. The pilot would use a nightl
 One tap on housekeeping's usual round and nothing else. No hours are cut (Marriott's old scheme was criticised for cutting housekeepers' hours). Staff are thanked by name on the reef screen only if they opt in. Guests appear by their coral's name only.
 
 **Where is Grenada?**
-At the southern end of the Caribbean's island chain, just north of Venezuela. The map on step 4 shows it, with the flight path from the US, where 54% of Grenada's stayover visitors come from.
+At the southern end of the Caribbean's island chain, just north of Venezuela. The map on step 4 shows it, with the flight path from the US, where 54% of Grenada's visitor arrivals come from.
 
 ---
 
@@ -101,48 +104,47 @@ At the southern end of the Caribbean's island chain, just north of Venezuela. Th
 - **Every resort:** a Regenerative Impact Fund (0.5% of revenue), which pays for the corals, and an Earth Lab, a sustainability workshop.
 - **Under the photo:** La Sagesse opened in 2024, the brand's first in the Caribbean · 71 suites and villas · from about US$630 a night · bottles its own water · grows food for its kitchens.
 
-> First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. Every resort has an Impact Fund and an Earth Lab.
+> First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. La Sagesse's Impact Fund pays for the corals; [its Earth Lab runs workshops.]
 
-### 4 · 0:40 (0:42) · The guests
+### 4 · 0:41 (0:43) · The guests
 
 **Screen:** a map of the Caribbean, with Grenada pinned and an arc from the US. Beside it, a guest profile:
 
 - **Who:** affluent couples and families.
-- **From:** mostly the US: 54% of Grenada's stayover visitors (a destination figure).
+- **From:** mostly the US: 54% of Grenada's visitor arrivals.
 - **Here for:** nature, wellness and the reef.
-- **They want:** to know their trip did good: 93% want greener travel (Booking.com 2025).
-- **A typical stay:** about 5 nights (est.).
+- **They want:** to know their trip did good.
 - **Families:** kids join through Grow With Six Senses (The Nest); couples snorkel the nursery.
 
-> Its guests: **affluent** couples and families, mostly American like most of Grenada's visitors, here for nature and wellness, and wanting to know their trip did **good**.
+> The guests: **affluent** couples and families, mostly American, here for nature and wellness. They want to know their trip did **good**.
 
-### 5 · 0:50 (0:52) · The environmental issues
+### 5 · 0:50 (0:51) · The environmental issues
 
 **Screen:** a table of pressure → what it does to the reef → the Tidekeeper choice. The three you name glow:
 
 | Pressure | What it does to the reef | Tidekeeper choice |
 | --- | --- | --- |
-| Carbon | Hotter seas, bleaching | Grow corals back |
+| Carbon | Hotter seas, bleaching | Replant what heat kills |
 | Plastic | Debris | Refill your bottle |
-| Laundry | Wastewater, energy | Keep your towels |
+| Laundry | Wastewater, energy (reuse cuts loads ~17%) | Keep your towels |
 | Sunscreen | Chemical stress | Mineral sunscreen |
 | Lionfish | Eat young reef fish | Order the lionfish |
 | Mangrove loss | Silt, lost fish nurseries | Plant mangroves |
 
-Then: "My focus: marine conservation."
+Then: "My focus: marine conservation." Source line: Lenzen et al. 2018 for the 8%; the AHLA average for towel and linen reuse, via Smithsonian, for the 17%.
 
-> Next, the environmental issues in hospitality and tourism. Tourism causes about **8 percent** of global emissions; resorts add plastic and laundry wastewater. On an island, the reef takes the hit, so my focus is **marine conservation**.
+> Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions; resorts add plastic and laundry wastewater. On an island, the reef takes the hit, so my focus is **marine conservation**.
 
-### 6 · 1:04 (1:06) · What's being lost
+### 6 · 1:02 (1:04) · What's being lost
 
 **Screen:**
 
-- **97%** of staghorn coral lost since the 1980s. Causes: disease, heat and storms. Restoration replants what disease and heat killed. (NOAA Fisheries)
-- **31%** of Grenada's economy is tourism. (Grenada Tourism Satellite Account 2024)
+- **97%** of staghorn coral lost since the 1980s. Cause: white band disease. Threats now: warming, disease, pollution. Restoration replants what was lost. (NOAA Fisheries)
+- **31%** of Grenada's economy is tourism. (Grenada Tourism Satellite Account 2024, 2018 data)
 
-> NOAA scientists say staghorn, the coral Tidekeeper grows, has crashed **97 percent** since the 1980s. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.
+> NOAA scientists say staghorn, the coral Tidekeeper grows, has crashed **97 percent** [since the 1980s]. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.
 
-### 7 · 1:16 (1:18) · Industry trends: what guests want
+### 7 · 1:14 (1:16) · Industry trends: what guests want
 
 **Screen:**
 
@@ -150,20 +152,20 @@ Then: "My focus: marine conservation."
 - **42%** say finding them takes too much effort (Booking.com 2026, 32,500 travellers).
 - **Prove it:** green claims must be provable (EU Directive 2024/825 · US FTC Green Guides).
 
-> Now, the hotel industry's issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say it takes too much **effort**. Regulators now police green claims hotels can't **prove**.
+> Now, industry issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say finding them takes too much **effort**. Regulators now police green claims hotels can't **prove**.
 
-### 8 · 1:29 (1:32) · Industry trends: taking part, and staffing
+### 8 · 1:27 (1:30) · Industry trends: taking part, and staffing
 
 **Screen:**
 
 - **Take part:** guests want to take part, not just watch; hotels aim to leave places better (EHL Hospitality Industry Outlook 2026).
-- **Over half** of US hotels are short-staffed, a US benchmark (AHLA, March 2026).
+- **Over half** of 246 US hoteliers surveyed say they're understaffed (AHLA survey, 2026).
 
-> EHL's 2026 Outlook: guests want to **take part**, [not just watch,] and hotels aim to leave places **better**. Yet over half of US hotels are **short-staffed**.
+> EHL's 2026 Outlook: guests want to **take part**, [not just watch,] and hotels aim to leave places **better**. Yet over half of US hoteliers say they're **short-staffed**.
 
-### 9 · 1:39 (1:43) · How Tidekeeper answers them
+### 9 · 1:38 (1:41) · How Tidekeeper answers them
 
-**Screen:** each problem with its answer, revealed as you speak:
+**Screen:** the topic tag reads "Tidekeeper's answer"; each problem with its answer, revealed as you speak:
 
 | The problem | Tidekeeper's answer |
 | --- | --- |
@@ -174,52 +176,52 @@ Then: "My focus: marine conservation."
 
 > So Tidekeeper answers each problem: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.
 
-### 10 · 1:48 (1:51) · What hotels do today
+### 10 · 1:46 (1:49) · What hotels do today
 
-**Screen:** a 2×2 grid. Across: good for the planet ↔ your own. Down: some guests ↔ every guest.
+**Screen:** a 2×2 grid. Across: a shared reward ↔ your own living thing. Down: some guests ↔ every guest.
 
-| | Good for the planet | Your own |
+| | A shared reward (points, trees) | Your own living thing |
 | --- | --- | --- |
-| **Some guests** | | Four Seasons Maldives: buy a coral sponsorship · Six Senses Laamu, Maldives: dive to plant one |
+| **Some guests** | — | Four Seasons Maldives: buy a coral sponsorship · Six Senses Laamu, Maldives: dive to plant one |
 | **Every guest** | Marriott Make a Green Choice: skip housekeeping, earn points (since dropped) · Accor Plant for the Planet: reused towels fund trees | **Tidekeeper** |
 
 Below: "Outside hotels: Alipay's Ant Forest, where people earn real trees (UN Champions of the Earth 2019)".
 
-> My research found hotels that reward green choices with points or trees, and resorts that sell corals or let divers plant them. **None** lets every guest earn their own.
+> My research found hotels that reward green choices with points or trees, and resorts that sell corals or let divers plant them. **None** lets every room earn its own.
 
-### 11 · 1:59 (2:03) · The concept and its objective
+### 11 · 1:57 (2:01) · The concept and its objective
 
 **Screen:** "The underlying objective: close the gap between wanting greener choices and **making** them". Three chips: Raise awareness · Involve every guest · Change behaviour. Then: "From behind the scenes to front of house".
 
-> The concept's underlying objective: close the gap between wanting greener choices and **making** them, by bringing La Sagesse's green work from **behind the scenes**.
+> The concept's underlying objective: close the gap between wanting greener choices and **making** them, by putting La Sagesse's green work where **guests see it**.
 
 **Do:** nothing. Arriving here loads a fresh guest on the phone, ready for check-in.
 
-### 12 · 2:08 (2:12) · Check-in (the live demo starts)
+### 12 · 2:06 (2:10) · Check-in (the live demo starts)
 
 **Screen:** the reef screen, with the phone over its right side. The printed room card slides in by itself: "Earn a real coral". Caption: "Reef partner: a licensed Grenadian coral nursery".
 
-> Now I'm a guest. In my room, this card. One scan opens the app and **reserves our room** a real baby coral in a Grenadian reef partner's nursery. I name it **Mango**, and pick how much I'll do.
+> Now I'm a guest. In our room, this card. One scan opens the app and **reserves our room** a real baby coral in a local reef nursery. I name it **Mango**, and pick how much I'll do.
 
 **Do (phone):** Dive in → What is it? → Next… → Name your coral: type **Mango**, pick a colour → Next → **Some** → tap a number on "How much can one hotel stay help a reef?" if you like → Start. The coral card reads "No. 0417 · reserved for your room". The step holds 15 seconds.
 
-### 13 · 2:23 (2:28) · The first choice earns the coral
+### 13 · 2:21 (2:25) · The first choice earns the coral
 
 **Screen:** Today, then the pool station's code is scanned. The phone says **"Mango is yours!"**; the reef screen says "Mango was earned". Caption: "Easiest first: a refill keeps plastic off day trips · counts once a day".
 
-> Today shows three of eleven choices. My first: I refill at the pool and scan the station's code. Being there is the check, and **Mango is ours**, here and on the Earth Lab's reef screen.
+> I see three of eleven choices. My first: I refill at the pool and scan the station's code. Being there is the check, and **Mango is ours**, here and on the Earth Lab's reef screen.
 
 **Do (phone):** Refill your bottle → Scan → Open camera. The camera reads the POOL code in about 3 seconds. Holds 12 seconds.
 
-### 14 · 2:37 (2:42) · Choices that count themselves
+### 14 · 2:35 (2:39) · Choices that count themselves
 
 **Screen:** the reef screen's feed: Mango grows, credited to "Housekeeping · Marcia" (staff are named only if they opt in), then another guest's lionfish on the bill. Caption: "Checked by: a scan where it happens · housekeeping's round · the bill · a host's card".
 
-> Some choices **count themselves**: housekeeping marks my reused towels in one tap on their usual round, and when any guest orders lionfish, [a reef pest,] the bill counts it. [No forms.]
+> Some choices **count themselves**: housekeeping marks my reused towels in one tap on their usual round, and when any guest orders lionfish, a reef pest, the bill counts it. [No forms.]
 
 **Do (phone):** Keep your towels → Keep them. A few seconds later housekeeping's round reaches the room: Mango grows and the reef screen shows it. The lionfish lands on the bill 3 seconds after that, or press **T** on "the bill counts it". Holds 12 seconds.
 
-### 15 · 2:49 (2:54) · The shared reef
+### 15 · 2:47 (2:52) · The shared reef
 
 **Screen:** the host's card is scanned; the spotted eagle ray comes back on both screens. Caption: "Guests copy guests: hotel towel study, Goldstein, Cialdini & Griskevicius 2008".
 
@@ -227,128 +229,131 @@ Below: "Outside hotels: Alipay's Ant Forest, where people earn real trees (UN Ch
 
 **Do (phone):** Make something at Earth Lab → Scan card → Open camera. Press **R** only if the ray hasn't come back. Holds 13 seconds.
 
-### 16 · 3:02 (3:07) · Checkout, and after
+### 16 · 3:00 (3:05) · Checkout, and after
 
-**Screen:** the phone, big. The reef receipt ("Paid for by the Regenerative Impact Fund"), the 1–5 question again, then Mango's page with its monthly dive-photo timeline. Beside it: "A photo every month. Then the reef."
+**Screen:** the phone, big. The reef receipt ("Paid for by the Regenerative Impact Fund"), the 1–5 question again, then Mango's page with its monthly photo timeline. Beside it: "A photo of its nursery tree every month, its tag marked. Then the reef."
 
-> At checkout, my **reef receipt**. Every month, divers photograph every coral, so from home I watch Mango grow, then get **planted**.
+> At checkout, my **reef receipt**. Every month, divers photograph each nursery tree, so from home I watch Mango grow, then get **planted**.
 
 **Do (phone):** My stay → Check out → tap a number if you like → Check out again on the card that slides up → Follow Mango. Holds 9 seconds.
 
-### 17 · 3:11 (3:16) · Impact: guests and the hotel
+### 17 · 3:09 (3:14) · Impact: guests and the hotel
 
-**Screen:** the reef screen plays the simulated first year (the pilot's 300 corals planted). Beside it, the monthly email: "Mango is on the reef", with a nursery photo and a "Come and see Mango" button ("Links to direct booking, with a perk · only if you opted in"). Caption: "Guests: a reef receipt · The hotel: green claims it can prove".
+**Screen:** the reef screen plays the simulated first year, with "Simulated first year: the pilot's 300 corals planted" on screen the whole time. Beside it, the monthly email: "Mango, month 3", with this month's nursery-tree photo ("Mango has grown on its nursery tree. Next stop, Grenada's reef.") and a "Come and see Mango" button ("Links to direct booking, with a perk · only if you opted in"). Caption: "Guests: a reef receipt · The hotel: green claims it can prove".
 
-> Now, the impact on each stakeholder. **Guests** get a reef receipt and a coral to follow home. **The hotel** gets green claims it can prove, and monthly photos that invite direct rebookings.
+> Now, the impact on each stakeholder. **Guests** get a reef receipt and a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that invite direct rebookings.
 
 **Do:** nothing; the year plays by itself in about 11 seconds. **L** replays it.
 
-### 18 · 3:23 (3:29) · Impact: employees, community, reef
+### 18 · 3:22 (3:27) · Impact: employees, community, reef
 
 **Screen:** a St George's market photo and three groups:
 
 - **Hotel employees:**
-  - fewer towels to change: reuse cuts laundry loads by up to about 17% (AHLA, a full programme);
+  - fewer towels to change: towel and linen reuse cuts laundry loads ~17% on average (AHLA);
   - lighter work, with no hours cut;
   - thanked by name on the reef screen, if they opt in.
 - **The wider community:**
-  - our reef partner is paid US$23 a coral;
-  - lionfish are bought from local fishers;
+  - our reef partner is paid US$25 a coral;
+  - lionfish, once on the menu, are bought from local fishers;
   - guests are sent to Grenadian makers, and to Ocean Spirits' turtle watch (a Grenadian charity).
 - **The reef:** a pilot of 300 corals planted, with about 210 alive after a year (the 70% target).
 
 > **Hotel employees** get fewer towels to change, and thanks by name. **The wider community**: our reef partner is paid per coral, local fishers sell the lionfish, and guests visit local makers and a turtle charity.
 
-### 19 · 3:37 (3:43) · How impact is measured
+### 19 · 3:35 (3:41) · How impact is measured
 
-**Screen:** the reef team's live dashboard, labelled "demo data", in three groups:
+**Screen:** the reef team's dashboard, in three groups, scrolling down to the targets. The caption repeats the targets in large type: "Year-one targets: 50% of stays join · 70% of corals alive · perception +1 · 1 in 20 rebook direct · demo data".
 
 - **Engagement:** stays joining, choices per guest, outings led, corals earned.
 - **Impact:** refill-station scans, towel washes saved, corals planted, corals ready for the reef.
 - **Perception:** the average answer to "How much can one hotel stay help a reef?", before → after, on a 1–5 scale.
 
-Year-one targets: 50% of stays joining · 70% of corals alive after a year · perception up 1 point · 1 in 20 joining stays rebook direct.
+Year-one targets: 50% of stays joining · 70% of corals alive after a year · perception up 1 point · 1 in 20 joining stays rebook direct (above the rate for stays that don't join).
 
-> A live dashboard tracks **engagement**, **impact** and guest **perception**, against year-one targets: half of stays joining, seven in ten corals surviving, and **one in twenty** rebooking direct.
+> A dashboard tracks **engagement**, **impact** and guest **perception**. Year-one targets: half of stays join, seven in ten corals survive, **one in twenty** rebook direct.
 
-### 20 · 3:47 (3:54) · Why it's new
+### 20 · 3:45 (3:51) · Why it's new
 
-**Screen:** "Every guest earns their **own**":
+**Screen:** "Every room earns its **own**":
 
-- **Technology:** a real coral for every room, grown in 3D on a live reef screen.
-- **Delivery:** checked by what already runs: station codes, housekeeping's round, the bill, host cards.
+- **Technology:** a real coral for every room, grown in 3D on the reef screen.
+- **Delivery:** checked by a scan, or by what already runs: housekeeping's round, the bill, host cards.
 - **Resources:** the reef partner's dives and the Impact Fund.
 - **Then:** monthly photos bring guests back.
 
-> What's **creative and innovative** isn't the coral. It's **every guest** earning their own, through systems the resort already runs, then following it home.
+> What's **creative and innovative** isn't the coral. It's **every room** earning its own, through systems the resort already runs, then following it home.
 
-### 21 · 3:56 (4:03) · Why it's Six Senses
+### 21 · 3:54 (4:00) · Why it's Six Senses
 
 **Screen:** "Reconnect with yourself, others and **the world**", in three columns:
 
 | Yourself | Others | The world |
 | --- | --- | --- |
-| Your own coral, and a quiet snorkel at the nursery | One coral per room, and one reef everyone grows | A real coral on Grenada's reef |
+| Your own pace and choices, and a quiet snorkel at the nursery | One coral per room, and one reef everyone grows | A real coral on Grenada's reef |
 
 Strip, "Every guest can join":
 
 - **Kids:** Grow With Six Senses.
 - **No phone:** tell your GEM (Guest Experiences Maker, 24 h).
-- **Lionfish:** Eat With Six Senses.
+- **Lionfish:** on the Eat With Six Senses menu (proposed).
 
-> It's true to Six Senses: reconnect with **yourself** through your own coral, with **others** through a reef you grow together, with **the world** through a real one. And every guest can join, at any pace.
+> It's true to Six Senses: reconnect with **yourself** through your own choices, with **others** through a reef you grow together, with **the world** through a real coral. And every guest can join, [at any pace.]
 
-### 22 · 4:10 (4:17) · How it runs
+### 22 · 4:08 (4:14) · How it runs
 
-**Screen:** the roles, then the kit: the real room card, the pool and Earth Lab codes (real, scannable QR codes), and the reef screen.
+**Screen:** the roles, then the kit: the real room card, the pool and Earth Lab codes (real, scannable QR codes), and a picture of the reef screen.
 
 - **Owner:** the Sustainability Manager.
-- **Reef partner:** licensed, chosen by tender from Grenada's existing coral nurseries (e.g. the Reef Rescue Network's staghorn trees off Grand Anse, 2025).
+- **Reef partner:** licensed, chosen by tender from Grenada's coral nurseries (e.g. the Reef Rescue Network's staghorn trees off Quarantine Point, 2025), with one site shallow enough to snorkel.
 - **Housekeeping, restaurant, hosts:** one tap, or none.
 
 > Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows, photographs and plants each coral.
 
-### 23 · 4:17 (4:25) · The money and the risks
+### 23 · 4:15 (4:22) · The money and the risks
 
-**Screen:** two strips, revealed as you speak.
+**Screen:** two strips of headline figures. Each line lights as you say it and dims when the next one starts. The working is in the [FAQ](#faq).
 
 **The money (estimates):**
 
 | | |
 | --- | --- |
-| Per coral | US$22.97 (Maurer et al., *PLoS ONE* 2022), paid by the Impact Fund. Free to guests. One coral per room that joins. |
-| Pilot | The first 300 corals ≈ 2 months ≈ US$6,900. Go or no-go at month 3; survival reported at month 14. |
-| Year one | 71 rooms × 65% ÷ 5-night stays ≈ 3,370 stays × 50% joining ≈ 1,700 corals ≈ US$39,000. The Fund, at 0.5% of revenue: est. ≥ US$53,000. |
-| Hotel's own cost | Reef screen, print and hosting ≈ US$2,500, from the marketing budget. |
-| Payback | Each direct rebooking saves ≈ US$470 in agency commission (5 nights × US$630 × 15%). If 1 in 20 joining stays rebooks direct: ≈ 84 × US$470 ≈ US$39,700, which covers the year's corals. |
+| Per coral | US$25 to grow and plant, paid by the Impact Fund · free to guests · one per room that joins |
+| Pilot | 300 corals · about 2 months · US$7,500 · at month 3, go on if 40% of stays join |
+| Payback | 1 in 20 joining stays rebooks direct: ≈ US$39,700 of agency commission saved |
+| Year one | ≈ 1,700 corals ≈ US$42,000 · the Fund: ≥ US$53,000 a year |
+| Hotel's own cost | ≈ US$2,500: reef screen, print, hosting |
 
 **The risks:**
 
 | | |
 | --- | --- |
-| A coral dies | The guest is told, and a spare fragment is planted. |
-| Storms, heatwaves | Two nursery sites at different depths. |
-| Privacy | No login, just a room code. Email only if you opt in. Data deleted 12 months after planting. |
-| Data | The pilot uses a nightly export from the housekeeping and till systems; the demo shows it live. |
-| Partner capacity | About 140 corals a month, with photos, confirmed before launch. |
+| A coral dies | We tell you, and plant a spare |
+| Storms, heat | Two nursery sites, at two depths |
+| Costs rise | Cap the corals a month |
+| Privacy | A room code, no login · email only if you opt in |
+| Data | The pilot uses a nightly export |
+| Partner | About 150 corals a month, set by tender |
 
-> The **Impact Fund** pays about 23 dollars a coral, free to guests: a two-month pilot of **300 corals** costs about 7,000 dollars. If one dies, we say so and **replant**.
+Source line: "Per coral: Reef Rescue Network (Perry Institute) · commission: 5 nights × US$630 × 15% · the Fund: 0.5% of room revenue alone".
 
-Holds 13 seconds, so the strips can be read.
+> The **Impact Fund** pays 25 dollars a coral, free to guests, from a **300-coral** pilot. If one in twenty joining stays rebooks direct, the saved commission nearly matches a year of corals. If one dies, we **replant**.
 
-### 24 · 4:30 (4:38) · Close
+Holds 13 seconds (the line takes about 14), so the strips can be read.
 
-**Screen:** you, big, over the Molinere Underwater Sculpture Park (Jason deCaires Taylor, 2006). The tagline and a QR code that opens the live app.
+### 24 · 4:30 (4:37) · Close
+
+**Screen:** you, big, over the Molinere Underwater Sculpture Park (Jason deCaires Taylor, 2006), brightened so the statues read. The tagline and a QR code that opens the live app.
 
 > Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. [Try it: scan the code.] Do good. Watch it grow. Thank you!
 
 **Do:** raise the bottle on "Do good".
 
-### 25 · 4:43 (4:51) · End card
+### 25 · 4:42 (4:50) · End card
 
 **Screen:** the QR code, the live address, and every source. Your camera fades out here, so the sources are clear.
 
-**Do:** hold for 3 seconds, then **Stop**. The video ends at **4:46** (4:54 at 150).
+**Do:** hold for 3 seconds, then **Stop**. The video ends at **4:45** (4:53 at 150).
 
 ---
 
@@ -358,14 +363,35 @@ Holds 13 seconds, so the strips can be read.
 The guest is told on their coral's page, and a spare fragment from the same nursery is planted in its place. Survival is reported either way, at month 14 for the pilot. The year-one target is 70% alive after a year. Nurseries lose corals to heat and storms, so there are two sites at different depths.
 
 **What does year one cost, and who pays?**
-About US$39,000 for about 1,700 corals, paid by the Regenerative Impact Fund, which every Six Senses resort funds with 0.5% of revenue (est. ≥ US$53,000 a year at La Sagesse). Guests pay nothing. The hotel's own cost is about US$2,500 for the reef screen, printing and hosting, from the marketing budget. The pilot, the first 300 corals, costs about US$6,900, and there's a go or no-go decision at month 3.
+About US$42,000 for about 1,700 corals, all estimates:
+
+- **Stays:** 71 rooms × 65% occupancy × 365 nights ÷ 5-night stays ≈ 3,370 stays a year.
+- **Corals:** half of stays join, at one coral per room ≈ 1,700 corals.
+- **Cost:** × US$25, the Reef Rescue Network's own price to grow and plant one coral ≈ US$42,000.
+- **Who pays:** the Regenerative Impact Fund, which every Six Senses resort funds with 0.5% of revenue. Room revenue alone gives ≈ US$53,000 a year (71 × 65% × 365 × US$630 × 0.5%); dining and the spa add more. Guests pay nothing.
+- **The hotel's own cost:** about US$2,500 for the reef screen, printing and hosting, from the marketing budget.
+- **The pilot:** the first 300 corals, about 2 months, about US$7,500. At month 3 it goes on only if at least 40% of stays join and the partner keeps pace. Survival is reported at month 14.
+
+**Does it pay for itself?**
+Nearly, and the video says "nearly":
+
+- **The saving:** each direct rebooking saves the agency's commission: 5 nights × US$630 × 15% ≈ US$470.
+- **The target:** 1 in 20 joining stays rebooking direct, counted above the rate for stays that don't join: ≈ 84 × US$470 ≈ US$39,700, against ≈ US$42,000 of corals.
+- **Break-even:** about US$23.60 a coral.
+- **Where the money lands:** the saving goes to the hotel's accounts, not the Fund's, and a repeat stay often comes a year or more later. So the video says the commission "nearly matches" a year of corals, not that it pays for them.
+
+**What share of the Fund do the corals take?**
+About 80% of the Fund's floor, which counts room revenue only. The Fund is 0.5% of all revenue, so its real size is larger, but the corals would be La Sagesse's main marine project. Two brakes keep it in check: the month-3 go or no-go, and a monthly cap on corals if the tendered price comes in higher.
+
+**Why would half of stays join, when Marriott's scheme didn't take off?**
+Marriott said most guests didn't choose it. It asked guests to give something up (housekeeping) in return for points. Tidekeeper's first choice is a refill guests make anyway, it takes one scan, and it earns something living with their room's name on it. The pilot tests the 50%: at month 3 it goes on only if at least 40% of stays join.
 
 **Why one coral per room, not one per guest?**
 Three reasons:
 
 - **Cost:** it scales with rooms, not people, so the Fund can afford every stay.
 - **Brand fit:** a couple or a family grow it together, which is the "others" in the brand's purpose.
-- **Simplicity:** one tag and one photo a month per room for the reef partner.
+- **Simplicity:** one tag per room for the reef partner, photographed with its tree.
 
 Each person still has their own pace and choices, and the app's reef tab shows who grew it, for example "grown by you (3), Jordan (2)".
 
@@ -394,36 +420,51 @@ Yes:
 | Claim on screen or said | Why it holds |
 | --- | --- |
 | "IHG's luxury wellness brand… reconnect people with themselves, others and the world" | IHG and Six Senses describe the brand and its purpose in these words. |
-| "Every resort has an Impact Fund and an Earth Lab" | Six Senses: every resort sets aside 0.5% of revenue (renamed the Regenerative Impact Fund in 2025) and has an Earth Lab. |
+| "La Sagesse's Impact Fund pays for the corals; its Earth Lab runs workshops" | Six Senses: every resort sets aside 0.5% of revenue (renamed the Regenerative Impact Fund in 2025) and has an Earth Lab. Paying for the corals from the Fund is the proposal. |
 | La Sagesse: opened 2024, first in the Caribbean, 71 keys, from ~US$630 | Six Senses and IHG opening releases (56 pool suites + 15 villas); Michelin Guide; Mr & Mrs Smith for the rate. Rates vary by season, so the slide says "from about". |
-| "mostly American like most of Grenada's visitors" | 54% of Grenada's stayover visitors are from the US (Grenada Tourism Authority, via Travel Weekly). It's a destination figure, and the slide says so. |
+| "mostly American" | The Grenada Tourism Authority: "We are 54% reliant [in terms of visitor arrivals] on the US market" (via Travel Weekly, 2026). The slide says "54% of Grenada's visitor arrivals". |
 | "about 8 percent of global emissions" | Lenzen et al., *Nature Climate Change* 2018: tourism's footprint is about 8% of global emissions. |
-| "staghorn… has crashed 97 percent since the 1980s" | NOAA Fisheries, staghorn coral species page. NOAA names disease first, then heat and storms; the slide lists all three. |
-| "31 percent of Grenada's economy" | Grenada Tourism Satellite Account 2024. |
+| "staghorn… has crashed 97 percent since the 1980s" | NOAA Fisheries, staghorn coral species page: "the staghorn coral population declined 97 percent from white band disease". NOAA's threats today lead with climate change, then disease and pollution. The slide gives the cause and the threats separately. |
+| "31 percent of Grenada's economy" | Grenada Tourism Satellite Account 2024: tourism's direct contribution was about 31% in 2018. The slide says "(2018 data)". |
 | "93 percent… want greener choices" | Booking.com Sustainable Travel Report 2025. |
-| "over four in ten say it takes too much effort" | Booking.com Travel and Sustainability Report 2026: 42%, from 32,500 travellers in 35 markets. |
+| "over four in ten say finding them takes too much effort" | Booking.com Travel and Sustainability Report 2026: 42%, from 32,500 travellers in 35 markets. |
 | "Regulators now police green claims hotels can't prove" | The EU's Empowering Consumers Directive (2024/825) bans unproven generic green claims; the US FTC Green Guides (16 CFR 260) apply to environmental marketing. |
 | "guests want to take part… hotels aim to leave places better" | EHL Hospitality Industry Outlook 2026. |
-| "over half of US hotels are short-staffed" | AHLA, March 2026. It's a US benchmark, and the slide says so. |
+| "over half of US hoteliers say they're short-staffed" | AHLA's 2026 survey: more than half of the 246 US hoteliers it asked said their properties were somewhat or severely understaffed. The slide gives the 246. |
 | "hotels that reward green choices with points or trees" | Marriott Make a Green Choice (points; since dropped); Accor Plant for the Planet (towel savings fund trees). |
 | "resorts that sell corals or let divers plant them" | Four Seasons Maldives coral-frame sponsorships; Six Senses Laamu's coral nursery, where guests help plant. |
-| "None lets every guest earn their own" | Neither group gives every guest their own living thing for everyday choices. Ant Forest does it with trees, outside hotels, and the slide credits it. |
+| "None lets every room earn its own" | Neither group lets every room earn its own living thing through everyday choices. Ant Forest does it with trees, outside hotels, and the slide credits it. |
 | "guests copy guests" | Goldstein, Cialdini & Griskevicius, *Journal of Consumer Research* 2008: towel reuse rose when guests were told other guests reused. |
-| "up to about 17%" fewer laundry loads | AHLA estimate for a full towel and linen reuse programme, via Smithsonian. It's on screen only, labelled "a full programme", and not said aloud. |
-| "about 23 dollars a coral" | Maurer et al., *PLoS ONE* 2022: US$22.97 median cost per coral outplanted, across restoration projects. |
-| Agency commission ~15% | Booking.com's base commission is about 15%; Cloudbeds' summary of agency commissions gives 15–25%. 15% is the conservative end. The saving assumes the guest would otherwise have rebooked through an agency. |
-| Reef partner "from Grenada's existing coral nurseries" | Perry Institute: the Reef Rescue Network and Eco Dive set up staghorn trees off Grand Anse in April 2025. FCDO Commonwealth Scholarships: the Grenada Coral Reef Foundation has run coral nurseries since 2016. |
+| "~17% on average" fewer laundry loads | AHLA's estimate for towel **and** linen reuse, via Smithsonian. Tidekeeper covers towels only, so it's on screen only, never said aloud. |
+| "25 dollars a coral" | Perry Institute: the Reef Rescue Network's "Adopt a Coral" is US$25 to grow and plant one critically endangered coral on a reef. It's the same network that runs the Grenada nursery cited on step 22. The real price comes from the tender. |
+| "divers photograph each nursery tree" | The partner cleans its trees by hand every month; one photo per tree, with each coral's tag visible, is a few dozen photos a month. It's a tender requirement, not a claim about today. |
+| Agency commission ~15% | Booking.com's base commission is about 15%; Cloudbeds' summary of agency commissions gives 15–25%. 15% is the conservative end. The saving assumes the guest would otherwise have rebooked through an agency, so the target counts direct rebookings above the rate for stays that don't join. |
+| Reef partner "from Grenada's coral nurseries" | Perry Institute: the Reef Rescue Network and Eco Dive set up a five-tree staghorn and elkhorn nursery at about 32 ft off Quarantine Point, near the Grand Anse dive shop, in April 2025. FCDO Commonwealth Scholarships: the Grenada Coral Reef Foundation has run coral nurseries since 2016. That nursery is too deep to snorkel, so the tender asks for a shallow site too. |
 | "a turtle charity" | Ocean Spirits, a Grenadian nonprofit that runs turtle-nesting watches (Pure Grenada; WIDECAST). |
-| Lionfish "eat young reef fish", "a reef pest" | GEF: invasive lionfish eat juvenile reef fish across the Caribbean, and restaurants help control them. |
+| Lionfish "eat young reef fish", "a reef pest" | GEF: invasive lionfish eat juvenile reef fish across the Caribbean, and restaurants help control them. Putting lionfish on La Sagesse's menu is part of the proposal; the slides say "(proposed)". |
 | "Twenty years ago, after a hurricane, Grenada grew a reef on underwater statues" | Hurricane Ivan, 2004; the Molinere Underwater Sculpture Park by Jason deCaires Taylor, 2006. |
 | Kids' club, GEM, Eat With Six Senses | La Sagesse's own pages: Grow With Six Senses (The Nest), the 24-hour Guest Experiences Maker, Eat With Six Senses. |
 
 **Corrected since the last draft:**
 
+- **The cost per coral.** The draft used Maurer et al.'s US$22.97, described as a median across projects. A judge checked it: it is one Bahamas nursery's *first-year build-out cost per coral*, without planting or photos. It's replaced by the Reef Rescue Network's own price to grow and plant one coral, US$25 (Perry Institute). The money moves with it: pilot ≈ US$7,500, year one ≈ US$42,000, and the commission saved now "nearly matches" a year of corals instead of covering it.
+- **The coral is per room, so the claim is too.** "Every guest earns their own" became "every room earns its own", in speech and on screen.
+- **Smaller source fixes:**
+  - NOAA gives disease as the cause of the 97% loss.
+  - The 54% is visitor arrivals, not stayover visitors.
+  - The 31% is 2018 data.
+  - AHLA's figure is from a survey of 246 hoteliers.
+  - The 2025 nursery is off Quarantine Point.
+  - The 17% is an average for towels and linen.
+- **Monthly photos** are of each nursery tree, not each coral, which a partner can actually do every month.
 - An earlier plan said Grenada's Grand Anse nursery was "started with The Nature Conservancy". I couldn't confirm that, so the slide now cites what is documented: the Reef Rescue Network's Grand Anse trees (2025) and the Grenada Coral Reef Foundation's nurseries (since 2016).
 - The payback line used to say year one "is repaid". 1 in 20 joining stays rebooking direct (≈ US$39,700) covers the year's corals (≈ US$38,700) but not the hotel's own US$2,500 as well, so the slide now says exactly that.
 
-**Dropped because I couldn't trace them:** "$4–60 a coral", "37% don't trust labels", "guests live on their phones", "warming is the greatest threat" (NOAA names disease first).
+**Dropped because I couldn't trace them:**
+- "$4–60 a coral"
+- "37% don't trust labels": a summary of the Booking.com 2026 report mentions it, but I couldn't check it in the report itself.
+- "guests live on their phones"
+- "warming is the greatest threat": NOAA puts the past loss down to disease, so the slide names cause and threats separately.
 
 ---
 
@@ -440,16 +481,16 @@ Yes:
 | Six Senses La Sagesse: destination and experiences | GEM, Eat With Six Senses, Grow With Six Senses | https://www.sixsenses.com/en/hotels-resorts/the-americas/grenada/la-sagesse/destination/ · https://www.sixsenses.com/en/hotels-resorts/the-americas/grenada/la-sagesse/experiences |
 | Michelin Guide | La Sagesse listing | https://guide.michelin.com/en/hotels-stays/la-sagesse/six-senses-la-sagesse-13277 |
 | Mr & Mrs Smith | Rate from about US$630 | https://www.mrandmrssmith.com/luxury-hotels/six-senses-la-sagesse |
-| Travel Weekly (Grenada Tourism Authority figures) | 54% of stayover visitors from the US | https://travelweekly.co.uk/news/grenada-hails-strong-return-in-uk-visitor-numbers-after-2025-dip |
+| Travel Weekly (Grenada Tourism Authority figures) | 54% of visitor arrivals from the US | https://travelweekly.co.uk/news/grenada-hails-strong-return-in-uk-visitor-numbers-after-2025-dip |
 | Lenzen et al., *Nature Climate Change* 8 (2018) | Tourism ≈ 8% of global emissions | https://www.nature.com/articles/s41558-018-0141-x |
-| NOAA Fisheries: staghorn coral | −97% since the 1980s; causes | https://www.fisheries.noaa.gov/species/staghorn-coral |
-| Grenada Tourism Satellite Account 2024 | Tourism = 31% of the economy | https://stats.gov.gd/wp-content/uploads/2025/05/TSA-Report-2024.pdf |
+| NOAA Fisheries: staghorn coral | −97% since the 1980s, from white band disease; threats today | https://www.fisheries.noaa.gov/species/staghorn-coral |
+| Grenada Tourism Satellite Account 2024 | Tourism = 31% of the economy (2018 data) | https://stats.gov.gd/wp-content/uploads/2025/05/TSA-Report-2024.pdf |
 | Booking.com 2025 (via Hospitality Net) | 93% want greener travel | https://www.hospitalitynet.org/news/4126835/ |
 | Booking.com Travel and Sustainability Report 2026 | 42% say it's too much effort | https://ftnnews.com/wp-content/uploads/2026/04/Booking-Travel-and-Sustainability-Report2026.pdf |
 | EU Directive 2024/825 | Unproven green claims banned | https://eur-lex.europa.eu/eli/dir/2024/825/oj |
 | US FTC Green Guides, 16 CFR 260 | Environmental marketing claims | https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-260 |
 | EHL Hospitality Industry Outlook 2026 | Guests take part; leave places better | https://insights.ehl.edu/hospitality-outlook-report-2026 |
-| AHLA, March 2026 | Over half of US hotels short-staffed | https://www.ahla.com/node/5205 |
+| AHLA, 2026 survey | Over half of 246 US hoteliers say they're understaffed | https://www.ahla.com/node/5205 |
 | Four Seasons Maldives | Coral-frame sponsorships | https://www.fourseasons.com/maldiveslg/experiences/local-experiences/coral-frame-sponsorships/ |
 | Six Senses Laamu | Guests help care for and plant corals | https://www.sixsenses.com/en/resorts/laamu/journal/caring-for-coral-babies |
 | One Mile at a Time | Marriott drops Make a Green Choice | https://onemileatatime.com/marriott-eliminates-make-a-green-choice/ |
@@ -457,10 +498,10 @@ Yes:
 | Accor press | Plant for the Planet: towel savings fund trees | https://press.accor.com/?p=3789 |
 | UNEP Champions of the Earth 2019 | Ant Forest | https://www.unep.org/championsofearth/laureates/2019/ant-forest |
 | Goldstein, Cialdini & Griskevicius, *J. Consumer Research* 35 (2008) | Guests copy guests | https://ideas.repec.org/a/oup/jconrs/v35y2008i3p472-482.html |
-| Smithsonian (AHLA estimate) | Towel reuse cuts laundry loads ~17% | https://www.smithsonianmag.com/smart-news/reusing-hotel-towels-actually-does-make-difference-180949890/ |
-| Maurer et al., *PLoS ONE* 17(4), 2022 | US$22.97 a coral | https://ideas.repec.org/a/plo/pone00/0267034.html |
+| Smithsonian (AHLA estimate) | Towel and linen reuse cuts laundry loads ~17% on average | https://www.smithsonianmag.com/smart-news/reusing-hotel-towels-actually-does-make-difference-180949890/ |
+| Perry Institute: Reef Rescue Network, get involved | US$25 to grow and plant one coral | https://perryinstitute.org/?p=1965 · https://www.perryinstitute.org/post/give-the-gift-of-healthy-coral-reefs |
 | Cloudbeds | Agency commissions 15% and up | https://www.cloudbeds.com/online-travel-agencies/commissions/ |
-| Perry Institute | Reef Rescue Network's Grand Anse staghorn trees, 2025 | https://www.perryinstitute.org/reef-rescue-network-barbados-grenada-expansion/ |
+| Perry Institute: Barbados and Grenada expansion | The Reef Rescue Network's staghorn trees off Quarantine Point, 2025 | https://www.perryinstitute.org/reef-rescue-network-barbados-grenada-expansion/ |
 | FCDO Commonwealth Scholarships | Grenada Coral Reef Foundation nurseries since 2016 | https://cscuk.fcdo.gov.uk/?p=242352 |
 | Pure Grenada; WIDECAST | Ocean Spirits, a Grenadian turtle charity | https://puregrenada.com/ocean-spirits · https://www.widecast.org/who-we-are/widecast-ccs/grenada |
 | GEF | Lionfish in the Caribbean | https://thegef.org/newsroom/blog/when-life-gives-you-lionfish-innovation-fighting-invasive-species-caribbean |
@@ -547,15 +588,15 @@ For you, not the video: neither the video nor anything on screen says "rubric" o
 
 | # | The form, word for word | Pts | Steps | The words you say | What a top score needs, and where it is |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Identify the selected hospitality brand and their guests' profile. | 15 | 3–4 | "First, **the brand and its guests**." … "Its guests: affluent couples and families…" | **Brand:** IHG, luxury wellness, its purpose in its own words, the Impact Fund and Earth Lab, and La Sagesse's facts (2024, first in the Caribbean, 71 keys, ~US$630, its own water and food). **Guests:** who, where from (54%, on a map), why they come, what they want (93%), how long they stay, and how kids and couples join. "Tidekeeper does it through the reef" ties the brand to the idea at 0:30. |
-| 2 | Identify environmental sustainability issues in hospitality and tourism. | 15 | 5–6 | "Next, **the environmental issues in hospitality and tourism**." … "my focus is **marine conservation**." | Global scale (8% of emissions), the resort-level causes (plastic, laundry wastewater), six pressures mapped to what they do to the reef and the choice that answers each, the coral itself (staghorn −97%, NOAA, with causes), and the business risk (31% of Grenada's economy). |
-| 3 | Describe current issues and trends in the hotel/lodging industry. | 15 | 7–9 | "Now, **the hotel industry's issues and trends**." | Four sourced trends: demand (93%), the effort gap (42%), regulation (EU 2024/825, FTC), participation (EHL 2026), plus staffing (AHLA). Step 9 then answers each one, problem by problem. |
+| 1 | Identify the selected hospitality brand and their guests' profile. | 15 | 3–4 | "First, **the brand and its guests**." … "The guests: affluent couples and families…" | **Brand:** IHG, luxury wellness, its purpose in its own words, the Impact Fund (which pays for the corals) and Earth Lab (workshops), and La Sagesse's facts (2024, first in the Caribbean, 71 keys, ~US$630, its own water and food). **Guests:** who, where from (54%, on a map), why they come, what they want, and how kids and couples join. "Tidekeeper does it through the reef" ties the brand to the idea at 0:30. |
+| 2 | Identify environmental sustainability issues in hospitality and tourism. | 15 | 5–6 | "Next, **environmental issues in tourism**." … "my focus is **marine conservation**." | Global scale (8% of emissions), the resort-level causes (plastic, laundry wastewater, with a hotel-level figure: reuse cuts loads ~17%), six pressures mapped to what they do to the reef and the choice that answers each, the coral itself (staghorn −97% from disease, NOAA, and today's threats), and the business risk (31% of Grenada's economy). |
+| 3 | Describe current issues and trends in the hotel/lodging industry. | 15 | 7–9 | "Now, **industry issues and trends**." | Four sourced trends: demand (93%), the effort gap (42%), regulation (EU 2024/825, FTC), participation (EHL 2026), plus staffing (AHLA, 246 hoteliers). Step 9 then answers each one, problem by problem. |
 | 4 | Describe the proposed experience/engagement concept and its underlying objective (e.g., raise awareness, involve guests, change perception or behavior). | 15 | 2, 11–16 | "The concept's **underlying objective**: close the gap between wanting greener choices and making them…" | The objective in one sentence, with the form's examples on screen (raise awareness, involve every guest, change behaviour), then a full stay done live: check-in, the coral earned by a refill, choices that count themselves, the shared reef, checkout and the monthly photos. |
-| 5 | Describe the impact of the proposed experience/engagement amongst various stakeholders (guests, hotel employees, wider community). | 15 | 17–19 | "Now, **the impact on each stakeholder**." **Guests**… **The hotel**… **Hotel employees**… **The wider community**… | All three of the form's groups by name, plus the hotel and the reef, and measurement: a live dashboard with engagement, impact and perception, and four year-one targets with numbers. |
+| 5 | Describe the impact of the proposed experience/engagement amongst various stakeholders (guests, hotel employees, wider community). | 15 | 17–19 | "Now, **the impact on each stakeholder**." **Guests**… **The hotel**… **Hotel employees**… **The wider community**… | All three of the form's groups by name, plus the hotel and the reef, and measurement: a dashboard with engagement, impact and perception, and four year-one targets with numbers, repeated in large type. |
 | 6 | Research into hospitality sustainability practices and the selected brand clearly demonstrated. | 5 | 10, plus 3–8, 18, 22–23 | "**My research** found hotels that reward green choices with points or trees, and resorts that sell corals or let divers plant them." | Five real programmes placed on a 2×2 (Four Seasons, Six Senses Laamu, Marriott, Accor, and Ant Forest outside hotels). A source on every figure, and 17 sources on the end card. |
-| 7 | Concept demonstrates a creative and innovative approach to guest engagement. | 5 | 20, plus 2, 12–16 | "What's **creative and innovative** isn't the coral. It's every guest earning their own…" | Names what's new precisely, against the prior art on step 10. Shown on screen as technology, delivery and resources, all working in the demo. |
+| 7 | Concept demonstrates a creative and innovative approach to guest engagement. | 5 | 20, plus 2, 12–16 | "What's **creative and innovative** isn't the coral. It's every room earning its own…" | Names what's new precisely, against the prior art on step 10. Shown on screen as technology, delivery and resources, all working in the demo. |
 | 8 | Concept authentically reflects the selected hospitality brand's identity and encourages guest participation. | 5 | 21, plus 3, 13–15 | "It's **true to Six Senses**: reconnect with yourself… others… the world… And **every guest can join**, at any pace." | Maps the brand's own purpose, word for word, to the experience. Participation: one scan, a pace each guest picks, kids through Grow With Six Senses, no phone through the GEM, and social proof (step 15). |
-| 9 | Concept demonstrates thoughtful design of the guest experience delivery and its feasibility. | 5 | 22–23 | "Finally, **delivery and feasibility**." | The owner, the partner (chosen by tender, with named Grenadian precedents), the real printed kit, costs from a per-coral figure up to a full year, who pays, payback, a go or no-go point, and five risks with their answers. |
+| 9 | Concept demonstrates thoughtful design of the guest experience delivery and its feasibility. | 5 | 22–23 | "Finally, **delivery and feasibility**." | The owner, the partner (chosen by tender, with a named Grenadian precedent and a shallow site), the real printed kit, costs from the partner network's own per-coral price up to a full year, who pays, an honest payback ("nearly matches"), a go or no-go test (40% at month 3), and six risks with their answers. The working is in the FAQ. |
 | 10 | Overall impression of the video. | 5 | 1–2, 12–16, 24–25 | (No intro: it's the whole video.) | You on camera with a real prop; what, where and how within 25 seconds; a live demo in one continuous shot; slides that build as you speak; a closing line that returns to Grenada's story; under 5:00. |
 
 **Total: 100 points.** Rows 1–5 are 15 points each; rows 6–10 are 5 each.
@@ -586,7 +627,28 @@ The script was scored by three independent strict judges (content, presentation,
 | --- | --- | --- | --- |
 | v4 | 63 | 18 | ~81 |
 | v5 | 69 | 20 | ~89 |
-| v6 (this one) | see below | see below | see below |
+| v6 | 74 | 21 | ~95 |
+| v7 (this one) | see the PR | see the PR | see the PR |
+
+In round 3 the content judge gave rows 1, 3, 4, 5 and 8 full marks. The presentation judge gave 22/25 on row 10 and the guidelines, and the clarity judge gave 8/10.
+
+What the v6 judges marked down, and the fix in v7:
+
+| They said | v7 |
+| --- | --- |
+| The US$22.97 a coral is a Bahamas nursery's first-year build-out cost, not a cost to grow and plant | US$25, the Reef Rescue Network's own price to grow and plant one coral; every money line recomputed; the payback "nearly matches", never "covers" |
+| "Every guest earns their own" contradicts one coral per room | "Every room earns its own", spoken (steps 10, 20) and on screen (steps 20, 21) |
+| The money slide holds about 210 words for 13 seconds | Headline figures only (about 90 words); each line lights as it's said and dims after; the working moved to the FAQ; the payback is now said aloud |
+| The dashboard is too small, and "live" clashes with the nightly export | The targets repeated in large type in the caption; "live" dropped |
+| The reef screen's "186 of 300 this year" looks like a real result and doesn't match 187 or the 1,700-coral year | "The pilot · 186 of 300 · demo data", and the dashboard shows the same 186 |
+| The email says "planted on the reef" over a nursery photo; the time-lapse label isn't visible | A nursery-tree update ("Mango, month 3"); "Simulated first year" stays on screen the whole step |
+| A few sources don't say exactly what the slide says | NOAA cause, 54% of arrivals, TSA 2018 data, AHLA's 246 hoteliers, Quarantine Point, "~17% on average", lionfish "(proposed)" |
+| Photographing ~850 corals a month isn't realistic | One photo per nursery tree a month, each coral's tag marked |
+| No go/no-go test; no shallow site for the snorkel | Go on at month 3 if 40% of stays join; the tender asks for one shallow site |
+| Hard-to-catch lines (steps 3, 4, 11, 12, 13, 19, 23) | Rewritten in shorter sentences; each name says its job ("the Impact Fund pays for the corals") |
+| Grid headers, the empty cell, the step 9 tag, "Carbon → Grow corals back" | "A shared reward" vs "Your own living thing", "—", "Tidekeeper's answer", "Replant what heat kills" |
+| Kit: a broken image and a blank tablet; the close's statues too dark | Image fixed and a real reef-screen picture; the photo brightened |
+| Time at 145 wpm | Six skips (about 8 seconds): 5:02 becomes 4:53 |
 
 What the v5 judges marked down, and the fix in v6:
 
