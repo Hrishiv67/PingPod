@@ -4,9 +4,10 @@ import { BEATS, beatSecs, SECTIONS, SHOWS, spoken, tourStops, type Beat, type Ca
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
 import { TakeLog, TILL, towelsCounted } from "./take.ts";
-import { studioGuestTill, studioHookGrow, studioPrepare, studioRayNow, studioRayReady, weekTotal, resortNow } from "../lib/store.ts";
+import { studioGuestTill, studioPrepare, studioRayNow, studioRayReady, weekTotal, resortNow } from "../lib/store.ts";
 import { unlocksFor } from "../lib/actions.ts";
 import { PHOTOS } from "../lib/places.ts";
+import { MAP } from "./mapData.ts";
 import { useResort } from "../lib/live.ts";
 import type { ReefShot, TourStop } from "../reef3d/shot.ts";
 import { DEVICES, place, publishScale, studioPerf, transformOf } from "./perf.ts";
@@ -38,7 +39,8 @@ type LobbyApi = {
   clean: (on: boolean) => void;
   lapse: () => void;
   stopLapse: () => void;
-  expectGrow: () => void;
+  /** the lobby gives this stay's coral its moment when it grows (null: none) */
+  watch: (stayId: string | null) => void;
   tour: (stops: TourStop[] | null) => void;
   touch: (on: boolean) => void;
 };
@@ -80,6 +82,8 @@ export function Studio() {
   const frames = useRef<Frames>({ phone: null, laptop: null, tv: null });
   /** the studio guest's coral (its tag), for the reef tour */
   const mineTag = useRef<number | null>(null);
+  /** the studio guest's stay, so the lobby can show their coral growing */
+  const meRef = useRef<string | null>(null);
   const beatRef = useRef(beat);
   beatRef.current = beat;
 
@@ -100,13 +104,19 @@ export function Studio() {
   const apply = useCallback(async (which: keyof Frames | "all" = "all") => {
     const b = beatRef.current;
     const show = SHOWS[b.layout];
+    // a screen the next step shows stays awake while it's out of shot, so it never wakes
+    // (and hitches) on camera; under a full-screen photo the lobby keeps its last shot
+    const next = BEATS[BEATS.indexOf(b) + 1];
+    const wanted = (d: "phone" | "tv") => show[d] || (!!next && SHOWS[next.layout][d]);
     const tvOn = show.tv && b.card?.kind !== "photo";
     const f = frames.current;
-    if (which === "all" || which === "phone") sleep("phone", !show.phone);
+    if (which === "all" || which === "phone") sleep("phone", !wanted("phone"));
     if (which === "all" || which === "tv") {
-      // the phone sits over the lobby's QR code in the corner layout: hide the code there
+      // the phone sits over the lobby's corner in the corner layout: the lobby makes room
       f.tv?.contentDocument?.documentElement?.classList.toggle("is-pip", b.layout === "pip");
-      sleep("tv", !tvOn);
+      sleep("tv", !wanted("tv"));
+      // over the lobby, the guest's own coral gets its moment there as it grows
+      if (show.tv) void frameApi<LobbyApi>(f.tv, "__tk").then((a) => a?.watch(b.layout === "pip" ? meRef.current : null));
       if (tvOn)
         void frameApi<LobbyApi>(f.tv, "__tk").then((a) => {
           a?.shot(b.tv ?? null);
@@ -139,6 +149,7 @@ export function Studio() {
   // ...3 s after the guest's towels are counted on that step, or on T, whichever comes first
   const { state: resort, me } = useResort();
   mineTag.current = resort.stays.find((s) => s.id === me)?.tag ?? null;
+  meRef.current = me;
   const towels = beat.cue?.kind === "till" && towelsCounted(resort.logs, me);
   useEffect(() => {
     if (!towels) return;
@@ -182,13 +193,7 @@ export function Studio() {
   const cue = useCallback(() => {
     const c = beatRef.current.cue;
     if (!c) return;
-    if (c.kind === "hook") {
-      // the lobby keeps its moments to itself in the studio, except the one this cue is for
-      void frameApi<LobbyApi>(frames.current.tv, "__tk").then((a) => {
-        a?.expectGrow();
-        studioHookGrow();
-      });
-    } else if (c.kind === "till") tillOnce();
+    if (c.kind === "till") tillOnce();
     else if (c.kind === "ray") studioRayNow();
     else if (c.kind === "lapse") void frameApi<LobbyApi>(frames.current.tv, "__tk").then((a) => a?.lapse());
   }, [tillOnce]);
@@ -625,7 +630,8 @@ export function Studio() {
 /** where the presenter's camera sits, so it never covers what matters */
 function camSpot(b: Beat) {
   if (b.layout === "phone") return "left";
-  if (b.layout === "card") return b.card?.kind === "photo" ? "right-top" : "right";
+  // the map's top right is open sea; its bottom right is Grenada
+  if (b.layout === "card") return b.card?.kind === "photo" || b.card?.kind === "map" ? "right-top" : "right";
   if (b.layout === "tv") return b.clean ? "right-top" : "off";
   return "off";
 }
@@ -747,8 +753,11 @@ function CardBody({ card, name }: { card: Card; name: string }) {
             ))}
           </ol>
           <p className="stc-by">{name}</p>
+          <p className="stc-for stc-title-for">An app for Six Senses La Sagesse, Grenada</p>
         </div>
       );
+    case "map":
+      return <CaribbeanMap />;
     case "number":
       return (
         <div className="stc-number">
@@ -813,6 +822,43 @@ function CardBody({ card, name }: { card: Card; name: string }) {
   }
 }
 
+/**
+ * Where Grenada is, for someone who has never heard of it: the Caribbean from the US to
+ * South America, Grenada pinned at its south-east corner, and the line its visitors fly.
+ */
+function CaribbeanMap() {
+  const [px, py] = MAP.pin;
+  const [fx, fy] = MAP.from;
+  // the flight bows out over the Atlantic, clear of the islands
+  const arc = `M${fx} ${fy} Q${(fx + px) / 2 + 170} ${(fy + py) / 2 - 190} ${px - 10} ${py - 14}`;
+  return (
+    <div className="stc-map">
+      <svg viewBox="0 0 1920 1080" aria-hidden="true">
+        <path className="stc-map-land" d={MAP.land} />
+        <path className="stc-map-grenada" d={MAP.grenada} />
+        <path className="stc-map-arc" d={arc} pathLength={1} />
+        <circle className="stc-map-ring" cx={px} cy={py} r={18} />
+        <circle className="stc-map-pin" cx={px} cy={py} r={13} />
+        <circle className="stc-map-from" cx={fx} cy={fy} r={10} />
+      </svg>
+      <p className="stc-map-label is-us" style={{ left: fx - 30, top: fy - 112 }}>
+        United States
+      </p>
+      <p className="stc-map-label is-sea" style={{ left: 560, top: 640 }}>
+        Caribbean Sea
+      </p>
+      <p className="stc-map-label is-gren" style={{ right: 1920 - px + 40, top: py - 92 }}>
+        <span>Grenada</span>
+        Six Senses La Sagesse
+      </p>
+      <p className="stc-map-label is-flow" style={{ left: 1290, top: 300 }}>
+        <span>54%</span>
+        of Grenada's visitors come from the US
+      </p>
+    </div>
+  );
+}
+
 /** every fact in the video, as the end card lists it (links are in VIDEO_SCRIPT.md) */
 const SOURCES = [
   "Wikipedia: Hurricane Ivan; Molinere Underwater Sculpture Park",
@@ -824,13 +870,15 @@ const SOURCES = [
   "IW:LEARN: Grenada's coral nursery",
   "Six Senses Laamu: Restore the Reef",
   "Booking.com Sustainable Travel Research 2025",
-  "EU Directive 2024/825; UK DMCC Act 2024",
+  "EU Directive 2024/825",
   "EHL Hospitality Outlook 2026",
   "AHLA, March 2026",
   "Goldstein, Cialdini & Griskevicius 2008",
   "Four Seasons Maldives: coral frame sponsorships",
   "Six Senses Regenerative Impact Fund",
   "NOAA Ocean Service: coral reef economy",
+  "Calle-Triviño et al., PeerJ 2020: staghorn survival",
+  "Map: Natural Earth (public domain)",
   "Photos: Wikimedia Commons: SunCat (CC BY 2.0), Stefan und Bille (CC BY-SA 3.0), Stabbur's Master (CC BY-SA 2.0)",
 ];
 
@@ -857,7 +905,7 @@ function Help({ onClose }: { onClose: () => void }) {
           </li>
           <li>
             <kbd>→</kbd> or a presentation clicker moves to the next step: the screens move and set themselves up. <kbd>←</kbd> goes back. Some steps have a key
-            for something to happen on cue (like <kbd>G</kbd>).
+            for something to happen on cue (like <kbd>T</kbd> for the lionfish at the till).
           </li>
           <li>Click and type on the phone and the laptop as you would on a real one. A dot shows the viewer where you tapped.</li>
           <li>On the two steps that tour the reef, the camera goes from one thing to the next by itself. You can also drag the lobby screen to turn the reef, and click any fish or coral to open its card.</li>

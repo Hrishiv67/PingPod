@@ -346,3 +346,28 @@ html[data-embed="tv"].is-touch .lobby {
   opacity: 0;
   transition: opacity 0.4s ease;
 }
+
+/* the studio's corner layout: the phone stands over the right of the screen, so the clock
+   and the code make way, the feed moves left of it, and a moment sits in the open water */
+.is-pip .lobby-clock {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.is-pip .lobby-join {
+  display: none;
+}
+.is-pip .lobby-foot {
+  padding-right: 27vw;
+}
+.is-pip .lobby-moment {
+  left: 38%;
+}
+/* ...and its feed moves in over the reef, so the foot of the screen gets a deeper shade */
+.is-pip .lobby-shade {
+  background:
+    linear-gradient(180deg, rgba(3, 26, 36, 0.5) 0%, rgba(3, 26, 36, 0) 22%),
+    linear-gradient(0deg, rgba(3, 26, 36, 0.86) 0%, rgba(3, 26, 36, 0.62) 24%, rgba(3, 26, 36, 0) 48%);
+}
+.is-pip .lobby-feed {
+  text-shadow: 0 1px 14px rgba(3, 26, 36, 0.8);
+}

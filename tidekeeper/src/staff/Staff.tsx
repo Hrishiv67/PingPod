@@ -327,7 +327,7 @@ function Impact({ state, now }: { state: State; now: number }) {
           What it takes
         </h2>
         <ul className="staff-plain">
-          <li>A web page. Guests scan the card in their room.</li>
+          <li>The Tidekeeper app. Guests open it from the card in their room.</li>
           <li>Nothing to approve. Every good thing counts itself: a station code, a host's card, housekeeping's round or the till.</li>
           <li>One staghorn fragment per stay that takes part, on a licensed partner's coral trees in La Sagesse bay, paid for by the Regenerative Impact Fund.</li>
           <li>One screen in the lobby.</li>

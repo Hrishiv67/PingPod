@@ -19,12 +19,10 @@ const ReefView = lazy(() => import("../reef3d/ReefView.tsx"));
 const HOLD = 15_000;
 /**
  * In the studio the lobby is a set, not a screen: it holds still and keeps quiet (no
- * drift, no year playing out by itself, no cut to a coral that grew), takes no touches,
- * and does only what the studio asks, when it asks.
+ * drift, no year playing out by itself, no cut to someone else's coral that grew), takes
+ * no touches, and does only what the studio asks, when it asks.
  */
 const studio = embed === "tv";
-/** how long the studio's cue for a coral growing waits for it to arrive */
-const EXPECT_MS = 5_000;
 
 export function Lobby() {
   const { state, loaded: hasReef } = useResort();
@@ -96,8 +94,8 @@ export function Lobby() {
   stopLapse.current = lapse.stop;
   const lapsing = useRef(false);
   lapsing.current = lapse.running;
-  // the studio's cue for a coral growing (the hook): the next one to grow gets its moment
-  const expectGrow = useRef(0);
+  // the studio's guest: while the phone is over the lobby, their coral gets its moment
+  const watching = useRef<string | null>(null);
   useEffect(() => {
     if (studio) return;
     let i = 0;
@@ -162,8 +160,8 @@ export function Lobby() {
       },
       lapse: () => startLapse.current(),
       stopLapse: () => stopLapse.current(),
-      expectGrow: () => {
-        expectGrow.current = performance.now() + EXPECT_MS;
+      watch: (stayId: string | null) => {
+        watching.current = stayId;
       },
       tour: (stops: TourStop[] | null) => tour.current(stops),
       /** let the mouse pick things on the reef (and name what it's over) */
@@ -208,12 +206,9 @@ export function Lobby() {
     seen.current = newest;
     // the first load of the shared reef, a reset, or the year playing out: the feed updates, quietly
     if (!loaded.current || reseeded || lapsing.current) return;
-    // in the studio, only the one it cued
-    if (studio) {
-      if (performance.now() > expectGrow.current) return;
-      expectGrow.current = 0;
-    }
     const { stay, action, log } = latest[0];
+    // in the studio, only the guest on camera
+    if (studio && stay.id !== watching.current) return;
     setMoment({ shot: { kind: "coral", tag: stay.tag }, title: `${stay.coralName} grew`, line: `${did(action.done)} · ${credit(log)}`, id: Date.now() });
   }, [newest]); // eslint-disable-line react-hooks/exhaustive-deps
 

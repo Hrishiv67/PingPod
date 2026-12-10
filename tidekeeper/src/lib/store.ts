@@ -710,21 +710,6 @@ export function studioGuestTill(actionId = "lionfish"): Stay | null {
   return guest && systemReport(guest.id, actionId) ? guest : null;
 }
 
-/**
- * The hook: another guest refills a bottle at the pool right now, so the lobby cuts to
- * their coral. Returns who it was.
- */
-export function studioHookGrow(): Stay | null {
-  fresh();
-  const now = resortNow();
-  const guest = state.stays.find((s) => !s.live && !s.checkedOut && s.coralName && s.id !== me && !state.logs.some((l) => l.stayId === s.id && l.actionId === "refill" && dayKey(l.at) === dayKey(now)));
-  if (!guest) return null;
-  const refill = ACTION_BY_ID.refill;
-  const log: Log = { id: uid(), stayId: guest.id, actionId: refill.id, at: now, status: "grown", growth: refill.growth, station: "POOL", resolvedAt: now };
-  commit({ ...state, logs: [...state.logs, log] });
-  return guest;
-}
-
 /** One believable thing another guest did (the lobby runs this while it is open). */
 export function simulateOne(random: () => number = Math.random): Log | null {
   fresh();

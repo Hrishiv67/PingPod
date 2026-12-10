@@ -150,7 +150,8 @@ test("towels kept wait for housekeeping's round, which counts them with no one a
   const keep = askFor("towels")!;
   assert.equal(keep.status, "going");
   assert.equal(askFor("towels")!.id, keep.id, "asking twice is the same request");
-  const now = resortNow();
+  // timed from the request itself: a clock read after it can be a millisecond on
+  const now = keep.at;
   assert.deepEqual(dueRounds(getSnapshot().state, now + ROUND_MS - 1), []);
   assert.deepEqual(dueRounds(getSnapshot().state, now + ROUND_MS), [keep.id]);
   later(ROUND_MS + 500);

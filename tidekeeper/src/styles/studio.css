@@ -273,6 +273,13 @@
   max-width: 1330px;
 }
 .st-lower[data-layout="laptop"] .st-lower-line { font-size: 32px; }
+/* over the lobby, the caption sits at the top, clear of the lobby's own words and the phone */
+.st-lower[data-layout="pip"] {
+  left: 470px;
+  top: 46px;
+  bottom: auto;
+  max-width: 940px;
+}
 
 @keyframes st-in {
   from { opacity: 0; transform: translateY(24px); }
@@ -939,3 +946,62 @@
   }
   .st-left, .st-right { border: 0; border-top: 1px solid rgb(168 191 220 / 0.14); }
 }
+
+/* ---- the map: where Grenada is, and where its visitors come from */
+.st-card.is-map { padding: 0; align-content: stretch; }
+.stc-map { position: relative; width: 1920px; height: 1080px; }
+.stc-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stc-map-land {
+  fill: rgb(255 255 255 / 0.16);
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  animation: stc-fade 0.9s ease both;
+}
+.stc-map-grenada {
+  fill: var(--coral);
+  stroke: #fff;
+  stroke-width: 2;
+  animation: stc-fade 0.9s ease 0.6s both;
+}
+.stc-map-pin { fill: var(--coral); stroke: #fff; stroke-width: 4; animation: stc-fade 0.6s ease 0.6s both; }
+.stc-map-ring {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stc-ping 1.8s ease-out 1s infinite both;
+}
+@keyframes stc-ping {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(3.2); }
+}
+.stc-map-from { fill: var(--gold); stroke: #fff; stroke-width: 3; animation: stc-fade 0.6s ease 1.4s both; }
+.stc-map-arc {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: stc-draw 1.6s var(--ease-glide) 1.6s forwards;
+}
+@keyframes stc-draw { to { stroke-dashoffset: 0; } }
+.stc-map-label {
+  position: absolute;
+  margin: 0;
+  font: 700 40px/1.15 var(--heavy);
+  white-space: nowrap;
+  animation: stc-rise 0.8s var(--ease-glide) both;
+}
+.stc-map-label span { display: block; }
+.stc-map-label.is-us { animation-delay: 1.4s; }
+.stc-map-label.is-sea { color: rgb(255 255 255 / 0.85); font-style: italic; font-weight: 600; animation-delay: 0.3s; }
+.stc-map-label.is-gren { text-align: right; font-size: 38px; animation-delay: 0.8s; }
+.stc-map-label.is-gren span { color: var(--coral); font: 800 76px/1 var(--heavy); }
+.stc-map-label.is-flow { max-width: 470px; font-size: 42px; white-space: normal; animation-delay: 2.6s; }
+.stc-map-label.is-flow span { color: var(--gold); font: 900 150px/0.95 var(--heavy); letter-spacing: -0.03em; }
+[data-card="map"] .st-scrim { background: rgb(2 12 28 / 0.76); }
+/* the title says who it's for */
+.stc-title-for { animation: stc-rise 0.8s var(--ease-glide) 2.6s both; }

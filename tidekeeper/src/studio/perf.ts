@@ -20,7 +20,7 @@ export const SPOTS: Record<Device, Partial<Record<Layout, Spot>>> = {
   phone: {
     phone: { x: 400, y: 56, s: 1.11 },
     duo: { x: 110, y: 91, s: 1.03 },
-    pip: { x: 1540, y: 196, s: 0.76 },
+    pip: { x: 1458, y: 100, s: 1 },
   },
   laptop: {
     duo: { x: 630, y: 140, s: 0.92 },
