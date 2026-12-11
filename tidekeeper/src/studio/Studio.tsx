@@ -640,7 +640,7 @@ export function Studio() {
             <label>
               <input type="checkbox" checked={cam} onChange={(e) => setCam(e.target.checked)} /> Me on camera
             </label>
-            <label title="Taps the phone for you on steps 12 to 16, in time with your lines">
+            <label title="Taps the phone for you on steps 13 to 17, in time with your lines">
               <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto demo
             </label>
             <button type="button" className="st-btn is-quiet" onClick={() => setSize((v) => Math.max(0.7, +(v - 0.1).toFixed(2)))} aria-label="Smaller script">
@@ -1438,6 +1438,7 @@ const SOURCES = [
   "NOAA: staghorn coral; Coral Reef Watch and ICRI 2025",
   "Grenada Tourism Satellite Account 2024 (2018 data)",
   "Booking.com Sustainable Travel 2025 and 2026",
+  "My survey: 15 travellers, 2026",
   "EU Directive 2024/825; US FTC Green Guides",
   "EHL Hospitality Industry Outlook 2026; AHLA 2026",
   "Four Seasons Maldives; Six Senses Laamu; Marriott; Accor; UNEP",
@@ -1475,7 +1476,7 @@ function Help({ onClose }: { onClose: () => void }) {
             for something to happen on cue (like <kbd>T</kbd> for the lionfish at the till).
           </li>
           <li>
-            <b>Auto demo</b> (on) taps the phone for you on steps 12 to 16, in time with your lines: just talk, and press → when you finish each line. Untick it
+            <b>Auto demo</b> (on) taps the phone for you on steps 13 to 17, in time with your lines: just talk, and press → when you finish each line. Untick it
             to tap the phone yourself.
           </li>
           <li>

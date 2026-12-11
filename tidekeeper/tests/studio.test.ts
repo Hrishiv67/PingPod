@@ -151,8 +151,8 @@ test("the script fits inside five minutes at your recorded pace, with room for p
   const { BEATS, beatSecs } = await import("../src/studio/beats.ts");
   const at = (wpm: number) => BEATS.reduce((t, b) => t + beatSecs(b, wpm), 0);
   // the second take ran at about 175 to 190 words a minute
-  assert.ok(at(175) <= 286, `runs ${at(175).toFixed(1)} s at 175 words a minute`);
-  assert.ok(at(180) <= 280, `runs ${at(180).toFixed(1)} s at 180 words a minute`);
+  assert.ok(at(175) <= 289, `runs ${at(175).toFixed(1)} s at 175 words a minute`);
+  assert.ok(at(180) <= 283, `runs ${at(180).toFixed(1)} s at 180 words a minute`);
   // the words you can skip are really in their lines, and buy back a few seconds
   const skips = BEATS.flatMap((b) => (b.skip ?? []).map((w) => ({ b, w })));
   for (const { b, w } of skips) assert.ok(b.say.includes(w), `${b.id}: "${w}" is in its line`);
@@ -175,7 +175,7 @@ test("the script covers everything the judges look for, from scratch, without na
   const all = said.join(" ");
   const has = (w: string) => assert.ok(all.includes(w), `says "${w}"`);
   // the brand and its guests
-  for (const w of ["luxury", "affluent", "does it through the reef", "impact fund", "earth lab"]) has(w);
+  for (const w of ["luxury", "my own survey of 15 travellers", "eight of nine", "affluent", "does it through the reef", "impact fund", "earth lab"]) has(w);
   // the issues, and the trends
   for (const w of ["8 percent", "marine conservation", "97 percent", "84 percent", "booking sites take", "wellness-minded", "without the homework", "31 percent", "93 percent", "four in ten", "regulators", "short-staffed"]) has(w);
   // research, and the concept
