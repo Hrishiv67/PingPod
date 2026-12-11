@@ -565,6 +565,7 @@ Everything happens on one computer: no phone, no second screen, nothing printed.
 
 ### If something goes wrong
 
+- **The phone goes back to "Dive in" after you've started check-in:** step 11 sets up a fresh guest. On a slow computer that can land a few seconds late, so wait until the phone shows "Dive in" on step 12 before you tap, and if it jumps back, just tap through again (Dive in → What is it? → Next…).
 - **The phone's camera shows nothing:** type the word under the code (POOL, EARTHLAB) and tap Done. It counts the same.
 - **"That one's counted already":** go back to step 11 and press **Redo this step**, or **Start over**.
 - **The ray didn't come back on step 15:** press **R**.
