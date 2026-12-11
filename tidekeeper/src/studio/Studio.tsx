@@ -640,7 +640,7 @@ export function Studio() {
             <label>
               <input type="checkbox" checked={cam} onChange={(e) => setCam(e.target.checked)} /> Me on camera
             </label>
-            <label title="Taps the phone for you on steps 13 to 17, in time with your lines">
+            <label title="Taps the phone for you on steps 13 to 18, in time with your lines">
               <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto demo
             </label>
             <button type="button" className="st-btn is-quiet" onClick={() => setSize((v) => Math.max(0.7, +(v - 0.1).toFixed(2)))} aria-label="Smaller script">
@@ -860,6 +860,8 @@ function timing(say: string, ats: (string | undefined)[], lead = true): Timed[] 
 const at = (t: Timed, extra: Record<string, string | number> = {}) => ({ ["--d" as string]: `${t.d}s`, ["--len" as string]: `${t.len}s`, ...extra });
 
 const SEQ_TONES = ["var(--coral)", "var(--cyan)", "var(--gold)", "var(--lime)"];
+/** the chart's two groups, in this order always: checked for colour blindness against the chart's panel (#0b1f35) */
+const BAR_COLOURS = ["#22a8c4", "#f2558a"];
 
 function Lines({ text }: { text: string | string[] }) {
   return typeof text === "string" ? (
@@ -988,6 +990,54 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
               </div>
             </div>
           ))}
+        </div>
+      );
+    }
+    case "bars": {
+      // each bar grows as you say its word; the title and the key are up from the start
+      const t = timing(say, card.rows.flatMap((r) => r.bars.map((b) => b.at)), false);
+      return (
+        <div className="stc-bars">
+          <p className="stc-bars-lead">{card.lead}</p>
+          <h2 className="stc-bars-title">
+            <Rise text={card.title} />
+          </h2>
+          <ul className="stc-bars-key">
+            {card.groups.map((g, k) => (
+              <li key={g}>
+                <i style={{ background: BAR_COLOURS[k] }} />
+                {g}
+              </li>
+            ))}
+          </ul>
+          <div className="stc-bars-plot">
+            <div className="stc-bars-grid" aria-hidden>
+              {[0, 25, 50, 75, 100].map((x) => (
+                <span key={x} style={{ left: `${x}%` }}>
+                  {x % 50 === 0 && <em>{x}%</em>}
+                </span>
+              ))}
+            </div>
+            {card.rows.map((r, n) => (
+              <div key={r.label} className="stc-bars-row">
+                <p className="stc-bars-label">{r.label}</p>
+                {r.bars.map((b, k) => (
+                  <div
+                    key={k}
+                    className="stc-bar"
+                    role="img"
+                    aria-label={`${card.groups[k]}, ${b.pct}% (${b.count})`}
+                    title={`${card.groups[k]} · ${b.pct}% · ${b.count}`}
+                    style={at(t[n * 2 + k], { ["--w" as string]: `${b.pct}%`, ["--c" as string]: BAR_COLOURS[k] })}
+                  >
+                    <i className="stc-bar-fill" />
+                    <b className="stc-bar-val">{b.pct}%</b>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="stc-source">{card.source}</p>
         </div>
       );
     }
@@ -1476,7 +1526,7 @@ function Help({ onClose }: { onClose: () => void }) {
             for something to happen on cue (like <kbd>T</kbd> for the lionfish at the till).
           </li>
           <li>
-            <b>Auto demo</b> (on) taps the phone for you on steps 13 to 17, in time with your lines: just talk, and press → when you finish each line. Untick it
+            <b>Auto demo</b> (on) taps the phone for you on steps 13 to 18, in time with your lines: just talk, and press → when you finish each line. Untick it
             to tap the phone yourself.
           </li>
           <li>

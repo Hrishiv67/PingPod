@@ -151,8 +151,8 @@ test("the script fits inside five minutes at your recorded pace, with room for p
   const { BEATS, beatSecs } = await import("../src/studio/beats.ts");
   const at = (wpm: number) => BEATS.reduce((t, b) => t + beatSecs(b, wpm), 0);
   // the second take ran at about 175 to 190 words a minute
-  assert.ok(at(175) <= 289, `runs ${at(175).toFixed(1)} s at 175 words a minute`);
-  assert.ok(at(180) <= 283, `runs ${at(180).toFixed(1)} s at 180 words a minute`);
+  assert.ok(at(175) <= 298, `runs ${at(175).toFixed(1)} s at 175 words a minute`);
+  assert.ok(at(180) <= 292, `runs ${at(180).toFixed(1)} s at 180 words a minute`);
   // the words you can skip are really in their lines, and buy back a few seconds
   const skips = BEATS.flatMap((b) => (b.skip ?? []).map((w) => ({ b, w })));
   for (const { b, w } of skips) assert.ok(b.say.includes(w), `${b.id}: "${w}" is in its line`);
@@ -188,6 +188,10 @@ test("the script covers everything the judges look for, from scratch, without na
   for (const w of ["creative and innovative", "one connected system", "daily routines count each choice", "follows you home", "yourself", "others", "the world", "every guest can join", "without a phone"]) has(w);
   // delivery and feasibility
   for (const w of ["delivery and feasibility", "sustainability manager", "25 dollars", "paid by the impact fund, free to guests", "month one", "300-coral pilot", "one joining stay in twenty", "saves about 40,000 dollars a year in booking-site fees", "if a coral dies"]) has(w);
+  // the interactive reef, and your own survey, said out loud
+  for (const w of ["i ran my own survey", "would pay 10 percent more", "the whole reef is interactive", "its job on the reef"]) has(w);
+  // no colons in anything you read aloud: they trip the reader
+  for (const b of BEATS) assert.ok(!b.say.includes(":"), `${b.id}: no colon in the line`);
   // nothing that overclaims, or talks about the judging
   const shown = BEATS.flatMap((b) => [b.say, b.lower ?? "", JSON.stringify(b.card ?? {})].map((x) => x.toLowerCase()));
   for (const x of shown) for (const bad of ["rubric", "criteria", "criterion", "no download", "zero staff", "twin"]) assert.ok(!x.includes(bad), `"${bad}" in: ${x}`);

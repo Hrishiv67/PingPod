@@ -344,7 +344,8 @@
 .st-card.is-system,
 .st-card.is-statement,
 .st-card.is-kit,
-.st-card.is-strips {
+.st-card.is-strips,
+.st-card.is-bars {
   padding: 140px 320px 80px 120px;
 }
 .st-card .is-accent { color: var(--gold); }
@@ -517,7 +518,8 @@
 .stc-steps {
   display: grid;
   gap: 14px;
-  max-width: 1380px;
+  width: fit-content;
+  max-width: 1240px;
   margin: 44px 0 0;
   padding: 0;
   list-style: none;
@@ -678,6 +680,91 @@
 .stc-fact-line { font: 700 48px/1.15 var(--heavy); text-wrap: balance; }
 .stc-fact-more { margin-top: 12px !important; font: 600 32px/1.3 var(--heavy); }
 .stc-fact .stc-source { margin-top: 12px !important; }
+
+/* a bar chart on its own dark panel: a bar per group, out of 100%, each growing as you
+   say it. Thin marks square at the baseline, the value at the tip, hairline grid. */
+.stc-bars {
+  padding: 44px 56px 36px;
+  border-radius: 28px;
+  background: #0b1f35;
+  text-shadow: none;
+}
+.stc-bars-lead { color: var(--cyan); font: 800 30px/1.2 var(--heavy); }
+.stc-bars-title {
+  margin-top: 6px !important;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 84px;
+  line-height: 1.02;
+}
+.stc-bars-key {
+  display: flex;
+  gap: 44px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 700 30px/1.2 var(--heavy);
+}
+.stc-bars-key li { display: flex; align-items: center; gap: 14px; }
+.stc-bars-key i { width: 30px; height: 30px; border-radius: 6px; }
+/* the bars run across the plot; the value needs room past 100% */
+.stc-bars-plot {
+  --track: calc(100% - 150px);
+  position: relative;
+  display: grid;
+  gap: 34px;
+  margin-top: 30px;
+  padding-bottom: 46px;
+}
+.stc-bars-grid { position: absolute; inset: 0 auto 0 0; width: var(--track); pointer-events: none; }
+.stc-bars-grid span {
+  position: absolute;
+  top: 0;
+  bottom: 40px;
+  width: 1px;
+  background: rgb(255 255 255 / 0.16);
+}
+.stc-bars-grid em {
+  position: absolute;
+  bottom: -40px;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--ink-2);
+  font: 600 24px/1 var(--heavy);
+  font-style: normal;
+}
+.stc-bars-row { position: relative; display: grid; gap: 12px; }
+/* the question sits on the panel's own colour, so the grid passes behind it */
+.stc-bars-label {
+  position: relative;
+  width: fit-content;
+  padding-right: 16px;
+  background: #0b1f35;
+  font: 700 38px/1.2 var(--heavy);
+}
+.stc-bar { position: relative; height: 44px; width: var(--track); }
+.stc-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: 0 6px 6px 0;
+  background: var(--c);
+  animation: stc-grow 1s var(--ease-glide) var(--d, 0s) both;
+}
+.stc-bar-val {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--w) + 18px);
+  transform: translateY(-50%);
+  color: var(--ink);
+  font: 900 46px/1 var(--heavy);
+  font-variant-numeric: tabular-nums;
+  animation: stc-fade 0.4s ease calc(var(--d, 0s) + 0.7s) both;
+}
+@keyframes stc-grow {
+  from { width: 0; }
+}
+.stc-bars .stc-source { margin-top: 6px !important; }
 
 /* a table: the rows you say light up */
 .stc-table { display: grid; gap: 10px; }

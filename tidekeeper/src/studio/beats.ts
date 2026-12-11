@@ -44,6 +44,13 @@ export interface Fact {
   at?: string;
 }
 
+/** a bar: the share who said yes (0 to 100), how many of how many, and the word it grows on */
+export interface Bar {
+  pct: number;
+  count: string;
+  at: string;
+}
+
 export type Card =
   /** you, big, beside the words: the tagline rises on `at`, the QR code on `qr` */
   | { kind: "me"; title?: string; tagline: string; at: string; caption?: string; photo?: SlidePhoto; credit?: string; qr?: string }
@@ -63,6 +70,18 @@ export type Card =
     }
   /** big figures, one under another, each with its source */
   | { kind: "facts"; items: Fact[] }
+  /**
+   * a bar chart: one row per question, a bar for each group of people, out of 100%. Each
+   * bar grows as you say its word; the groups are named in the legend, colours fixed.
+   */
+  | {
+      kind: "bars";
+      title: string;
+      lead: string;
+      groups: [string, string];
+      rows: { label: string; bars: [Bar, Bar] }[];
+      source: string;
+    }
   /** a table: the rows you say light up */
   | { kind: "table"; head: [string, string, string]; rows: { cells: [string, string, string]; at?: string; glow?: boolean }[]; foot?: Item; source?: string }
   /** a problem, and its answer */
@@ -95,7 +114,7 @@ export type Setup = "prepare" | "ray" | "lapse";
 export type Cue = "lapse" | "ray" | "till";
 
 /** A tour of the reef screen: the camera goes from one thing to the next and opens its card. */
-export type Tour = "bay" | "life";
+export type Tour = "bay" | "life" | "meet";
 
 export interface Beat {
   id: string;
@@ -167,6 +186,8 @@ export function tourStops(t: Tour, mine: number | null): TourStop[] {
   const coral = (ms: number, card: boolean): TourStop[] =>
     mine === null ? [] : [{ info: card ? { id: "staghorn", tag: mine } : undefined, shot: { kind: "coral", tag: mine }, ms }];
   if (t === "bay") return [{ shot: shot("above"), ms: 4200 }, { info: { id: "tree" }, shot: shot("nursery"), ms: 3800 }, ...coral(6000, true)];
+  // meet the reef: a card on each creature in turn, as if a guest tapped it
+  if (t === "meet") return LIFE.map((step): TourStop => ({ info: { id: step, swimmer: step }, shot: { kind: "follow", step }, ms: 2000 }));
   return [...coral(2400, false), ...LIFE.map((step, n): TourStop => ({ info: { id: step, swimmer: step }, shot: { kind: "follow", step }, ms: n === 0 ? 3600 : 3200 }))];
 }
 
@@ -242,23 +263,39 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "The guests: **affluent**, wellness-minded couples and families, mostly American, here for nature, the spa and the reef. They want their trip to do **good**, without the homework.",
+    say: "The guests are **affluent**, wellness-minded couples and families, mostly American, here for nature, the spa and the reef. They want their trip to do **good**, without the homework.",
   },
   {
     id: "survey",
     section: 2,
     layout: "card",
     card: {
-      kind: "facts",
-      items: [
-        { value: 67, suffix: "%", line: "say sustainability influences where they book", source: "My survey: 10 of 15 travellers, 2026 (a small sample)", at: "two in three" },
-        { big: "8 of 9", line: "who travel for nature or wellness say the same: the guests Six Senses serves", source: "My survey: those who chose nature or wellness", at: "eight of nine" },
-        { value: 80, suffix: "%", line: "prefer nature, wellness or culture to dining", source: "My survey: 12 of 15 · also, 8 of 15 would pay 10% more", at: "wellness travellers" },
+      kind: "bars",
+      lead: "My own survey · 15 travellers · 2026",
+      title: "The guests Six Senses serves care **most**",
+      groups: ["All 15 travellers", "The 9 who travel for nature or wellness"],
+      rows: [
+        {
+          label: "Sustainability shapes where they book",
+          bars: [
+            { pct: 67, count: "10 of 15", at: "Two in three" },
+            { pct: 89, count: "8 of 9", at: "eight of nine" },
+          ],
+        },
+        {
+          label: "Would pay 10% more for a greener stay",
+          bars: [
+            { pct: 53, count: "8 of 15", at: "would pay" },
+            { pct: 89, count: "8 of 9", at: "would pay" },
+          ],
+        },
       ],
+      source: "My survey, run in 2026 · 15 responses, a small sample · yes answers: 10 of 15 and 8 of 9; 8 of 15 and 8 of 9",
     },
     clean: true,
     tv: cruise,
-    say: "My own survey of 15 travellers agrees: two in three say sustainability shapes where they book, and so do **eight of nine** nature and wellness travellers.",
+    hold: 12,
+    say: "I ran **my own survey of 15 travellers**. Two in three say sustainability shapes where they book. For nature and wellness travellers, it's **eight of nine**, and all eight would pay 10 percent more.",
   },
 
   // 3. The problem ------------------------------------------------------------------------
@@ -299,13 +336,13 @@ export const BEATS: Beat[] = [
           source: "NOAA Fisheries",
           at: "NOAA",
         },
-        { value: 84, suffix: "%", line: "of the world's reef area hit by bleaching heat, 2023 to 2025", source: "NOAA Coral Reef Watch; ICRI, 2025", at: "since 2023" },
+        { value: 84, suffix: "%", line: "of the world's reef area hit by bleaching heat, 2023 to 2025", source: "NOAA Coral Reef Watch; ICRI, 2025", at: "bleaching" },
         { value: 31, suffix: "%", line: "of Grenada's economy is tourism", source: "Grenada Tourism Satellite Account 2024 (2018 data)", at: "Tourism is" },
       ],
     },
     clean: true,
     tv: cruise,
-    say: "NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent**, and since 2023, bleaching has hit **84 percent** of the world's reefs. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
+    say: "NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent**, and bleaching has hit **84 percent** of the world's reefs. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
     skip: ["the coral Tidekeeper grows,"],
   },
 
@@ -341,7 +378,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "EHL's 2026 Outlook: guests want to **take part**, and hotels aim to leave places **better**. Yet over half of US hoteliers say they're **short-staffed**, and booking sites take 15 to 25 percent.",
+    say: "EHL's 2026 Outlook says guests want to **take part**. Yet over half of US hoteliers say they're **short-staffed**, and booking sites take 15 to 25 percent.",
   },
   {
     id: "why",
@@ -360,7 +397,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "Tidekeeper answers each one: choices take **seconds**, get **counted** without forms, need no new staff, and end in **real coral**.",
+    say: "Tidekeeper answers each one. Choices take **seconds**, get **counted** without forms, need no new staff, and end in **real coral**.",
   },
 
   // 5. What hotels do today -----------------------------------------------------------------
@@ -415,7 +452,7 @@ export const BEATS: Beat[] = [
     clean: true,
     tv: cruise,
     setup: "prepare",
-    say: "The concept's underlying objective: close the gap between wanting greener choices and **making** them. It raises **awareness**, involves every guest, and changes perception and **behaviour**.",
+    say: "The concept's underlying objective? Close the gap between wanting greener choices and **making** them. It raises **awareness**, involves every guest, and changes perception and **behaviour**.",
     todo: "Arriving here starts a fresh guest on the phone, ready for check-in.",
   },
 
@@ -438,7 +475,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "Easiest first: a refill keeps plastic off day trips · counts once a day",
-    say: "My first green choice: I refill my bottle at the pool and scan the code there. That scan counts it, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
+    say: "My first green choice is a refill. I fill my bottle at the pool and scan the code there. That scan counts it, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
     todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
   {
@@ -463,6 +500,18 @@ export const BEATS: Beat[] = [
     say: "At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on this shared reef and bring sea life back. It's shared because **guests copy guests**.",
     todo: "Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the eagle ray comes back on both screens. Press R only if it hasn't.",
     cue: { kind: "ray", label: "Bring the ray back now", key: "r" },
+  },
+  {
+    id: "explore",
+    section: 7,
+    layout: "tv",
+    tv: null,
+    clean: true,
+    tour: "meet",
+    hold: 8,
+    lower: "Tap anything on the reef, in the app or on the Earth Lab's screen, and it says what it is and its job",
+    say: "And the whole reef is **interactive**. Tap any fish, the turtle or the ray, and it tells you its **job** on the reef.",
+    todo: "Nothing to press: the reef screen meets each one in turn. You can click any fish yourself too.",
   },
   {
     id: "after",
@@ -518,7 +567,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "**Hotel employees** get lighter rounds, thanks by name, and reef training. **The wider community**: a Grenadian reef nursery earns about **42,000 dollars** a year, local fishers sell the lionfish, and island schools get free reef lessons. And the reef gets about **1,200 surviving corals** a year.",
+    say: "**Hotel employees** get lighter rounds, thanks by name, and reef training. In **the wider community**, a Grenadian reef nursery earns about **42,000 dollars** a year, local fishers sell the lionfish, and island schools get free reef lessons. And the reef gets about **1,200 surviving corals** a year.",
   },
   {
     id: "targets",
@@ -527,7 +576,7 @@ export const BEATS: Beat[] = [
     laptop: "impact",
     hold: 10,
     lower: "Year-one targets: 50% of stays join · 70% of corals alive · perception +1 · 1 in 20 rebook direct · demo data",
-    say: "A dashboard tracks **engagement**, **impact** and guest **perception**. Year-one targets: half of stays join, seven in ten corals survive, and **one in twenty** rebook direct.",
+    say: "A dashboard tracks **engagement**, **impact** and guest **perception**. Year-one targets are half of stays joining, seven in ten corals surviving, and **one in twenty** rebooking direct.",
   },
 
   // 9. Why it's new ---------------------------------------------------------------------------------
@@ -545,7 +594,7 @@ export const BEATS: Beat[] = [
           at: "every room",
           nodes: [
             { icon: "card", name: "Room card", line: "One scan, no login" },
-            { icon: "phone", name: "The app", line: "Choices, and the coral in 3D" },
+            { icon: "phone", name: "The app", line: "Choices, and a 3D reef to explore" },
           ],
         },
         {
@@ -575,7 +624,7 @@ export const BEATS: Beat[] = [
     clean: true,
     tv: cruise,
     hold: 12,
-    say: "What's **creative and innovative** isn't the coral. It's one **connected system**: every room earns its own, the resort's daily routines count each choice, and it follows you home.",
+    say: "What's **creative and innovative** isn't the coral. It's one **connected system**. Every room earns its own, the resort's daily routines count each choice, and it follows you home.",
   },
 
   // 10. Why it's Six Senses -------------------------------------------------------------------------
@@ -605,7 +654,8 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "It's true to Six Senses: reconnect with **yourself** through time in nature, with **others** through a reef you grow together, with **the world** through a real coral. Every guest can join, kids too, even without a phone.",
+    say: "It's true to Six Senses, reconnecting you with **yourself** through nature, with **others** through a reef you grow together, and with **the world** through a real coral. Every guest can join, kids too, even without a phone.",
+    skip: ["kids too,"],
   },
 
   // 11. How it runs --------------------------------------------------------------------------------
@@ -757,6 +807,8 @@ export function cardCues(c: Card | undefined): string[] {
   if (!c) return [];
   const of = (xs: { at?: string }[]) => xs.flatMap((x) => (x.at ? [x.at] : []));
   switch (c.kind) {
+    case "bars":
+      return c.rows.flatMap((r) => r.bars.map((b) => b.at));
     case "me":
       return [c.at, ...(c.qr ? [c.qr] : [])];
     case "title":
