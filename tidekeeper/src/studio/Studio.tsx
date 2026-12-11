@@ -1031,7 +1031,9 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
                     style={at(t[n * 2 + k], { ["--w" as string]: `${b.pct}%`, ["--c" as string]: BAR_COLOURS[k] })}
                   >
                     <i className="stc-bar-fill" />
-                    <b className="stc-bar-val">{b.pct}%</b>
+                    <b className="stc-bar-val">
+                      {b.pct}%<small>{b.count}</small>
+                    </b>
                   </div>
                 ))}
               </div>

@@ -694,7 +694,7 @@
   margin-top: 6px !important;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 84px;
+  font-size: 76px;
   line-height: 1.02;
 }
 .stc-bars-key {
@@ -712,8 +712,8 @@
   --track: calc(100% - 150px);
   position: relative;
   display: grid;
-  gap: 34px;
-  margin-top: 30px;
+  gap: 26px;
+  margin-top: 24px;
   padding-bottom: 46px;
 }
 .stc-bars-grid { position: absolute; inset: 0 auto 0 0; width: var(--track); pointer-events: none; }
@@ -756,6 +756,7 @@
   top: 50%;
   left: calc(var(--w) + 18px);
   transform: translateY(-50%);
+  white-space: nowrap;
   color: var(--ink);
   font: 900 46px/1 var(--heavy);
   font-variant-numeric: tabular-nums;
@@ -763,6 +764,12 @@
 }
 @keyframes stc-grow {
   from { width: 0; }
+}
+/* the count beside the share: with 15 people, the people matter more than the percent */
+.stc-bar-val small {
+  margin-left: 14px;
+  color: var(--ink-2);
+  font: 700 28px/1 var(--heavy);
 }
 .stc-bars .stc-source { margin-top: 6px !important; }
 
