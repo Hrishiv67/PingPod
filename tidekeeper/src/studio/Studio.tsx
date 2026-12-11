@@ -843,8 +843,10 @@ function CountUp({ value, prefix = "", suffix = "", delay = 0 }: { value: number
  * apart if several share one. `len` is how long it stays lit: until the next word arrives.
  */
 type Timed = { d: number; len: number };
-function timing(say: string, ats: (string | undefined)[]): Timed[] {
+function timing(say: string, ats: (string | undefined)[], lead = true): Timed[] {
   const raw = ats.map((at, n) => (at ? (saidAt(say, at, WPM) ?? 0.3 + n * 0.3) + 0.15 : 0.3 + n * 0.3));
+  // the first line is up at once, so a slide is never empty while you say its intro
+  if (lead && raw.length) raw[0] = Math.min(raw[0], 0.4);
   const d: number[] = [];
   raw.forEach((r, n) => d.push(n === 0 ? r : Math.max(r, d[n - 1] + 0.28)));
   return d.map((x, n) => {
@@ -876,7 +878,9 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
   const say = spoken(beat.say, name);
   switch (card.kind) {
     case "me": {
-      const [tag, qr] = timing(say, [card.at, card.qr]);
+      // each on its own word: the code is up long before "Do good"
+      const [tag] = timing(say, [card.at], false);
+      const [qr] = timing(say, [card.qr], false);
       return (
         <div className={`stc-me${card.photo ? " has-photo" : ""}`}>
           {card.photo && (
@@ -914,6 +918,11 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
               </li>
             ))}
           </ol>
+          {card.qr && (
+            <div className="stc-title-qr">
+              <LiveQr style={{ ["--d" as string]: "1.2s" }} caption={card.qr} />
+            </div>
+          )}
         </div>
       );
     }
@@ -1433,7 +1442,7 @@ const SOURCES = [
   "Goldstein, Cialdini & Griskevicius, J. Consumer Research 2008",
   "AHLA, via Smithsonian: towel reuse",
   "Perry Institute: Reef Rescue Network, Grenada 2025; 'Adopt a Coral', US$25 (a benchmark)",
-  "Ocean Spirits, Grenada; GEF: lionfish in the Caribbean",
+  "GEF: lionfish in the Caribbean",
   "Cloudbeds: online travel agency commissions",
   "Map: Natural Earth. Photos: Wikimedia Commons (SunCat, CC BY 2.0; Stefan und Bille, CC BY-SA 3.0; Stabbur's Master, CC BY-SA 2.0); NOAA",
 ];

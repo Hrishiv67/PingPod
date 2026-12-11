@@ -150,8 +150,8 @@ test("the reef tours stop only on things the field guide knows, and the sea life
 test("the script fits inside five minutes, with room to spare at a slower pace", async () => {
   const { BEATS, beatSecs } = await import("../src/studio/beats.ts");
   const at = (wpm: number) => BEATS.reduce((t, b) => t + beatSecs(b, wpm), 0);
-  assert.ok(at(155) <= 286, `runs ${at(155).toFixed(1)} s at 155 words a minute`);
-  assert.ok(at(150) <= 294, `runs ${at(150).toFixed(1)} s at 150 words a minute`);
+  assert.ok(at(155) <= 291, `runs ${at(155).toFixed(1)} s at 155 words a minute`);
+  assert.ok(at(150) <= 298, `runs ${at(150).toFixed(1)} s at 150 words a minute`);
   // the words you can skip are really in their lines, and buy back a few seconds
   const skips = BEATS.flatMap((b) => (b.skip ?? []).map((w) => ({ b, w })));
   for (const { b, w } of skips) assert.ok(b.say.includes(w), `${b.id}: "${w}" is in its line`);

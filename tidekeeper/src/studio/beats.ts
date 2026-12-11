@@ -48,7 +48,7 @@ export type Card =
   /** you, big, beside the words: the tagline rises on `at`, the QR code on `qr` */
   | { kind: "me"; title?: string; tagline: string; at: string; caption?: string; photo?: SlidePhoto; credit?: string; qr?: string }
   /** the name, and how it works in four steps */
-  | { kind: "title"; steps: Item[] }
+  | { kind: "title"; steps: Item[]; /** a code to the live app, with this line */ qr?: string }
   /** labelled lines, with a photograph or the map beside them, or three columns */
   | {
       kind: "panel";
@@ -195,10 +195,12 @@ export const BEATS: Beat[] = [
         { text: "Every choice after grows it in 3D", at: "every choice after" },
         { text: "Divers plant the real one on the reef", at: "Later" },
       ],
+      qr: "Try it as you watch",
     },
     clean: true,
     tv: cruise,
     say: "Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral in an underwater nursery. Every choice after grows it in 3D. Later, divers **plant** it on the reef.",
+    skip: ["in an underwater nursery"],
   },
 
   // 2. The brand and its guests -------------------------------------------------------
@@ -232,15 +234,16 @@ export const BEATS: Beat[] = [
       rows: [
         { head: "Who", text: "Affluent couples and families · about 5 nights (est.)", at: "affluent" },
         { head: "From", text: "Mostly the US: 54% of Grenada's visitor arrivals", at: "mostly American" },
-        { head: "Here for", text: "Nature, wellness and the reef", at: "here for" },
-        { head: "They want", text: "To know their trip did good (93% want greener travel, Booking.com 2025)", at: "They want" },
+        { head: "Spend", text: "From about US$630 a night", at: "paying from" },
+        { head: "Here for", text: "Nature, wellness and the reef", at: "for nature" },
+        { head: "They want", text: "A trip that does good, with no homework (93% want greener travel, Booking.com 2025)", at: "They want" },
         { head: "How they join", text: "Kids through Grow With Six Senses (The Nest); couples snorkel the nursery", at: "They want" },
       ],
       source: "Sources: Grenada Tourism Authority, via Travel Weekly 2026; Booking.com 2025; Six Senses La Sagesse",
     },
     clean: true,
     tv: cruise,
-    say: "The guests: **affluent** couples and families, mostly American, here for nature and wellness. They want to know their trip did **good**.",
+    say: "The guests: **affluent** couples and families, mostly American, paying from 630 dollars a night for nature and wellness. They want their trip to do **good**.",
   },
 
   // 3. The problem ------------------------------------------------------------------------
@@ -252,20 +255,19 @@ export const BEATS: Beat[] = [
       kind: "table",
       head: ["Pressure", "What it does to the reef", "Tidekeeper's answer"],
       rows: [
-        { cells: ["Carbon", "Hotter seas, bleaching", "Grow back what's lost"], at: "8 percent", glow: true },
+        { cells: ["Carbon", "Hotter seas, bleaching", "Replant what heat kills"], at: "8 percent", glow: true },
         { cells: ["Plastic", "Debris", "Refill your bottle"], at: "plastic", glow: true },
         { cells: ["Laundry", "Wastewater, energy", "Keep your towels (cuts loads ~17%)"], at: "laundry", glow: true },
-        { cells: ["Sunscreen", "Chemical stress", "Mineral sunscreen"], at: "On an island" },
-        { cells: ["Lionfish", "Eat young reef fish", "Order the lionfish"], at: "On an island" },
-        { cells: ["Mangrove loss", "Silt, lost fish nurseries", "Plant mangroves"], at: "On an island" },
+        { cells: ["Sunscreen", "Chemical stress", "Mineral sunscreen"], at: "The reef takes" },
+        { cells: ["Lionfish", "Eat young reef fish", "Order the lionfish"], at: "The reef takes" },
+        { cells: ["Mangrove loss", "Silt, lost fish nurseries", "Plant mangroves"], at: "The reef takes" },
       ],
       foot: { text: "My focus: **marine conservation**", at: "my focus" },
       source: "Tourism's 8% of emissions: Lenzen et al., Nature Climate Change 2018 · laundry: AHLA average for towel and linen reuse, via Smithsonian",
     },
     clean: true,
     tv: cruise,
-    say: "Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions, and resorts add plastic and laundry wastewater. On an island, the reef takes the hit, so my focus is **marine conservation**.",
-    skip: ["On an island,"],
+    say: "Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions, and resorts add plastic and laundry wastewater. The reef takes the hit, so my focus is **marine conservation**.",
   },
   {
     id: "lost",
@@ -332,14 +334,14 @@ export const BEATS: Beat[] = [
       head: ["The problem", "Tidekeeper's answer"],
       rows: [
         { a: "Too much effort", b: "One scan, or nothing at all", at: "take seconds" },
-        { a: "Claims hard to trust", b: "Every choice checked", at: "get checked" },
+        { a: "Claims hard to trust", b: "Every choice counted where it happens", at: "get counted" },
         { a: "Short-staffed", b: "No new staff", at: "need no" },
         { a: "Nothing to take part in", b: "A real coral", at: "end in" },
       ],
     },
     clean: true,
     tv: cruise,
-    say: "Tidekeeper answers each one: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.",
+    say: "Tidekeeper answers each one: choices take **seconds**, get **counted** without forms, need no new staff, and end in **real coral**.",
   },
 
   // 5. What hotels do today -----------------------------------------------------------------
@@ -417,7 +419,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "Easiest first: a refill keeps plastic off day trips · counts once a day",
-    say: "My first green choice: I refill my bottle at the pool and scan the code there. That's the check, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
+    say: "My first green choice: I refill my bottle at the pool and scan the code there. That scan counts it, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
     todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
   {
@@ -426,7 +428,7 @@ export const BEATS: Beat[] = [
     layout: "pip",
     tv: null,
     hold: 12,
-    lower: "Checked by: a scan where it happens · housekeeping's round · the bill · a host's card",
+    lower: "Counted by: a scan where it happens · housekeeping's round · the bill · a host's card",
     say: "Some choices **count themselves**. I keep my towels, and housekeeping taps once on their usual round. And when any guest orders lionfish, a reef pest, the bill counts it.",
     todo: "Phone: Keep your towels → Keep them. A few seconds later the round reaches the room: Mango grows, and the reef screen shows Housekeeping. The lionfish lands on the bill 3 seconds after that, or press T on “the bill counts it”.",
     cue: { kind: "till", label: "Another guest's lionfish on the bill", key: "t" },
@@ -463,9 +465,8 @@ export const BEATS: Beat[] = [
     setup: "lapse",
     hold: 12,
     overlay: "email",
-    tag: "Simulated: the pilot's 300 corals, planted over a year",
-    lower: "Guests: a reef receipt · The hotel: green claims it can prove",
-    say: "Now, the impact on each stakeholder. **Guests** get a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that bring guests back.",
+    lower: "Guests: a reef receipt · The hotel: green claims backed by real counts",
+    say: "Now, the impact on each stakeholder. **Guests** get a coral to follow from home. **The hotel** gets green claims backed by real counts, and monthly photos that bring guests back.",
     todo: "The year plays by itself, about 11 seconds. Press L to play it again.",
     cue: { kind: "lapse", label: "Play the year again", key: "l" },
   },
@@ -478,16 +479,15 @@ export const BEATS: Beat[] = [
       photo: "market",
       photoLine: "St George's market, Grenada",
       rows: [
-        { head: "Hotel employees", text: ["Fewer towels to change: reuse cuts laundry loads ~17% (AHLA)", "Thanked by name on the reef screen, if they opt in"], at: "Hotel employees" },
-        { head: "The wider community", text: ["Reef partner paid about US$25 a coral", "Lionfish bought from local fishers", "Guests sent to Grenadian makers and Ocean Spirits' turtle watch"], at: "The wider community" },
-        { head: "The reef", text: ["Pilot: 300 corals planted, about 210 alive after a year (70% target)"], at: "turtle charity" },
+        { head: "Hotel employees", text: ["Lighter rounds: fewer towels to change, no hours cut (reuse cuts laundry loads ~17%, AHLA)", "Thanked by name on the reef screen, if they opt in"], at: "Hotel employees" },
+        { head: "The wider community", text: ["About US$42,000 a year to a Grenadian reef nursery (US$25 a coral)", "Lionfish bought from local fishers (proposed)"], at: "The wider community" },
+        { head: "The reef: year one, at target (est.)", text: ["About 1,700 corals grown; about 1,200 alive a year after planting (70%)", "About 3,400 towel changes skipped (2 a joining stay)"], at: "And the reef" },
       ],
-      source: "Sources: AHLA, via Smithsonian; Perry Institute (Reef Rescue Network); Ocean Spirits",
+      source: "Sources: AHLA, via Smithsonian; Perry Institute (Reef Rescue Network) · estimates: about 3,370 stays a year, half of them join",
     },
     clean: true,
     tv: cruise,
-    say: "**Hotel employees** get fewer towels to change, and thanks by name. **The wider community**: our reef partner is paid per coral, local fishers sell the lionfish, and guests visit local makers and a turtle charity.",
-    skip: ["and a turtle charity"],
+    say: "**Hotel employees** get lighter rounds, and thanks by name. **The wider community**: a Grenadian reef nursery earns about **42,000 dollars** a year, and local fishers sell the lionfish. And the reef gets about **1,200 surviving corals** a year.",
   },
   {
     id: "targets",
@@ -588,16 +588,17 @@ export const BEATS: Beat[] = [
         { head: "Owner", text: "The Sustainability Manager", at: "Sustainability Manager" },
         {
           head: "Reef partner",
-          text: "Licensed, chosen by tender from Grenada's coral nurseries (e.g. the Reef Rescue Network's staghorn trees off Quarantine Point, 2025); the tender asks for a shallow site in La Sagesse Bay, to snorkel",
+          text: "Licensed, chosen by tender from Grenada's coral nurseries (e.g. the Reef Rescue Network, Quarantine Point, 2025)",
           at: "licensed reef partner",
         },
         { head: "Housekeeping, restaurant, hosts", text: "One tap, or none", at: "grows" },
+        { head: "Timeline", text: ["Month 1: tender the partner, print the cards", "Months 2 and 3: the 300-coral pilot", "Month 3: go on if 40% of stays join, then every room"], at: "Then a two-month" },
       ],
-      at: "plants each",
+      at: "Then a two-month",
     },
     clean: true,
     tv: cruise,
-    say: "Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows, photographs and plants each coral.",
+    say: "Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows, photographs and plants each coral. Then a two-month **300-coral pilot**.",
   },
   {
     id: "money",
@@ -610,8 +611,8 @@ export const BEATS: Beat[] = [
           head: "The money (estimates)",
           rows: [
             { big: "US$25", head: "Per coral", text: "To grow and plant one · paid by the Impact Fund, free to guests", at: "Each coral" },
-            { big: "300", head: "The pilot", text: "Corals, about US$7,500 · at month 3, go on if 40% of stays join", at: "300-coral pilot" },
-            { big: "US$42,000", head: "Year one", text: "About 1,700 corals, one per room that joins · the Fund holds ≥ US$53,000", at: "If one joining" },
+            { big: "300", head: "The pilot", text: "Corals, about US$7,500, about 14% of the Fund · at month 3, go on if 40% of stays join", at: "free to guests" },
+            { big: "US$42,000", head: "Year one", text: "About 1,700 corals, one per room that joins · ~80% of the Fund (≥ US$53,000); saved fees top it up", at: "A full year" },
             { big: "US$40,000", head: "Saved a year", text: "In booking-site fees, if 1 in 20 joining stays books direct (beyond the usual rate)", at: "the hotel saves" },
             { big: "US$2,500", head: "The hotel's own cost", text: "Reef screen, print and hosting", at: "booking-site fees" },
           ],
@@ -634,7 +635,7 @@ export const BEATS: Beat[] = [
     clean: true,
     tv: cruise,
     hold: 13,
-    say: "Each coral costs about **25 dollars**, paid by the Impact Fund, free to guests. We start with a **300-coral pilot**. If one joining stay in twenty books direct, the hotel saves about **40,000 dollars** a year in booking-site fees. If a coral dies, we **replant**.",
+    say: "Each coral costs about **25 dollars**, paid by the Impact Fund, free to guests. A full year is about **42,000 dollars**, and if one joining stay in twenty rebooks direct, the hotel saves about **40,000 dollars** a year in booking-site fees. If a coral dies, we **replant**.",
   },
 
   // 12. The close ------------------------------------------------------------------------------------
@@ -654,6 +655,7 @@ export const BEATS: Beat[] = [
     },
     say: "Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Judges, scan the code and try it live on your phone. Do good. Watch it grow. (raise the bottle) Thank you!",
     todo: "Raise the bottle on “Do good”.",
+    skip: ["after a hurricane,"],
   },
   {
     id: "end",

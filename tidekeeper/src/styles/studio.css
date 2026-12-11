@@ -503,6 +503,17 @@
   animation: stc-rise 0.8s var(--ease-glide) 0.5s both;
 }
 .stc-title-for span { color: var(--gold); }
+/* try it while you watch: bottom right, clear of the camera */
+.stc-title-qr {
+  position: absolute;
+  right: 120px;
+  bottom: 110px;
+}
+.stc-title-qr .stc-qr { flex-direction: column; gap: 14px; text-align: center; }
+.stc-title-qr .stc-qr img,
+.stc-title-qr .stc-qr-blank { width: 200px; height: 200px; }
+.stc-title-qr .stc-qr p { justify-items: center; font-size: 26px; }
+.stc-title-qr .stc-qr b { font-size: 34px; }
 .stc-steps {
   display: grid;
   gap: 14px;
