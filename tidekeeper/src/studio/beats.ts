@@ -231,7 +231,7 @@ export const BEATS: Beat[] = [
     card: {
       kind: "panel",
       photo: "sagesse",
-      photoLine: "La Sagesse, Grenada · opened 2024 · 71 suites and villas",
+      photoLine: "La Sagesse, Grenada · opened 2024, the brand's first in the Caribbean · 71 suites and villas",
       rows: [
         { head: "Six Senses", text: "IHG's luxury wellness brand, since 1995", at: "Six Senses is" },
         { head: "Its purpose", text: "Reconnect people with themselves, others and the world", at: "built to" },
@@ -644,7 +644,8 @@ export const BEATS: Beat[] = [
         items: [
           { head: "Kids", text: "Grow With Six Senses" },
           { head: "No phone", text: "Tell your GEM, or keep your towels; a digital detox still counts" },
-                  ],
+          { head: "Lionfish", text: "On the Eat With Six Senses menu (proposed)" },
+        ],
       },
       source: "Six Senses La Sagesse",
     },
@@ -676,6 +677,7 @@ export const BEATS: Beat[] = [
             "Months 2 and 3: the 300-coral pilot",
             "Month 3: every room, if 40% join, it stays ≤ US$25 a coral, and housekeeping takes no longer",
             "Month 14: pilot survival reported before year two",
+            "Then: other Six Senses island resorts",
           ],
           at: "Month one",
         },
