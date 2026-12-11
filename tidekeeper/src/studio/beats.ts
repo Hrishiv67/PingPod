@@ -198,7 +198,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral in an underwater nursery; every choice after grows it in 3D. Later, divers **plant** it on the reef.",
+    say: "Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral in an underwater nursery. Every choice after grows it in 3D. Later, divers **plant** it on the reef.",
   },
 
   // 2. The brand and its guests -------------------------------------------------------
@@ -220,7 +220,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. La Sagesse's Impact Fund would cover the corals.",
+    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world. Tidekeeper does it **through the reef**, and La Sagesse's Impact Fund would cover the corals.",
   },
   {
     id: "guests",
@@ -264,7 +264,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions; resorts add plastic and laundry wastewater. On an island, the reef takes the hit, so my focus is **marine conservation**.",
+    say: "Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions, and resorts add plastic and laundry wastewater. On an island, the reef takes the hit, so my focus is **marine conservation**.",
     skip: ["On an island,"],
   },
   {
@@ -287,8 +287,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent** since the 1980s. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
-    skip: ["since the 1980s"],
+    say: "NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent**. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
   },
 
   // 4. Industry trends --------------------------------------------------------------------
@@ -340,7 +339,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "Tidekeeper answers each problem: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.",
+    say: "Tidekeeper answers each one: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.",
   },
 
   // 5. What hotels do today -----------------------------------------------------------------
@@ -408,7 +407,7 @@ export const BEATS: Beat[] = [
     hold: 15,
     prop: "roomcard",
     lower: "Reef partner: a licensed Grenadian coral nursery",
-    say: "Now I'm a guest. In our room, this card. One scan reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango**, and pick how much I'll do.",
+    say: "Now I'm a guest, and in our room there's this card. One scan reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango**, and pick how much I'll do.",
     todo: "The room card slides in by itself. Phone: Dive in → What is it? → Next… → Name your coral: type Mango, pick a colour → Next → Some → tap a number if you like → Start.",
   },
   {
@@ -418,7 +417,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "Easiest first: a refill keeps plastic off day trips · counts once a day",
-    say: "My first green choice: I refill at the pool and scan the code there. That's the check: **Mango is ours**, on my phone and on the Earth Lab's reef screen.",
+    say: "My first green choice: I refill my bottle at the pool and scan the code there. That's the check, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
     todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
   {
@@ -428,7 +427,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "Checked by: a scan where it happens · housekeeping's round · the bill · a host's card",
-    say: "Some choices **count themselves**. I keep my towels, and housekeeping taps once on their usual round. When any guest orders lionfish, a reef pest, the bill counts it.",
+    say: "Some choices **count themselves**. I keep my towels, and housekeeping taps once on their usual round. And when any guest orders lionfish, a reef pest, the bill counts it.",
     todo: "Phone: Keep your towels → Keep them. A few seconds later the round reaches the room: Mango grows, and the reef screen shows Housekeeping. The lionfish lands on the bill 3 seconds after that, or press T on “the bill counts it”.",
     cue: { kind: "till", label: "Another guest's lionfish on the bill", key: "t" },
   },
@@ -440,7 +439,7 @@ export const BEATS: Beat[] = [
     setup: "ray",
     hold: 13,
     lower: "Guests copy guests: hotel towel study, Goldstein, Cialdini & Griskevicius 2008",
-    say: "At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on the shared reef screen and bring back sea life. It's shared because **guests copy guests**.",
+    say: "At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on this shared reef and bring sea life back. It's shared because **guests copy guests**.",
     todo: "Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the eagle ray comes back on both screens. Press R only if it hasn't.",
     cue: { kind: "ray", label: "Bring the ray back now", key: "r" },
   },
@@ -450,7 +449,7 @@ export const BEATS: Beat[] = [
     layout: "phone",
     hold: 9,
     lower: "A photo of its nursery tree every month, its tag marked. Then the reef.",
-    say: "At checkout, my **reef receipt**. Every month, divers photograph each nursery tree, so from home I watch Mango grow, then get **planted**.",
+    say: "At checkout, I get my **reef receipt**. Every month, divers photograph each nursery tree, so from home I watch Mango grow and get **planted**.",
     todo: "My stay → Check out → tap a number if you like → Check out again on the card that slides up → Follow Mango.",
   },
 
@@ -466,7 +465,7 @@ export const BEATS: Beat[] = [
     overlay: "email",
     tag: "Simulated: the pilot's 300 corals, planted over a year",
     lower: "Guests: a reef receipt · The hotel: green claims it can prove",
-    say: "Now, the impact on each stakeholder. **Guests** get a reef receipt and a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that bring guests back.",
+    say: "Now, the impact on each stakeholder. **Guests** get a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that bring guests back.",
     todo: "The year plays by itself, about 11 seconds. Press L to play it again.",
     cue: { kind: "lapse", label: "Play the year again", key: "l" },
   },
@@ -497,7 +496,7 @@ export const BEATS: Beat[] = [
     laptop: "impact",
     hold: 10,
     lower: "Year-one targets: 50% of stays join · 70% of corals alive · perception +1 · 1 in 20 rebook direct · demo data",
-    say: "A dashboard tracks **engagement**, **impact** and guest **perception**. Year-one targets: half of stays join, seven in ten corals survive, **one in twenty** rebook direct.",
+    say: "A dashboard tracks **engagement**, **impact** and guest **perception**. Year-one targets: half of stays join, seven in ten corals survive, and **one in twenty** rebook direct.",
   },
 
   // 9. Why it's new ---------------------------------------------------------------------------------
@@ -649,11 +648,11 @@ export const BEATS: Beat[] = [
       photo: "molinere",
       tagline: "Do good. **Watch it grow.**",
       at: "Do good",
-      caption: "Try it: scan the code",
+      caption: "Scan to try it yourself: the live reef and the app, on your phone",
       qr: "Now every guest",
       credit: "Molinere Underwater Sculpture Park, Grenada · Jason deCaires Taylor, 2006 · photo: SunCat, CC BY 2.0",
     },
-    say: "Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Do good. Watch it grow. (raise the bottle) Thank you!",
+    say: "Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Judges, scan the code and try it live on your phone. Do good. Watch it grow. (raise the bottle) Thank you!",
     todo: "Raise the bottle on “Do good”.",
   },
   {

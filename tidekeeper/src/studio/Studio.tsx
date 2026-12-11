@@ -14,6 +14,7 @@ import { ROOMCARD } from "../card/words.ts";
 import type { ReefShot, TourStop } from "../reef3d/shot.ts";
 import { DEVICES, place, publishScale, studioPerf, transformOf } from "./perf.ts";
 import { Check, useReady } from "./Check.tsx";
+import { AUTO_STEPS, autoDemo } from "./autoDemo.ts";
 
 /**
  * The studio: film the whole demo on one computer.
@@ -28,6 +29,7 @@ import { Check, useReady } from "./Check.tsx";
 
 const BEAT_KEY = "tk-studio-beat";
 const NAME_KEY = "tk-studio-name";
+const AUTO_KEY = "tk-studio-auto";
 const SIZE_KEY = "tk-studio-size";
 /** reading pace: an enthusiastic presenter, a little quicker than conversation */
 const WPM = 155;
@@ -86,6 +88,8 @@ export function Studio() {
   const [help, setHelp] = useState(firstOpen);
   // the script's text size
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 1);
+  // the auto demo taps the phone for you on the demo steps, in time with your lines
+  const [auto, setAuto] = useState(() => localStorage.getItem(AUTO_KEY) !== "0");
 
   const frames = useRef<Frames>({ phone: null, laptop: null, tv: null });
   /** the studio guest's coral (its tag), for the reef tour */
@@ -98,6 +102,27 @@ export function Studio() {
   useEffect(() => sessionStorage.setItem(BEAT_KEY, String(i)), [i]);
   useEffect(() => localStorage.setItem(NAME_KEY, name), [name]);
   useEffect(() => localStorage.setItem(SIZE_KEY, String(size)), [size]);
+  useEffect(() => localStorage.setItem(AUTO_KEY, auto ? "1" : "0"), [auto]);
+
+  // arriving on a demo step queues its taps, once a take; going back (or a fresh guest) cancels what's queued
+  const autoRan = useRef(new Set<string>());
+  const autoQueue = useRef<{ ac: AbortController; chain: Promise<void>; at: number }>({ ac: new AbortController(), chain: Promise.resolve(), at: i });
+  useEffect(() => {
+    const q = autoQueue.current;
+    if (i < q.at || i === 0 || beat.setup === "prepare") {
+      q.ac.abort();
+      q.ac = new AbortController();
+      q.chain = Promise.resolve();
+      autoRan.current.clear();
+    }
+    q.at = i;
+    if (!auto || !AUTO_STEPS.has(beat.id) || autoRan.current.has(beat.id)) return;
+    autoRan.current.add(beat.id);
+    const { id, say } = beat;
+    const t0 = performance.now();
+    const signal = q.ac.signal;
+    q.chain = q.chain.then(() => autoDemo(id, () => frames.current.phone, say, signal, t0));
+  }, [i, auto]);
 
   // --- the screens follow the beat ---------------------------------------------------
   // a reef going out of shot keeps moving while it fades (a screen leaving, a photo coming
@@ -613,6 +638,9 @@ export function Studio() {
             <label>
               <input type="checkbox" checked={cam} onChange={(e) => setCam(e.target.checked)} /> Me on camera
             </label>
+            <label title="Taps the phone for you on steps 12 to 16, in time with your lines">
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto demo
+            </label>
             <button type="button" className="st-btn is-quiet" onClick={() => setSize((v) => Math.max(0.7, +(v - 0.1).toFixed(2)))} aria-label="Smaller script">
               A−
             </button>
@@ -1115,7 +1143,7 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
             <h2>Tidekeeper</h2>
             <p className="stc-by">{name}</p>
             <p className="stc-for">for Six Senses La Sagesse, Grenada</p>
-            <LiveQr caption="Try the live app" />
+            <LiveQr caption="Scan to try it yourself" />
           </div>
           <div className="stc-sources">
             <p className="stc-sources-head">Sources</p>
@@ -1435,7 +1463,10 @@ function Help({ onClose }: { onClose: () => void }) {
             <kbd>→</kbd> or a presentation clicker moves to the next step: the screens move and set themselves up. <kbd>←</kbd> goes back. Some steps have a key
             for something to happen on cue (like <kbd>T</kbd> for the lionfish at the till).
           </li>
-          <li>Click and type on the phone and the laptop as you would on a real one. A dot shows the viewer where you tapped.</li>
+          <li>
+            <b>Auto demo</b> (on) taps the phone for you on steps 12 to 16, in time with your lines: just talk, and press → when you finish each line. Untick it
+            to tap the phone yourself.
+          </li>
           <li>
             The <b>take clock</b> on the left runs while you record (or press <b>Time me</b> to practise). It turns amber when you're 4 seconds behind; then the
             words in [brackets] are safe to skip.

@@ -2,28 +2,29 @@
 
 DECA × EHL Hospitality Sustainability Innovation Challenge. A solo video of **3 to 5 minutes**; anything past 5:00 isn't judged.
 
-> **Due first:** the registration form at **deca.org/challenges**, by **December 11, 2026, 11:59 pm ET**. Check on that page how and when the video itself is submitted.
+> **Due December 11, 2026, 11:59 pm ET:** the entry form at **deca.formstack.com/forms/2026_27ehl_challenge**. It asks for your chapter, state, advisor's name and email, your name, and the **link to your video**, so record and upload first (YouTube, Unlisted), check the link plays in a private window, then submit.
 
 - **What it is (first 15 seconds):** Tidekeeper, an app for Six Senses La Sagesse, a luxury resort in Grenada, in the Caribbean. On holiday, your green choices earn you a real coral.
 - **How it works (by 0:25):** scan the card in your room. Your first green choice earns a real baby coral in an underwater nursery. Every choice after that grows it in 3D. Later, divers plant the real one on the reef.
 - **Order:** the judging form, row by row. Each row starts with a short, natural intro ("First, the brand and its guests."). The video never says "rubric" or "criteria"; the [rubric matcher](#rubric-matcher) at the end of this document maps each row to the exact words.
-- **Run time:** 702 words in 25 steps, counting the seconds the demo needs:
+- **Run time:** 715 words in 25 steps, counting the seconds the demo needs:
 
   | Pace | Finish |
   | --- | --- |
-  | 155 words a minute (target; a normal reading pace) | **4:42** |
-  | 150 | **4:48** |
-  | 145 (slow) | **4:56**, or about 4:50 with the skip list: use the take clock |
+  | 155 words a minute (target; a normal reading pace) | **4:46** |
+  | 150 | **4:53** |
+  | 145 (slow) | 5:00, or about **4:56** with the skip list: use the take clock |
 
 - **Behind every slide,** the reef keeps filming: the camera swims one slow, unbroken loop round the bay (about 84 seconds a lap), so the video never sits on a still background.
 
 - **The take clock** (left of the studio) shows real time against this plan: "2:21 · on time", "3 s behind". At 4 seconds behind it turns amber, and the prompter puts the skippable words in [brackets].
-- **The skip list** (about 5 seconds in all; nothing judged is lost, and every skipped point stays on screen):
+- **The skip list** (about 4 seconds in all; nothing judged is lost, and every skipped point stays on screen):
   - step 1: "in Grenada," (the caption says it)
   - step 5: "On an island,"
-  - step 6: "since the 1980s"
   - step 7: "Booking.com finds" (the source is on the slide)
   - step 18: "and a turtle charity"
+
+- **Auto demo** (on by default, next to "Me on camera"): on steps 12 to 16 the studio taps the phone for you, in time with your lines. Just talk, and press **→** when you finish each line. Untick it to tap yourself.
 
 **Record it all on one computer:** open **https://tidekeeper-gamma.vercel.app/studio** in Chrome. See [Recording in the studio](#recording-in-the-studio).
 
@@ -94,7 +95,7 @@ At the southern end of the Caribbean's island chain, just north of Venezuela. Th
 
 **Screen:** "Tidekeeper" and four steps, each appearing as you say it: Scan the card in your room · Your first green choice earns a real coral · Every choice after grows it in 3D · Divers plant the real one on the reef.
 
-> Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral in an underwater nursery; every choice after grows it in 3D. Later, divers **plant** it on the reef.
+> Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral in an underwater nursery. Every choice after grows it in 3D. Later, divers **plant** it on the reef.
 
 ### 3 · 0:25 (0:26) · The brand and its guests
 
@@ -106,9 +107,9 @@ At the southern end of the Caribbean's island chain, just north of Venezuela. Th
 - **Every resort:** a Regenerative Impact Fund (0.5% of revenue) and an Earth Lab (workshops). At La Sagesse, the Fund would pay for the corals.
 - **Under the photo:** La Sagesse opened in 2024, the brand's first in the Caribbean · 71 suites and villas · from about US$630 a night · bottles its own water · grows food for its kitchens.
 
-> First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. La Sagesse's Impact Fund would cover the corals.
+> First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world. Tidekeeper does it **through the reef**, and La Sagesse's Impact Fund would cover the corals.
 
-### 4 · 0:39 (0:41) · The guests
+### 4 · 0:40 (0:41) · The guests
 
 **Screen:** a map of the Caribbean, with Grenada pinned and an arc from the US. Beside it, a guest profile:
 
@@ -122,7 +123,7 @@ Sources: Grenada Tourism Authority, via Travel Weekly 2026; Booking.com 2025; Si
 
 > The guests: **affluent** couples and families, mostly American, here for nature and wellness. They want to know their trip did **good**.
 
-### 5 · 0:48 (0:49) · The environmental issues
+### 5 · 0:48 (0:50) · The environmental issues
 
 **Screen:** a table of pressure → what it does to the reef → Tidekeeper's answer. The three you name glow:
 
@@ -137,18 +138,18 @@ Sources: Grenada Tourism Authority, via Travel Weekly 2026; Booking.com 2025; Si
 
 Then: "My focus: marine conservation." Source line: Lenzen et al. 2018 for the 8%; the AHLA average for towel and linen reuse, via Smithsonian, for the 17%.
 
-> Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions; resorts add plastic and laundry wastewater. [On an island,] the reef takes the hit, so my focus is **marine conservation**.
+> Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions, and resorts add plastic and laundry wastewater. [On an island,] the reef takes the hit, so my focus is **marine conservation**.
 
-### 6 · 1:00 (1:02) · What's being lost
+### 6 · 1:01 (1:03) · What's being lost
 
 **Screen:**
 
 - **97%** of staghorn coral lost since the 1980s. Cause: white band disease. Threats now: warming, disease, pollution. Restoration replants what was lost. (NOAA Fisheries)
 - **31%** of Grenada's economy is tourism. (Grenada Tourism Satellite Account 2024, 2018 data)
 
-> NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent** [since the 1980s]. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.
+> NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent**. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.
 
-### 7 · 1:12 (1:14) · Industry trends: what guests want
+### 7 · 1:11 (1:14) · Industry trends: what guests want
 
 **Screen:**
 
@@ -167,7 +168,7 @@ Then: "My focus: marine conservation." Source line: Lenzen et al. 2018 for the 8
 
 > EHL's 2026 Outlook: guests want to **take part**, and hotels aim to leave places **better**. Yet over half of US hoteliers say they're **short-staffed**.
 
-### 9 · 1:34 (1:37) · How Tidekeeper answers them
+### 9 · 1:33 (1:36) · How Tidekeeper answers them
 
 **Screen:** each problem with its answer, revealed as you speak:
 
@@ -178,9 +179,9 @@ Then: "My focus: marine conservation." Source line: Lenzen et al. 2018 for the 8
 | Short-staffed | No new staff |
 | Nothing to take part in | A real coral |
 
-> Tidekeeper answers each problem: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.
+> Tidekeeper answers each one: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.
 
-### 10 · 1:41 (1:45) · What hotels do today
+### 10 · 1:41 (1:44) · What hotels do today
 
 **Screen:** a simple comparison, one row lighting as you name it, with a tick or a cross in two columns:
 
@@ -194,7 +195,7 @@ Below: "Outside hotels: Alipay's Ant Forest, where people earn real trees (UN Ch
 
 > My research found hotels that reward green choices with points or trees, and resorts that sell corals or let divers plant them. **None** lets every room earn its own.
 
-### 11 · 1:53 (1:56) · The concept and its objective
+### 11 · 1:52 (1:56) · The concept and its objective
 
 **Screen:** "The underlying objective: close the gap between wanting greener choices and **making** them". Three chips: Raise awareness · Involve every guest · Change behaviour. Then: "From behind the scenes to front of house".
 
@@ -206,51 +207,51 @@ Below: "Outside hotels: Alipay's Ant Forest, where people earn real trees (UN Ch
 
 **Screen:** the reef screen, with the phone over its right side. The printed room card slides in by itself: "Earn a real coral". Caption: "Reef partner: a licensed Grenadian coral nursery".
 
-> Now I'm a guest. In our room, this card. One scan reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango**, and pick how much I'll do.
+> Now I'm a guest, and in our room there's this card. One scan reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango**, and pick how much I'll do.
 
-**Do (phone):** Dive in → What is it? → Next… → Name your coral: type **Mango**, pick a colour → Next → **Some** → tap a number on "How much can one hotel stay help a reef?" if you like → Start. The coral card reads "No. 1104 · reserved for your room". The step holds 15 seconds.
+**Do (phone; Auto demo does this for you):** Dive in → What is it? → Next… → Name your coral: type **Mango**, pick a colour → Next → **Some** → tap a number on "How much can one hotel stay help a reef?" if you like → Start. The coral card reads "No. 1104 · reserved for your room". The step holds 15 seconds.
 
 ### 13 · 2:17 (2:21) · The first choice earns the coral
 
 **Screen:** Today, then the pool station's code is scanned. The phone says **"Mango is yours!"**; the reef screen says "Mango was earned". Caption: "Easiest first: a refill keeps plastic off day trips · counts once a day".
 
-> My first green choice: I refill at the pool and scan the code there. That's the check: **Mango is ours**, on my phone and on the Earth Lab's reef screen.
+> My first green choice: I refill my bottle at the pool and scan the code there. That's the check, and **Mango is ours**, on my phone and the Earth Lab's reef screen.
 
-**Do (phone):** Refill your bottle → Scan → Open camera. The camera reads the POOL code in about 3 seconds. Holds 12 seconds.
+**Do (phone; Auto demo does this for you):** Refill your bottle → Scan → Open camera. The camera reads the POOL code in about 3 seconds. Holds 12 seconds.
 
 ### 14 · 2:29 (2:33) · Choices that count themselves
 
 **Screen:** the reef screen's feed: Mango grows, credited to "Housekeeping · Marcia" (staff are named only if they opt in), then another guest's lionfish on the bill. Caption: "Checked by: a scan where it happens · housekeeping's round · the bill · a host's card".
 
-> Some choices **count themselves**. I keep my towels, and housekeeping taps once on their usual round. When any guest orders lionfish, a reef pest, the bill counts it.
+> Some choices **count themselves**. I keep my towels, and housekeeping taps once on their usual round. And when any guest orders lionfish, a reef pest, the bill counts it.
 
-**Do (phone):** Keep your towels → Keep them. A few seconds later housekeeping's round reaches the room: Mango grows and the reef screen shows it. The lionfish lands on the bill 3 seconds after that, or press **T** on "the bill counts it". Holds 12 seconds.
+**Do (phone; Auto demo does this for you):** Keep your towels → Keep them. A few seconds later housekeeping's round reaches the room: Mango grows and the reef screen shows it. The lionfish lands on the bill 3 seconds after that, or press **T** on "the bill counts it". Holds 12 seconds.
 
 ### 15 · 2:41 (2:45) · The shared reef
 
 **Screen:** the host's card is scanned; the spotted eagle ray comes back on both screens. Caption: "Guests copy guests: hotel towel study, Goldstein, Cialdini & Griskevicius 2008".
 
-> At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on the shared reef screen and bring back sea life. It's shared because **guests copy guests**.
+> At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on this shared reef and bring sea life back. It's shared because **guests copy guests**.
 
-**Do (phone):** Make something at Earth Lab → Scan card → Open camera. Press **R** only if the ray hasn't come back. Holds 13 seconds.
+**Do (phone; Auto demo does this for you):** Make something at Earth Lab → Scan card → Open camera. Press **R** only if the ray hasn't come back. Holds 13 seconds.
 
 ### 16 · 2:54 (2:58) · Checkout, and after
 
 **Screen:** the phone, big. The reef receipt ("Paid for by the Regenerative Impact Fund"), the 1–5 question again, then Mango's page with its monthly photo timeline. Beside it: "A photo of its nursery tree every month, its tag marked. Then the reef."
 
-> At checkout, my **reef receipt**. Every month, divers photograph each nursery tree, so from home I watch Mango grow, then get **planted**.
+> At checkout, I get my **reef receipt**. Every month, divers photograph each nursery tree, so from home I watch Mango grow and get **planted**.
 
-**Do (phone):** My stay → Check out → tap a number if you like → Check out again on the card that slides up → Follow Mango. Holds 9 seconds.
+**Do (phone; Auto demo does this for you):** My stay → Check out → tap a number if you like → Check out again on the card that slides up → Follow Mango. Holds 9 seconds.
 
-### 17 · 3:03 (3:07) · Impact: guests and the hotel
+### 17 · 3:03 (3:08) · Impact: guests and the hotel
 
 **Screen:** the reef screen plays the simulated first year, with "Simulated: the pilot's 300 corals, planted over a year" on screen the whole time. Beside it, the monthly email: "Mango, month 3", with this month's nursery-tree photo ("Mango has grown on its nursery tree. Next stop, Grenada's reef.") and a "Come and see Mango" button ("Links to direct booking, with a perk · only if you opted in"). Caption: "Guests: a reef receipt · The hotel: green claims it can prove".
 
-> Now, the impact on each stakeholder. **Guests** get a reef receipt and a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that bring guests back.
+> Now, the impact on each stakeholder. **Guests** get a coral to follow from home. **The hotel** gets green claims it can prove, and monthly photos that bring guests back.
 
 **Do:** nothing; the year plays by itself in about 11 seconds. **L** replays it.
 
-### 18 · 3:16 (3:20) · Impact: employees, community, reef
+### 18 · 3:15 (3:20) · Impact: employees, community, reef
 
 **Screen:** a St George's market photo and three groups:
 
@@ -275,7 +276,7 @@ Below: "Outside hotels: Alipay's Ant Forest, where people earn real trees (UN Ch
 
 Year-one targets: 50% of stays joining · 70% of corals alive after a year · perception up 1 point · 1 in 20 joining stays rebook direct (above the rate for stays that don't join).
 
-> A dashboard tracks **engagement**, **impact** and guest **perception**. Year-one targets: half of stays join, seven in ten corals survive, **one in twenty** rebook direct.
+> A dashboard tracks **engagement**, **impact** and guest **perception**. Year-one targets: half of stays join, seven in ten corals survive, and **one in twenty** rebook direct.
 
 ### 20 · 3:39 (3:44) · Why it's new: one connected system
 
@@ -307,7 +308,7 @@ Strip, "Every guest can join":
 
 > It's true to Six Senses: reconnect with **yourself** through time in nature, with **others** through a reef you grow together, with **the world** through a real coral. Every guest can join.
 
-### 22 · 4:03 (4:09) · How it runs
+### 22 · 4:03 (4:08) · How it runs
 
 **Screen:** the roles, then the kit: the real room card, the pool and Earth Lab codes (real, scannable QR codes), and a picture of the reef screen.
 
@@ -317,7 +318,7 @@ Strip, "Every guest can join":
 
 > Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows, photographs and plants each coral.
 
-### 23 · 4:11 (4:17) · The money and the risks
+### 23 · 4:11 (4:16) · The money and the risks
 
 **Screen:** two columns. On the left, five big figures, each lighting as you say it; on the right, six one-line risks, on screen from the start, the first lighting on "If a coral dies". The working is in the [FAQ](#faq).
 
@@ -346,19 +347,19 @@ Source line: "Per coral: the Perry Institute's US$25 'Adopt a Coral' (a benchmar
 
 Holds 13 seconds, so the figures can be read.
 
-### 24 · 4:28 (4:35) · Close
+### 24 · 4:28 (4:34) · Close
 
-**Screen:** you, big, over the Molinere Underwater Sculpture Park (Jason deCaires Taylor, 2006), brightened so the statues read. The tagline, and a QR code that opens the live app, captioned "Try it: scan the code".
+**Screen:** you, big, over the Molinere Underwater Sculpture Park (Jason deCaires Taylor, 2006), brightened so the statues read. The tagline, and a QR code that opens the live app, captioned "Scan to try it yourself: the live reef and the app, on your phone". You invite the judges to scan it.
 
-> Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Do good. Watch it grow. Thank you!
+> Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Judges, scan the code and try it live on your phone. Do good. Watch it grow. Thank you!
 
 **Do:** raise the bottle on "Do good".
 
-### 25 · 4:39 (4:45) · End card
+### 25 · 4:43 (4:50) · End card
 
 **Screen:** the QR code, the live address, and every source. Your camera fades out here, so the sources are clear.
 
-**Do:** hold for 3 seconds, then **Stop**. The video ends at **4:42** (4:48 at 150).
+**Do:** hold for 3 seconds, then **Stop**. The video ends at **4:46** (4:53 at 150).
 
 ---
 
@@ -581,7 +582,7 @@ Everything happens on one computer: no phone, no second screen, nothing printed.
 
 ## Outside the video
 
-- [ ] **Submit the registration form at deca.org/challenges by December 11, 2026, 11:59 pm ET.**
+- [ ] **Upload the video (YouTube, Unlisted), then submit the entry form with its link by December 11, 2026, 11:59 pm ET:** deca.formstack.com/forms/2026_27ehl_challenge
 - [ ] Check on that page how the video must be submitted (link, file, or platform) and by when.
 - [ ] Record in a quiet room, with earphones with a mic if you have them.
 - [ ] One practice run with the take clock before the real take.
