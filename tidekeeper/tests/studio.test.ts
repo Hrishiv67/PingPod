@@ -147,11 +147,12 @@ test("the reef tours stop only on things the field guide knows, and the sea life
   assert.deepEqual(life, UNLOCKS.slice(0, 4).map((u) => u.step));
 });
 
-test("the script fits inside five minutes, with room to spare at a slower pace", async () => {
+test("the script fits inside five minutes at your recorded pace, with room for pauses", async () => {
   const { BEATS, beatSecs } = await import("../src/studio/beats.ts");
   const at = (wpm: number) => BEATS.reduce((t, b) => t + beatSecs(b, wpm), 0);
-  assert.ok(at(155) <= 291, `runs ${at(155).toFixed(1)} s at 155 words a minute`);
-  assert.ok(at(150) <= 298, `runs ${at(150).toFixed(1)} s at 150 words a minute`);
+  // the second take ran at about 175 to 190 words a minute
+  assert.ok(at(175) <= 286, `runs ${at(175).toFixed(1)} s at 175 words a minute`);
+  assert.ok(at(180) <= 280, `runs ${at(180).toFixed(1)} s at 180 words a minute`);
   // the words you can skip are really in their lines, and buy back a few seconds
   const skips = BEATS.flatMap((b) => (b.skip ?? []).map((w) => ({ b, w })));
   for (const { b, w } of skips) assert.ok(b.say.includes(w), `${b.id}: "${w}" is in its line`);
@@ -176,17 +177,17 @@ test("the script covers everything the judges look for, from scratch, without na
   // the brand and its guests
   for (const w of ["luxury", "affluent", "does it through the reef", "impact fund", "earth lab"]) has(w);
   // the issues, and the trends
-  for (const w of ["8 percent", "marine conservation", "97 percent", "31 percent", "93 percent", "four in ten", "regulators", "short-staffed"]) has(w);
+  for (const w of ["8 percent", "marine conservation", "97 percent", "84 percent", "booking sites take", "wellness-minded", "without the homework", "31 percent", "93 percent", "four in ten", "regulators", "short-staffed"]) has(w);
   // research, and the concept
-  for (const w of ["my research", "every room earn its own", "underlying objective"]) has(w);
+  for (const w of ["my research", "every room earn its own", "underlying objective", "raises awareness", "involves every guest", "changes perception and behaviour"]) has(w);
   // the stay, live
   for (const w of ["reserves a real baby coral for our room", "mango is ours", "count themselves", "guests copy guests", "reef receipt", "photograph each nursery tree"]) has(w);
   // impact, and how it's measured
-  for (const w of ["impact on each stakeholder", "guests get", "the hotel gets", "hotel employees", "the wider community", "engagement", "perception", "one in twenty"]) has(w);
+  for (const w of ["impact on each stakeholder", "guests learn", "the hotel gets", "hotel employees", "reef training", "the wider community", "island schools", "engagement", "perception", "one in twenty"]) has(w);
   // what's new (one connected system), and why it's Six Senses
-  for (const w of ["creative and innovative", "one connected system", "daily routines count each choice", "follows you home", "yourself", "others", "the world", "every guest can join"]) has(w);
+  for (const w of ["creative and innovative", "one connected system", "daily routines count each choice", "follows you home", "yourself", "others", "the world", "every guest can join", "without a phone"]) has(w);
   // delivery and feasibility
-  for (const w of ["delivery and feasibility", "sustainability manager", "25 dollars", "paid by the impact fund, free to guests", "300-coral pilot", "one joining stay in twenty", "saves about 40,000 dollars a year in booking-site fees", "if a coral dies"]) has(w);
+  for (const w of ["delivery and feasibility", "sustainability manager", "25 dollars", "paid by the impact fund, free to guests", "month one", "300-coral pilot", "one joining stay in twenty", "saves about 40,000 dollars a year in booking-site fees", "if a coral dies"]) has(w);
   // nothing that overclaims, or talks about the judging
   const shown = BEATS.flatMap((b) => [b.say, b.lower ?? "", JSON.stringify(b.card ?? {})].map((x) => x.toLowerCase()));
   for (const x of shown) for (const bad of ["rubric", "criteria", "criterion", "no download", "zero staff", "twin"]) assert.ok(!x.includes(bad), `"${bad}" in: ${x}`);

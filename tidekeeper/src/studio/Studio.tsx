@@ -32,7 +32,9 @@ const NAME_KEY = "tk-studio-name";
 const AUTO_KEY = "tk-studio-auto";
 const SIZE_KEY = "tk-studio-size";
 /** reading pace: an enthusiastic presenter, a little quicker than conversation */
-const WPM = 155;
+const WPM = 175;
+/** slides reveal at a brisk talking pace, so a line is never late if you speak fast (early is fine) */
+const REVEAL_WPM = 180;
 /** inputs that don't take typing, so the step keys still work while they have focus */
 const NOT_TYPING = new Set(["checkbox", "radio", "button", "range", "submit", "reset"]);
 const W = 1920;
@@ -844,7 +846,7 @@ function CountUp({ value, prefix = "", suffix = "", delay = 0 }: { value: number
  */
 type Timed = { d: number; len: number };
 function timing(say: string, ats: (string | undefined)[], lead = true): Timed[] {
-  const raw = ats.map((at, n) => (at ? (saidAt(say, at, WPM) ?? 0.3 + n * 0.3) + 0.15 : 0.3 + n * 0.3));
+  const raw = ats.map((at, n) => (at ? (saidAt(say, at, REVEAL_WPM) ?? 0.3 + n * 0.3) + 0.15 : 0.3 + n * 0.3));
   // the first line is up at once, so a slide is never empty while you say its intro
   if (lead && raw.length) raw[0] = Math.min(raw[0], 0.4);
   const d: number[] = [];
@@ -1429,18 +1431,18 @@ function CaribbeanMap({ compact = false }: { compact?: boolean }) {
 
 /** every fact in the video, as the end card lists it (links are in VIDEO_SCRIPT.md) */
 const SOURCES = [
-  "Six Senses, IHG: brand purpose, Earth Lab, Regenerative Impact Fund",
+  "Six Senses; IHG 2019: brand, Earth Lab, Impact Fund",
   "La Sagesse: Six Senses; Michelin Guide; Mr & Mrs Smith",
   "Grenada Tourism Authority, via Travel Weekly",
   "Lenzen et al., Nature Climate Change 2018",
-  "NOAA Fisheries: staghorn coral",
+  "NOAA: staghorn coral; Coral Reef Watch and ICRI 2025",
   "Grenada Tourism Satellite Account 2024 (2018 data)",
   "Booking.com Sustainable Travel 2025 and 2026",
   "EU Directive 2024/825; US FTC Green Guides",
   "EHL Hospitality Industry Outlook 2026; AHLA 2026",
   "Four Seasons Maldives; Six Senses Laamu; Marriott; Accor; UNEP",
   "Goldstein, Cialdini & Griskevicius, J. Consumer Research 2008",
-  "AHLA, via Smithsonian: towel reuse",
+  "AHLA, via Smithsonian: towel reuse; Deloitte 2025",
   "Perry Institute: Reef Rescue Network, Grenada 2025; 'Adopt a Coral', US$25 (a benchmark)",
   "GEF: lionfish in the Caribbean",
   "Cloudbeds: online travel agency commissions",
