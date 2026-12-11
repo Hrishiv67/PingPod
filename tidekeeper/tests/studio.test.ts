@@ -161,8 +161,8 @@ test("the script fits inside five minutes, with room to spare at a slower pace",
 test("every slide line arrives on a word you actually say", async () => {
   const { BEATS, cardCues, saidAt } = await import("../src/studio/beats.ts");
   for (const b of BEATS) for (const w of cardCues(b.card)) assert.notEqual(saidAt(b.say, w, 155), null, `${b.id}: "${w}" is in its line`);
-  // and in order down the slide (the two by two fills its cells in the order you name them)
-  for (const b of BEATS.filter((x) => x.card && x.card.kind !== "me" && x.card.kind !== "grid")) {
+  // and in order down the slide
+  for (const b of BEATS.filter((x) => x.card && x.card.kind !== "me")) {
     const times = cardCues(b.card).map((w) => saidAt(b.say, w, 155)!);
     for (let n = 1; n < times.length; n++) assert.ok(times[n] >= times[n - 1], `${b.id}: line ${n + 1} comes after line ${n}`);
   }
@@ -183,10 +183,10 @@ test("the script covers everything the judges look for, from scratch, without na
   for (const w of ["reserves a real baby coral for our room", "mango is ours", "count themselves", "guests copy guests", "reef receipt", "photograph each nursery tree"]) has(w);
   // impact, and how it's measured
   for (const w of ["impact on each stakeholder", "guests get", "the hotel gets", "hotel employees", "the wider community", "engagement", "perception", "one in twenty"]) has(w);
-  // what's new, and why it's Six Senses
-  for (const w of ["creative and innovative", "yourself", "others", "the world", "every guest can join"]) has(w);
+  // what's new (one connected system), and why it's Six Senses
+  for (const w of ["creative and innovative", "one connected system", "daily routines count each choice", "follows you home", "yourself", "others", "the world", "every guest can join"]) has(w);
   // delivery and feasibility
-  for (const w of ["delivery and feasibility", "sustainability manager", "25 dollars", "the pilot: 300 corals", "one joining stay in twenty", "saves about 40,000 dollars in booking-site fees", "spending just 2,500 beyond the fund", "if a coral dies"]) has(w);
+  for (const w of ["delivery and feasibility", "sustainability manager", "25 dollars", "paid by the impact fund, free to guests", "300-coral pilot", "one joining stay in twenty", "saves about 40,000 dollars a year in booking-site fees", "if a coral dies"]) has(w);
   // nothing that overclaims, or talks about the judging
   const shown = BEATS.flatMap((b) => [b.say, b.lower ?? "", JSON.stringify(b.card ?? {})].map((x) => x.toLowerCase()));
   for (const x of shown) for (const bad of ["rubric", "criteria", "criterion", "no download", "zero staff", "twin"]) assert.ok(!x.includes(bad), `"${bad}" in: ${x}`);

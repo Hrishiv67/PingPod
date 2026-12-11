@@ -123,6 +123,23 @@ export function sampleKeys(keys: CameraKey[], t: number, ref: number): View {
 }
 
 /**
+ * A closed loop through keys, as a camera flying on with no stops: p (0 to 1, and round
+ * again) moves evenly from key to key, on a smooth curve that joins up where it began.
+ */
+export function loopView(keys: CameraKey[], p: number, ref: number): View {
+  const n = keys.length;
+  const x = (((p % 1) + 1) % 1) * n;
+  const i = Math.floor(x), u = x - i;
+  const at = (k: number) => resolve(keys[((k % n) + n) % n], ref);
+  const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+  // Catmull-Rom: through every key, with the slope of its neighbours
+  const cr = (p0: number, p1: number, p2: number, p3: number) =>
+    0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
+  const vec = (k: "cam" | "tgt"): Vec3 => [0, 1, 2].map((j) => cr(a[k][j], b[k][j], c[k][j], d[k][j])) as Vec3;
+  return { cam: vec("cam"), tgt: vec("tgt"), fov: cr(a.fov, b.fov, c.fov, d.fov), shift: cr(a.shift, b.shift, c.shift, d.shift), lift: cr(a.lift, b.lift, c.lift, d.lift) };
+}
+
+/**
  * Common framings. right: subject right of center on wide screens (text on the left)
  * and above center on phones (text underneath). close: the same for a subject that
  * fills more of the frame. low: subject low in frame, text above.

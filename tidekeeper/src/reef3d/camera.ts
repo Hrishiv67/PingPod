@@ -6,7 +6,7 @@
  * the water whether the lens is above or below the surface.
  */
 import * as THREE from "three";
-import { FRAMES, mixViews, POSTER_ASPECT, posterRegime, resolve, sampleKeys, type CameraKey, type Frame, type Vec3, type View } from "./shots.ts";
+import { FRAMES, loopView, mixViews, POSTER_ASPECT, posterRegime, resolve, sampleKeys, type CameraKey, type Frame, type Vec3, type View } from "./shots.ts";
 import { clamp01, smootherstep } from "./motion.ts";
 import { noise3 } from "./noise.ts";
 import { SURFACE_Y, U } from "./materials.ts";
@@ -72,6 +72,8 @@ export const TIMELAPSE: CameraKey[] = [
   { ...SHOTS.outplant, t: 1 },
 ];
 
+export { CRUISE, CRUISE_SECONDS } from "./cruise.ts";
+
 /**
  * The dive, as one path from 0 (high above the bay) to 1 (your coral): straight down
  * toward the water, swinging round as it drops through the surface, then level with the
@@ -112,6 +114,9 @@ export class Director {
   private dur = 0;
   private path: CameraKey[] | null = null;
   private p = 0;
+  /** the cruise's loop, and where on it the camera is */
+  private loop: CameraKey[] | null = null;
+  private loopP = 0;
   private yaw = 0;
   private pitch = 0;
   private vYaw = 0;
@@ -125,7 +130,7 @@ export class Director {
 
   /** jump straight to a shot */
   cut(to: Target) {
-    this.path = null;
+    this.path = this.loop = null;
     this.to = to;
     this.from = null;
     this.dur = 0;
@@ -135,7 +140,7 @@ export class Director {
 
   /** glide to a shot over `seconds` (any look-around eases back to the shot's own view) */
   move(to: Target, seconds = 2.4) {
-    this.path = null;
+    this.path = this.loop = null;
     this.from = this.current;
     this.to = to;
     this.start = this.clock;
@@ -156,8 +161,28 @@ export class Director {
 
   /** follow a path of keys, placed at p (0 to 1) by the caller, e.g. from scroll */
   scrub(path: CameraKey[], p: number) {
+    this.loop = null;
     this.path = path;
     this.p = clamp01(p);
+  }
+
+  /**
+   * Fly round a closed loop of keys, placed at p (0 to 1, and round again) by the caller.
+   * Coming from another shot, the camera eases onto the loop over `seconds` instead of
+   * jumping to it.
+   */
+  cruise(loop: CameraKey[], p: number, seconds = 3.2) {
+    if (this.loop !== loop) {
+      this.path = null;
+      this.to = null;
+      this.from = this.current;
+      this.start = this.clock;
+      this.dur = this.from ? seconds : 0;
+      this.loop = loop;
+      this.settle = true;
+      this.zoomTo = 1;
+    }
+    this.loopP = p;
   }
 
   /** a drag in progress: offsets in radians from the shot */
@@ -175,7 +200,7 @@ export class Director {
 
   /** hand the camera back (e.g. to the lab's orbit controls) */
   release() {
-    this.path = null;
+    this.path = this.loop = null;
     this.to = null;
     this.from = null;
     this.current = null;
@@ -183,7 +208,7 @@ export class Director {
   }
 
   get active() {
-    return !!(this.path || this.to);
+    return !!(this.path || this.to || this.loop);
   }
 
   get moving() {
@@ -199,7 +224,10 @@ export class Director {
     const ref = POSTER_ASPECT[posterRegime(aspect)];
 
     let v: View;
-    if (this.path) v = sampleKeys(this.path, this.p, ref);
+    if (this.loop) {
+      const on = loopView(this.loop, this.loopP, ref);
+      v = this.from && this.dur > 0 ? mixViews(this.from, on, smootherstep(clamp01((this.clock - this.start) / this.dur))) : on;
+    } else if (this.path) v = sampleKeys(this.path, this.p, ref);
     else if (this.to) {
       const target = resolve(typeof this.to === "function" ? this.to() : this.to, ref);
       v = this.from && this.dur > 0 ? mixViews(this.from, target, smootherstep(clamp01((this.clock - this.start) / this.dur))) : target;

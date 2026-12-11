@@ -25,7 +25,12 @@ export interface Item {
   head?: string;
   text: string | string[];
   at?: string;
+  /** a big figure beside the words (the money) */
+  big?: string;
 }
+
+/** a little picture on the system map */
+export type Icon = "card" | "phone" | "drop" | "bed" | "bill" | "badge" | "diver" | "mail";
 
 /** A big figure (counting up) or a big phrase, its line, and where it comes from. */
 export interface Fact {
@@ -62,14 +67,25 @@ export type Card =
   | { kind: "table"; head: [string, string, string]; rows: { cells: [string, string, string]; at?: string; glow?: boolean }[]; foot?: Item; source?: string }
   /** a problem, and its answer */
   | { kind: "pairs"; head: [string, string]; rows: { a: string; b: string; at?: string }[] }
-  /** two by two: who takes part, and whose it is */
-  | { kind: "grid"; cols: [string, string]; rows: [string, string]; cells: { items: string[]; at?: string; us?: boolean }[]; foot?: Item; source?: string }
+  /** what others do, side by side: a tick or a cross under each question, and the answer last */
+  | { kind: "compare"; cols: [string, string]; rows: { name: string; who: string; marks: [boolean, boolean]; notes: [string, string]; at?: string; us?: boolean }[]; foot?: Item; source?: string }
+  /**
+   * the whole system on one page, joined up: what the guest uses, what counts their
+   * choices, the one reef it all adds up on, and what follows them home
+   */
+  | {
+      kind: "system";
+      title: string;
+      cols: { head: string; line: string; at: string; nodes: { icon: Icon; name: string; line: string }[] }[];
+      hub: { name: string; line: string; at: string };
+      loop: { text: string; at: string };
+    }
   /** one big statement, its parts, and a closing line */
   | { kind: "statement"; lead: string; text: string; items: Item[]; foot?: Item }
   /** who runs it, and the real things it needs */
   | { kind: "kit"; roles: Item[]; at?: string }
-  /** the money, then the risks */
-  | { kind: "strips"; strips: { head: string; rows: Item[] }[]; source?: string }
+  /** the money (each line with its figure), then the risks (a line each) */
+  | { kind: "strips"; strips: { head: string; rows: Item[]; short?: boolean }[]; source?: string }
   | { kind: "end" };
 
 /** Things a beat sets up as you arrive at it (going forward, once a take; or with Redo). */
@@ -111,13 +127,11 @@ export interface Beat {
   prop?: "roomcard";
   /** something beside the screen: the monthly email a guest gets */
   overlay?: "email";
-  /** the chip at the top left, if not the section's own title */
-  topic?: string;
   /** a label that stays on screen for the whole step (what the reef screen is showing) */
   tag?: string;
 }
 
-/** each section's title, shown small at the top of its slides */
+/** each section's title, in the script column beside the stage */
 export const SECTIONS = [
   "",
   "Tidekeeper",
@@ -138,6 +152,8 @@ export const SECTIONS = [
 export const LIVE_URL = "https://tidekeeper-gamma.vercel.app/";
 
 const shot = (name: "above" | "nursery" | "reef" | "outplant"): ReefShot => ({ kind: "shot", name });
+/** behind the slides, the reef camera swims on round the bay without a cut, like one long take */
+const cruise: ReefShot = { kind: "cruise" };
 
 /** the sea life a week brings back, in the order it comes */
 const LIFE = ["tang", "parrot", "turtle", "ray"] as const satisfies readonly SwimmerId[];
@@ -162,8 +178,9 @@ export const BEATS: Beat[] = [
     layout: "card",
     card: { kind: "me", tagline: "Do good. **Watch it grow.**", at: "Do good", caption: "Six Senses La Sagesse · a luxury resort in Grenada, the Caribbean" },
     clean: true,
-    tv: shot("reef"),
+    tv: cruise,
     say: "Hi judges, I'm [Your name]. On holiday, refilling this bottle does good you never see. At Six Senses La Sagesse, in Grenada, it earns you a **real coral**. Do good. Watch it grow. (lift the bottle)",
+    skip: ["in Grenada,"],
     todo: "Hold your bottle up to the camera on “refilling this bottle”, and again on “Do good”.",
   },
   {
@@ -180,7 +197,7 @@ export const BEATS: Beat[] = [
       ],
     },
     clean: true,
-    tv: shot("nursery"),
+    tv: cruise,
     say: "Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral in an underwater nursery; every choice after grows it in 3D. Later, divers **plant** it on the reef.",
   },
 
@@ -202,9 +219,8 @@ export const BEATS: Beat[] = [
       source: "Sources: IHG; Six Senses; Michelin Guide; Mr & Mrs Smith",
     },
     clean: true,
-    tv: shot("reef"),
-    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. La Sagesse's Impact Fund would cover the corals; its Earth Lab runs workshops.",
-    skip: ["its Earth Lab runs workshops."],
+    tv: cruise,
+    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world; Tidekeeper does it **through the reef**. La Sagesse's Impact Fund would cover the corals.",
   },
   {
     id: "guests",
@@ -223,7 +239,7 @@ export const BEATS: Beat[] = [
       source: "Sources: Grenada Tourism Authority, via Travel Weekly 2026; Booking.com 2025; Six Senses La Sagesse",
     },
     clean: true,
-    tv: shot("reef"),
+    tv: cruise,
     say: "The guests: **affluent** couples and families, mostly American, here for nature and wellness. They want to know their trip did **good**.",
   },
 
@@ -247,8 +263,9 @@ export const BEATS: Beat[] = [
       source: "Tourism's 8% of emissions: Lenzen et al., Nature Climate Change 2018 · laundry: AHLA average for towel and linen reuse, via Smithsonian",
     },
     clean: true,
-    tv: shot("above"),
+    tv: cruise,
     say: "Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions; resorts add plastic and laundry wastewater. On an island, the reef takes the hit, so my focus is **marine conservation**.",
+    skip: ["On an island,"],
   },
   {
     id: "lost",
@@ -269,7 +286,7 @@ export const BEATS: Beat[] = [
       ],
     },
     clean: true,
-    tv: shot("outplant"),
+    tv: cruise,
     say: "NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent** since the 1980s. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
     skip: ["since the 1980s"],
   },
@@ -288,8 +305,9 @@ export const BEATS: Beat[] = [
       ],
     },
     clean: true,
-    tv: shot("reef"),
+    tv: cruise,
     say: "Now, hotel issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say finding them takes too much **effort**. Regulators crack down on **unproven** green claims.",
+    skip: ["Booking.com finds"],
   },
   {
     id: "trend-more",
@@ -303,14 +321,12 @@ export const BEATS: Beat[] = [
       ],
     },
     clean: true,
-    tv: shot("nursery"),
-    say: "EHL's 2026 Outlook: guests want to **take part**, not just watch, and hotels aim to leave places **better**. Yet over half of US hoteliers say they're **short-staffed**.",
-    skip: ["not just watch"],
+    tv: cruise,
+    say: "EHL's 2026 Outlook: guests want to **take part**, and hotels aim to leave places **better**. Yet over half of US hoteliers say they're **short-staffed**.",
   },
   {
     id: "why",
     section: 4,
-    topic: "Problem and answer",
     layout: "card",
     card: {
       kind: "pairs",
@@ -323,7 +339,7 @@ export const BEATS: Beat[] = [
       ],
     },
     clean: true,
-    tv: shot("outplant"),
+    tv: cruise,
     say: "Tidekeeper answers each problem: choices take **seconds**, get **checked** without forms, need no new staff, and end in **real coral**.",
   },
 
@@ -333,20 +349,30 @@ export const BEATS: Beat[] = [
     section: 5,
     layout: "card",
     card: {
-      kind: "grid",
-      cols: ["A shared reward (points, trees)", "Your own living thing"],
-      rows: ["Some guests", "Every room"],
-      cells: [
-        { items: [] },
-        { items: ["Four Seasons Maldives: buy a coral sponsorship", "Six Senses Laamu, Maldives: dive to help plant"], at: "resorts that sell" },
-        { items: ["Marriott Make a Green Choice: skip housekeeping, earn points (since dropped)", "Accor Plant for the Planet: reused towels fund trees"], at: "hotels that reward" },
-        { items: ["Tidekeeper", "A real coral for each room"], at: "None", us: true },
+      kind: "compare",
+      cols: ["Every guest can join", "Yours to follow"],
+      rows: [
+        {
+          name: "Points or trees for green choices",
+          who: "Marriott Make a Green Choice (since dropped) · Accor Plant for the Planet",
+          marks: [true, false],
+          notes: ["Yes", "A shared reward"],
+          at: "hotels that reward",
+        },
+        {
+          name: "Buy a coral, or dive to plant one",
+          who: "Four Seasons Maldives · Six Senses Laamu, Maldives",
+          marks: [false, true],
+          notes: ["Some guests", "Yes"],
+          at: "resorts that sell",
+        },
+        { name: "Tidekeeper", who: "A real coral for each room", marks: [true, true], notes: ["Every room", "Yes"], at: "None", us: true },
       ],
       foot: { text: "Outside hotels: Alipay's Ant Forest, where people earn real trees (UN Champions of the Earth 2019)", at: "None" },
-      source: "Sources: Four Seasons; Six Senses; Marriott; Accor; UNEP",
+      source: "Sources: Marriott; Accor; Four Seasons; Six Senses; UNEP",
     },
     clean: true,
-    tv: shot("reef"),
+    tv: cruise,
     say: "My research found hotels that reward green choices with points or trees, and resorts that sell corals or let divers plant them. **None** lets every room earn its own.",
   },
 
@@ -367,7 +393,7 @@ export const BEATS: Beat[] = [
       foot: { text: "From behind the scenes to front of house", at: "where guests" },
     },
     clean: true,
-    tv: shot("nursery"),
+    tv: cruise,
     setup: "prepare",
     say: "The concept's underlying objective: close the gap between wanting greener choices and **making** them, by putting La Sagesse's green work where **guests see it**.",
     todo: "Arriving here starts a fresh guest on the phone, ready for check-in.",
@@ -382,7 +408,7 @@ export const BEATS: Beat[] = [
     hold: 15,
     prop: "roomcard",
     lower: "Reef partner: a licensed Grenadian coral nursery",
-    say: "Now I'm a guest. In our room, this card. One scan opens the app and reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango**, and pick how much I'll do.",
+    say: "Now I'm a guest. In our room, this card. One scan reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango**, and pick how much I'll do.",
     todo: "The room card slides in by itself. Phone: Dive in → What is it? → Next… → Name your coral: type Mango, pick a colour → Next → Some → tap a number if you like → Start.",
   },
   {
@@ -392,7 +418,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "Easiest first: a refill keeps plastic off day trips · counts once a day",
-    say: "I see three of eleven choices. My first: I refill at the pool and scan the station's code. Being there is the check: **Mango is ours**, here and on the Earth Lab's reef screen.",
+    say: "My first green choice: I refill at the pool and scan the code there. That's the check: **Mango is ours**, on my phone and on the Earth Lab's reef screen.",
     todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
   {
@@ -402,7 +428,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "Checked by: a scan where it happens · housekeeping's round · the bill · a host's card",
-    say: "Some choices **count themselves**: housekeeping marks my reused towels in one tap on their usual round, and when any guest orders lionfish, a reef pest, the bill counts it.",
+    say: "Some choices **count themselves**. I keep my towels, and housekeeping taps once on their usual round. When any guest orders lionfish, a reef pest, the bill counts it.",
     todo: "Phone: Keep your towels → Keep them. A few seconds later the round reaches the room: Mango grows, and the reef screen shows Housekeeping. The lionfish lands on the bill 3 seconds after that, or press T on “the bill counts it”.",
     cue: { kind: "till", label: "Another guest's lionfish on the bill", key: "t" },
   },
@@ -453,23 +479,16 @@ export const BEATS: Beat[] = [
       photo: "market",
       photoLine: "St George's market, Grenada",
       rows: [
-        {
-          head: "Hotel employees",
-          text: ["Fewer towels to change: towel and linen reuse cuts laundry loads ~17% on average (AHLA)", "Lighter work, no hours cut", "Thanked by name on the reef screen, if they opt in"],
-          at: "Hotel employees",
-        },
-        {
-          head: "The wider community",
-          text: ["Our reef partner is paid about US$25 a coral", "Lionfish, once on the menu, bought from local fishers", "Guests sent to Grenadian makers, and to Ocean Spirits' turtle watch (a Grenadian charity)"],
-          at: "The wider community",
-        },
-        { head: "The reef", text: ["Pilot: 300 corals planted, about 210 alive after a year (the 70% target)"], at: "turtle charity" },
+        { head: "Hotel employees", text: ["Fewer towels to change: reuse cuts laundry loads ~17% (AHLA)", "Thanked by name on the reef screen, if they opt in"], at: "Hotel employees" },
+        { head: "The wider community", text: ["Reef partner paid about US$25 a coral", "Lionfish bought from local fishers", "Guests sent to Grenadian makers and Ocean Spirits' turtle watch"], at: "The wider community" },
+        { head: "The reef", text: ["Pilot: 300 corals planted, about 210 alive after a year (70% target)"], at: "turtle charity" },
       ],
       source: "Sources: AHLA, via Smithsonian; Perry Institute (Reef Rescue Network); Ocean Spirits",
     },
     clean: true,
-    tv: shot("reef"),
+    tv: cruise,
     say: "**Hotel employees** get fewer towels to change, and thanks by name. **The wider community**: our reef partner is paid per coral, local fishers sell the lionfish, and guests visit local makers and a turtle charity.",
+    skip: ["and a turtle charity"],
   },
   {
     id: "targets",
@@ -487,18 +506,46 @@ export const BEATS: Beat[] = [
     section: 9,
     layout: "card",
     card: {
-      kind: "panel",
-      title: "Every room earns its **own**",
-      rows: [
-        { head: "Technology", text: "A real coral for every room, grown in 3D on the reef screen", at: "every room" },
-        { head: "Delivery", text: "Checked by a scan, or by what already runs: housekeeping's round, the bill, host cards", at: "through systems" },
-        { head: "Resources", text: "The reef partner's dives and the Impact Fund", at: "already runs" },
-        { head: "Then", text: "Monthly photos bring guests back", at: "following it home" },
+      kind: "system",
+      title: "One connected system: every room earns its **own**",
+      cols: [
+        {
+          head: "Technology",
+          line: "What the guest uses",
+          at: "every room",
+          nodes: [
+            { icon: "card", name: "Room card", line: "One scan, no login" },
+            { icon: "phone", name: "The app", line: "Choices, and the coral in 3D" },
+          ],
+        },
+        {
+          head: "Delivery",
+          line: "Counted by what already runs",
+          at: "daily routines",
+          nodes: [
+            { icon: "drop", name: "Station code", line: "Refills" },
+            { icon: "bed", name: "Housekeeping", line: "Towels kept" },
+            { icon: "bill", name: "The bill", line: "Lionfish" },
+            { icon: "badge", name: "Host's card", line: "Workshops" },
+          ],
+        },
+        {
+          head: "Resources",
+          line: "Paid by the Impact Fund",
+          at: "follows you",
+          nodes: [
+            { icon: "diver", name: "Reef partner", line: "Grows, photographs and plants each coral" },
+            { icon: "mail", name: "Monthly photo", line: "Watch it grow from home" },
+          ],
+        },
       ],
+      hub: { name: "One shared reef", line: "On the Earth Lab's reef screen, and the reef team's dashboard", at: "count each" },
+      loop: { text: "…and guests come back to see it", at: "home" },
     },
     clean: true,
-    tv: shot("nursery"),
-    say: "What's **creative and innovative** isn't the coral. It's **every room** earning its own, through systems the resort already runs, then following it home.",
+    tv: cruise,
+    hold: 12,
+    say: "What's **creative and innovative** isn't the coral. It's one **connected system**: every room earns its own, the resort's daily routines count each choice, and it follows you home.",
   },
 
   // 10. Why it's Six Senses -------------------------------------------------------------------------
@@ -527,9 +574,8 @@ export const BEATS: Beat[] = [
       source: "Six Senses La Sagesse",
     },
     clean: true,
-    tv: shot("outplant"),
-    say: "It's true to Six Senses: reconnect with **yourself** through time in nature, with **others** through a reef you grow together, with **the world** through a real coral. Every guest can join, at any pace.",
-    skip: ["at any pace."],
+    tv: cruise,
+    say: "It's true to Six Senses: reconnect with **yourself** through time in nature, with **others** through a reef you grow together, with **the world** through a real coral. Every guest can join.",
   },
 
   // 11. How it runs --------------------------------------------------------------------------------
@@ -551,7 +597,7 @@ export const BEATS: Beat[] = [
       at: "plants each",
     },
     clean: true,
-    tv: shot("nursery"),
+    tv: cruise,
     say: "Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows, photographs and plants each coral.",
   },
   {
@@ -564,31 +610,32 @@ export const BEATS: Beat[] = [
         {
           head: "The money (estimates)",
           rows: [
-            { head: "Per coral", text: "≈ US$25 to grow and plant, paid by the Impact Fund · free to guests · one per room that joins", at: "Impact Fund" },
-            { head: "Pilot", text: "300 corals · about 2 months · US$7,500 · at month 3, go on if 40% of stays join", at: "The pilot" },
-            { head: "Year one", text: "≈ 1,700 corals ≈ US$42,000 · the Fund: ≥ US$53,000 a year", at: "If one joining" },
-            { head: "Payback", text: "If 1 in 20 joining stays rebooks direct (beyond the usual rate): ≈ US$39,700 a year of booking-site fees saved", at: "saves about" },
-            { head: "Hotel's own cost", text: "≈ US$2,500: reef screen, print, hosting", at: "spending just" },
+            { big: "US$25", head: "Per coral", text: "To grow and plant one · paid by the Impact Fund, free to guests", at: "Each coral" },
+            { big: "300", head: "The pilot", text: "Corals, about US$7,500 · at month 3, go on if 40% of stays join", at: "300-coral pilot" },
+            { big: "US$42,000", head: "Year one", text: "About 1,700 corals, one per room that joins · the Fund holds ≥ US$53,000", at: "If one joining" },
+            { big: "US$40,000", head: "Saved a year", text: "In booking-site fees, if 1 in 20 joining stays books direct (beyond the usual rate)", at: "the hotel saves" },
+            { big: "US$2,500", head: "The hotel's own cost", text: "Reef screen, print and hosting", at: "booking-site fees" },
           ],
         },
         {
           head: "The risks",
+          short: true,
           rows: [
-            { head: "A coral dies", text: "We tell you, and plant a spare", at: "If a coral dies" },
-            { head: "Storms, heat", text: "Two nursery sites, at two depths" },
-            { head: "Costs rise", text: "Re-tender; top up the Fund from the fees saved" },
-            { head: "Privacy", text: "A room code, no login · email only if you opt in" },
-            { head: "Data", text: "The pilot uses a nightly export" },
-            { head: "Partner", text: "About 150 corals a month, set by tender" },
+            { head: "A coral dies:", text: "we tell you, and plant a spare", at: "If a coral dies" },
+            { head: "Storms, heat:", text: "two nursery sites, at two depths" },
+            { head: "Costs rise:", text: "re-tender; fees saved top up the Fund" },
+            { head: "Privacy:", text: "a room code, no login; email only if you opt in" },
+            { head: "Data:", text: "the pilot uses a nightly export" },
+            { head: "Partner:", text: "about 150 corals a month, set by tender" },
           ],
         },
       ],
-      source: "Per coral: the Perry Institute's US$25 'Adopt a Coral' gift to grow and plant one (a benchmark; the tender sets the price) · commission: 5 nights × US$630 × 15% · the Fund: 0.5% of revenue (≥ US$53,000 counts rooms alone)",
+      source: "Per coral: the Perry Institute's US$25 'Adopt a Coral' (a benchmark; the tender sets the price) · fees: 5 nights × US$630 × 15% · the Fund: 0.5% of revenue (≥ US$53,000 from rooms alone)",
     },
     clean: true,
-    tv: shot("outplant"),
+    tv: cruise,
     hold: 13,
-    say: "The **Impact Fund** pays 25 dollars a coral, free to guests. The pilot: **300 corals**. If one joining stay in twenty rebooks directly, the hotel saves about 40,000 dollars in booking-site fees, spending just 2,500 beyond the Fund. If a coral dies, we **replant**.",
+    say: "Each coral costs about **25 dollars**, paid by the Impact Fund, free to guests. We start with a **300-coral pilot**. If one joining stay in twenty books direct, the hotel saves about **40,000 dollars** a year in booking-site fees. If a coral dies, we **replant**.",
   },
 
   // 12. The close ------------------------------------------------------------------------------------
@@ -606,8 +653,7 @@ export const BEATS: Beat[] = [
       qr: "Now every guest",
       credit: "Molinere Underwater Sculpture Park, Grenada · Jason deCaires Taylor, 2006 · photo: SunCat, CC BY 2.0",
     },
-    say: "Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Try it: scan the code. Do good. Watch it grow. (raise the bottle) Thank you!",
-    skip: ["Try it: scan the code."],
+    say: "Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Do good. Watch it grow. (raise the bottle) Thank you!",
     todo: "Raise the bottle on “Do good”.",
   },
   {
@@ -616,7 +662,7 @@ export const BEATS: Beat[] = [
     layout: "card",
     card: { kind: "end" },
     clean: true,
-    tv: shot("above"),
+    tv: cruise,
     hold: 3,
     say: "(Hold for 3 seconds, then stop.)",
   },
@@ -682,8 +728,11 @@ export function cardCues(c: Card | undefined): string[] {
       return [...of(c.rows), ...of(c.foot ? [c.foot] : [])];
     case "pairs":
       return of(c.rows);
-    case "grid":
-      return [...of(c.cells), ...of(c.foot ? [c.foot] : [])];
+    case "compare":
+      return [...of(c.rows), ...of(c.foot ? [c.foot] : [])];
+    case "system":
+      // in the order you say them: the guest's side, what counts, the reef, then home
+      return [c.cols[0].at, c.cols[1].at, c.hub.at, c.cols[2].at, c.loop.at];
     case "statement":
       return [...of(c.items), ...of(c.foot ? [c.foot] : [])];
     case "kit":

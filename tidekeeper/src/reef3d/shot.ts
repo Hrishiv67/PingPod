@@ -20,7 +20,9 @@ export type ReefShot =
   /** the year on the restoration site, from January (0) to now (1), at progress.current */
   | { kind: "timelapse"; progress: { current: number } }
   /** go up close to something that was tapped */
-  | { kind: "point"; at: [number, number, number]; size?: number };
+  | { kind: "point"; at: [number, number, number]; size?: number }
+  /** a slow, unbroken swim round the bay (behind the video's slides) */
+  | { kind: "cruise" };
 
 export const shotKey = (s: ReefShot): string => {
   switch (s.kind) {

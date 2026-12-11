@@ -7,7 +7,7 @@
 import { use, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { loadEngine } from "./engine.ts";
-import { coralShot, diveKeys, siteShot, SHOTS, TIMELAPSE } from "./camera.ts";
+import { coralShot, CRUISE, CRUISE_SECONDS, diveKeys, siteShot, SHOTS, TIMELAPSE } from "./camera.ts";
 import { attachTouch, type Look } from "./interact.ts";
 import { shotKey, type PickInfo, type ReefShot, type SwimmerId } from "./shot.ts";
 import type { ReefPick } from "./pick.ts";
@@ -86,7 +86,7 @@ export default function ReefView(props: ReefViewProps) {
       onCoral: (tag) => latest.current.onCoral?.(tag),
       onPick: (p) => latest.current.onPick?.(info(p)),
       onHover: (p, at) => latest.current.onHover?.(p && info(p), at),
-      canSwing: () => latest.current.shot.kind !== "dive" && latest.current.shot.kind !== "timelapse" && !latest.current.still,
+      canSwing: () => !["dive", "timelapse", "cruise"].includes(latest.current.shot.kind) && !latest.current.still,
       look: () => latest.current.look ?? "swing",
     });
     const off = engine.onFrame((dt) => {
@@ -132,6 +132,8 @@ export default function ReefView(props: ReefViewProps) {
         lifeSet.current = lifeTo;
       }
       if (lapse !== null) engine.director.scrub(TIMELAPSE, lapse);
+      // the cruise goes round on the reef's own clock (it stands still when time does)
+      if (p.shot.kind === "cruise") engine.director.cruise(CRUISE, engine.time / CRUISE_SECONDS);
       // the dive follows its progress
       if (p.shot.kind === "dive") {
         if (!diveRef.current || diveRef.current.mine !== p.mine) diveRef.current = { mine: p.mine, keys: diveKeys(mineKey()) };
@@ -175,7 +177,7 @@ export default function ReefView(props: ReefViewProps) {
     lastShot.current = key;
     const site = engine.world.reef.site;
     site.setTag(s.kind === "planted" ? s.spot : null, s.kind === "planted" ? String(s.tag).padStart(4, "0") : "");
-    if (s.kind === "dive" || s.kind === "timelapse") return; // the frame loop scrubs it
+    if (s.kind === "dive" || s.kind === "timelapse" || s.kind === "cruise") return; // the frame loop moves it
     const d = engine.director;
     // a screen that was out of shot when its shot changed comes back on the new one, not
     // gliding over from where it fell asleep

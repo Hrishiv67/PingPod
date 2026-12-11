@@ -1,6 +1,6 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "../styles/studio.css";
-import { BEATS, beatSecs, coversStage, LIVE_URL, planStarts, saidAt, SECTIONS, SHOWS, spoken, tourStops, type Beat, type Card } from "./beats.ts";
+import { BEATS, beatSecs, coversStage, LIVE_URL, planStarts, saidAt, SECTIONS, SHOWS, spoken, tourStops, type Beat, type Card, type Icon } from "./beats.ts";
 import { canRecord, clock, megabytes, Recorder, type Take } from "./recorder.ts";
 import { STUDIO_KEYS, type FrameApi } from "./frame.ts";
 import { TakeLog, TILL, towelsCounted } from "./take.ts";
@@ -732,9 +732,6 @@ function useLeaving<T>(id: string | null, item: T, wait: boolean): Slot<T>[] {
   return slots;
 }
 
-/** slides that carry their section's title, small, top left */
-const TOPICS = new Set<Card["kind"]>(["panel", "facts", "table", "pairs", "grid", "statement", "kit", "strips"]);
-
 /** The current card; the last one leaves first, then this one comes in. */
 function Cards({ beat, name }: { beat: Beat; name: string }) {
   const slots = useLeaving(beat.card ? beat.id : null, beat, true);
@@ -742,7 +739,6 @@ function Cards({ beat, name }: { beat: Beat; name: string }) {
     <>
       {slots.map(({ id, item: b, out }) => (
         <div key={id} className={`st-card is-${b.card!.kind}${out ? " is-out" : ""}`}>
-          {TOPICS.has(b.card!.kind) && <p className="stc-topic">{b.topic ?? SECTIONS[b.section]}</p>}
           <CardBody beat={b} name={name} />
         </div>
       ))}
@@ -1000,39 +996,41 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
         </div>
       );
     }
-    case "grid": {
-      const t = timing(say, [...card.cells.map((c) => c.at), card.foot?.at]);
+    case "compare": {
+      const t = timing(say, [...card.rows.map((r) => r.at), card.foot?.at]);
       return (
-        <div className="stc-grid">
-          <span />
-          {card.cols.map((c) => (
-            <p key={c} className="stc-grid-col">
-              {c}
-            </p>
-          ))}
-          {card.rows.map((row, r) => (
-            <Fragment key={row}>
-              <p className="stc-grid-row">{row}</p>
-              {[0, 1].map((c) => {
-                const n = r * 2 + c;
-                const cell = card.cells[n];
-                return (
-                  <div key={c} className={`stc-cell${cell.us ? " is-us stc-r" : cell.items.length ? " stc-r" : " is-empty"}`} style={at(t[n])}>
-                    {cell.items.length ? cell.items.map((it) => <p key={it}>{it}</p>) : <p aria-label="none">—</p>}
-                  </div>
-                );
-              })}
-            </Fragment>
+        <div className="stc-compare">
+          <div className="stc-cmp is-head">
+            <span />
+            {card.cols.map((c) => (
+              <p key={c}>{c}</p>
+            ))}
+          </div>
+          {card.rows.map((r, n) => (
+            <div key={n} className={`stc-cmp stc-r${r.us ? " is-us" : ""}`} style={at(t[n])}>
+              <div className="stc-cmp-name">
+                <p className="stc-cmp-what">{r.name}</p>
+                <p className="stc-cmp-who">{r.who}</p>
+              </div>
+              {r.marks.map((yes, k) => (
+                <div key={k} className={`stc-mark${yes ? " is-yes" : " is-no"}`}>
+                  <span aria-label={yes ? "yes" : "no"}>{yes ? "✓" : "✗"}</span>
+                  <p>{r.notes[k]}</p>
+                </div>
+              ))}
+            </div>
           ))}
           {card.foot && (
-            <p className="stc-grid-foot stc-r" style={at(t[card.cells.length])}>
+            <p className="stc-foot stc-cmp-foot stc-r" style={at(t[card.rows.length])}>
               {card.foot.text as string}
             </p>
           )}
-          {card.source && <p className="stc-source stc-grid-source">{card.source}</p>}
+          {card.source && <p className="stc-source">{card.source}</p>}
         </div>
       );
     }
+    case "system":
+      return <SystemMap card={card} say={say} />;
     case "statement": {
       const t = timing(say, [...card.items.map((r) => r.at), card.foot?.at]);
       return (
@@ -1081,15 +1079,22 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
       return (
         <div className="stc-strips">
           {card.strips.map((s) => (
-            <section key={s.head} className="stc-strip-col">
+            <section key={s.head} className={`stc-strip-col${s.short ? " is-short" : ""}`}>
               <h2 className="stc-strip-title">{s.head}</h2>
               {s.rows.map((r) => {
                 const k = n++;
                 const lit = r.at ? t[c++] : null;
-                return (
-                  <div key={k} className={`stc-sr stc-r${lit ? " is-live" : ""}`} style={at(lit ?? { d: 0.3, len: 600 })}>
-                    <p className="stc-r-head">{r.head}</p>
-                    <Lines text={r.text} />
+                return s.short ? (
+                  <p key={k} className={`stc-sr is-line stc-r${lit ? " is-live" : ""}`} style={at(lit ?? { d: 0.3, len: 600 })}>
+                    <b>{r.head}</b> {r.text as string}
+                  </p>
+                ) : (
+                  <div key={k} className={`stc-sr stc-r${r.big ? " has-big" : ""}${lit ? " is-live" : ""}`} style={at(lit ?? { d: 0.3, len: 600 })}>
+                    {r.big && <p className="stc-sr-big">{r.big}</p>}
+                    <div>
+                      <p className="stc-r-head">{r.head}</p>
+                      <Lines text={r.text} />
+                    </div>
                   </div>
                 );
               })}
@@ -1111,7 +1116,6 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
             <p className="stc-by">{name}</p>
             <p className="stc-for">for Six Senses La Sagesse, Grenada</p>
             <LiveQr caption="Try the live app" />
-            <p className="stc-disclaimer">DECA × EHL Hospitality Sustainability Innovation Challenge. A student concept, not affiliated with Six Senses or IHG.</p>
           </div>
           <div className="stc-sources">
             <p className="stc-sources-head">Sources</p>
@@ -1165,6 +1169,149 @@ function Kit({ style }: { style: CSSProperties }) {
         <img className="stc-thing-screen" src="/photos/reefscreen.jpg" alt="The reef screen" />
         <figcaption>Reef screen · in the Earth Lab</figcaption>
       </figure>
+    </div>
+  );
+}
+
+/** the system map's little pictures: plain line drawings, one colour */
+const ICONS: Record<Icon, ReactNode> = {
+  card: (
+    <>
+      <rect x="7" y="10" width="26" height="20" rx="3" />
+      <path d="M12 17h10M12 23h16" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="12" y="5" width="16" height="30" rx="3.5" />
+      <path d="M18 30.5h4" />
+    </>
+  ),
+  drop: <path d="M20 6c-6 8-9 12.5-9 17a9 9 0 0 0 18 0c0-4.5-3-9-9-17z" />,
+  bed: (
+    <>
+      <rect x="8" y="11" width="24" height="18" rx="2.5" />
+      <path d="M8 17.5h24M8 23h24" />
+    </>
+  ),
+  bill: <path d="M11 6h18v28l-3-2-3 2-3-2-3 2-3-2-3 2zM15 13h10M15 19h10M15 25h6" />,
+  badge: (
+    <>
+      <rect x="10" y="7" width="20" height="27" rx="3" />
+      <circle cx="20" cy="17" r="4" />
+      <path d="M14.5 28h11" />
+    </>
+  ),
+  diver: <path d="M20 34V21m0 4-6-8m6 5 6-8m-12 3-2-6m2 6 4-5m8 2-2-5m2 5 4-4" />,
+  mail: (
+    <>
+      <rect x="7" y="11" width="26" height="18" rx="2.5" />
+      <path d="m8 12.5 12 9 12-9" />
+    </>
+  ),
+};
+
+/** where each box sits on the map (left, top, width, height, in stage pixels) */
+const SYS_BOX: Record<string, [number, number, number, number]> = {
+  a0: [0, 96, 400, 128],
+  a1: [0, 254, 400, 128],
+  b0: [470, 96, 255, 112],
+  b1: [745, 96, 255, 112],
+  b2: [470, 222, 255, 112],
+  b3: [745, 222, 255, 112],
+  hub: [470, 376, 530, 200],
+  c0: [1080, 96, 400, 158],
+  c1: [1080, 284, 400, 128],
+};
+const SYS_HEAD: [number, number][] = [
+  [0, 400],
+  [470, 530],
+  [1080, 400],
+];
+/** the wires between them, and the long way home along the bottom */
+const SYS_WIRE = {
+  a: "M200 224V254",
+  aHub: "M400 318C440 318 430 476 470 476",
+  bHub: "M735 334V376",
+  hubC: "M1000 476C1042 476 1038 175 1080 175",
+  c: "M1280 254V284",
+  loop: "M1280 412V612Q1280 646 1246 646H234Q200 646 200 612V382",
+};
+
+/**
+ * Everything at once, joined up: the guest's side, the resort's routines that count each
+ * choice, the one reef they all add up on, and what follows the guest home. Each part
+ * arrives as you name it; then the wires keep flowing, so it reads as one live system.
+ */
+function SystemMap({ card, say }: { card: Extract<Card, { kind: "system" }>; say: string }) {
+  const [ta, tb, th, tc, tl] = timing(say, [card.cols[0].at, card.cols[1].at, card.hub.at, card.cols[2].at, card.loop.at]);
+  const later = (t: Timed, s: number): Timed => ({ d: t.d + s, len: t.len });
+  const colT = [ta, tb, tc];
+  const wires: [keyof typeof SYS_WIRE, Timed][] = [
+    ["a", later(ta, 0.4)],
+    ["bHub", th],
+    ["aHub", later(th, 0.2)],
+    ["hubC", tc],
+    ["c", later(tc, 0.4)],
+    ["loop", tl],
+  ];
+  const place = (k: string, t: Timed, extra: Record<string, string | number> = {}) => {
+    const [x, y, w, h] = SYS_BOX[k];
+    return at(t, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, ...extra });
+  };
+  return (
+    <div className="stc-system">
+      <h2 className="stc-sys-title">
+        <Rise text={card.title} />
+      </h2>
+      <div className="stc-sys">
+        <svg className="stc-sys-wires" viewBox="0 0 1480 700" aria-hidden="true">
+          <defs>
+            <marker id="stc-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0 0 10 5 0 10z" fill="var(--cyan)" />
+            </marker>
+          </defs>
+          {wires.map(([k, t]) => (
+            <g key={k} style={at(t)}>
+              <path className="stc-wire" d={SYS_WIRE[k]} pathLength={1} />
+              <path className="stc-wire-flow" d={SYS_WIRE[k]} pathLength={1} markerEnd="url(#stc-arrow)" />
+            </g>
+          ))}
+        </svg>
+        {card.cols.map((col, n) => (
+          <div key={col.head} className="stc-sys-head stc-r" style={at(colT[n], { left: `${SYS_HEAD[n][0]}px`, width: `${SYS_HEAD[n][1]}px`, ["--tone" as string]: SEQ_TONES[n] })}>
+            <p className="stc-sys-tag">{col.head}</p>
+            <p className="stc-sys-line">{col.line}</p>
+          </div>
+        ))}
+        {card.cols.flatMap((col, n) =>
+          col.nodes.map((node, k) => (
+            <div
+              key={`${n}.${k}`}
+              className={`stc-node stc-r${n === 1 ? " is-small" : ""}`}
+              style={place(`${"abc"[n]}${k}`, later(colT[n], k * 0.18), { ["--tone" as string]: SEQ_TONES[n] })}
+            >
+              <svg className="stc-node-icon" viewBox="0 0 40 40" aria-hidden="true">
+                {ICONS[node.icon]}
+              </svg>
+              <div>
+                <p className="stc-node-name">{node.name}</p>
+                <p className="stc-node-line">{node.line}</p>
+              </div>
+            </div>
+          )),
+        )}
+        <div className="stc-node is-hub stc-r is-live" style={place("hub", th, { ["--tone" as string]: "var(--gold)" })}>
+          <img src="/photos/reefscreen.jpg" alt="The reef screen" />
+          <div>
+            <p className="stc-node-name">{card.hub.name}</p>
+            <p className="stc-node-line">{card.hub.line}</p>
+          </div>
+        </div>
+        <p className="stc-sys-loop stc-r" style={at(tl)}>
+          {card.loop.text}
+        </p>
+      </div>
     </div>
   );
 }
