@@ -1490,8 +1490,8 @@ const SOURCES = [
   "EHL Outlook 2026; AHLA 2026; Cloudbeds",
   "Four Seasons Maldives; Six Senses Laamu; Marriott; Accor; UNEP",
   "Goldstein, Cialdini & Griskevicius 2008",
-  "Deloitte 2025; AHLA via Smithsonian",
-  "Perry Institute (US$25 benchmark); Reef Rescue Network 2025; GEF",
+  "Deloitte 2025; AHLA via Smithsonian; GEF",
+  "Perry Institute (US$25 benchmark); Reef Rescue Network 2025",
   "Map: Natural Earth. Photos: Wikimedia Commons (SunCat, CC BY 2.0; Stefan und Bille, CC BY-SA 3.0; Stabbur's Master, CC BY-SA 2.0); NOAA",
 ];
 

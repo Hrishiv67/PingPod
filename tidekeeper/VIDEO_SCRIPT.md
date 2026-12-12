@@ -191,7 +191,7 @@ At the southern end of the Caribbean's island chain, just north of Venezuela. Th
 
 ### 1 · 0:00 · Opening
 
-**Screen:** you, big, beside the words, over the live reef. Under them: "Six Senses La Sagesse · a luxury resort in Grenada, the Caribbean". The tagline "Do good. Watch it grow." rises as you say it.
+**Screen:** you, big, beside the words, over the live reef. Under them: "Six Senses La Sagesse, Grenada". The tagline "Do good. Watch it grow." rises as you say it.
 
 > Hi judges, I'm [Your name]. On holiday, refilling this bottle does good you never see. At Six Senses La Sagesse, it earns you a **real coral**. Do good. Watch it grow. (lift the bottle)
 
@@ -209,9 +209,9 @@ At the southern end of the Caribbean's island chain, just north of Venezuela. Th
 - **Its purpose:** reconnect people with themselves, others and the world.
 - **Tidekeeper:** does it through the reef.
 - **Every resort:** an Impact Fund (0.5% of revenue) and an Earth Lab.
-- **Under the photo:** La Sagesse, Grenada · opened 2024, the brand's first in the Caribbean · 71 suites and villas.
+- **Under the photo:** La Sagesse, Grenada · opened 2024, the brand's first in the Caribbean.
 
-Sources: IHG; Six Senses; Michelin Guide. (The full facts, such as the Fund's 2025 name and La Sagesse's own water and gardens, are in the FAQ and Sources, not on the slide.)
+Sources: IHG 2019; Six Senses; Michelin Guide. (The full facts, such as the 71 suites and villas, the Fund's 2025 name and La Sagesse's own water and gardens, are in the FAQ and Sources, not on the slide.)
 
 > Six Senses is IHG's **luxury** wellness brand with a purpose of reconnecting people with the world, and Tidekeeper does that **through the reef**.
 
@@ -226,7 +226,7 @@ Sources: IHG; Six Senses; Michelin Guide. (The full facts, such as the Fund's 20
 - **They want:** a trip that does good.
 - **What stops them:** the effort.
 
-Sources: Grenada Tourism Authority, via Travel Weekly 2026; Six Senses. (The 93% and the 4 in 10 come two slides later, with their sources.)
+Sources: Grenada Tourism Authority, Travel Weekly 2026; Six Senses. (The 93% and the 4 in 10 come two slides later, with their sources.)
 
 > The guests are **affluent**, wellness-minded couples and families, mostly American, here for the reef. They want a trip that does **good**, without the homework.
 
@@ -258,7 +258,7 @@ Beside each share, its count in smaller type (67% 10 of 15, 89% 8 of 9, 53% 8 of
 | Lionfish | Eat young reef fish | Order the lionfish |
 | Mangrove loss | Silt, lost fish nurseries | Plant mangroves |
 
-Then: "My focus: marine conservation." Source line: "8% of emissions: Lenzen et al., Nature Climate Change 2018". (The ~17% laundry figure is in the FAQ and Sources.)
+Then: "My focus: marine conservation." Source line: "8% of emissions: Lenzen et al. 2018". (The ~17% laundry figure is in the FAQ and Sources.)
 
 > Tourism's environmental issues start with about **8 percent** of global emissions [plus plastic and laundry wastewater], and since the reef takes the hit, I focus on **marine conservation**.
 
@@ -316,7 +316,7 @@ Then: "My focus: marine conservation." Source line: "8% of emissions: Lenzen et 
 | Buy a coral, or dive to plant one: Four Seasons Maldives · Six Senses Laamu, Maldives | ✗ Some guests | ✓ Yes |
 | **Tidekeeper**: your own real coral, followed home | ✓ Every room | ✓ Yes |
 
-Source line: "Sources: Marriott; Accor; Four Seasons; Six Senses".
+The programme names sit in each row, so there is no separate source line.
 
 > My research found hotels that give points or trees for green choices and resorts that sell corals, but **none** lets every room earn its own.
 
@@ -336,7 +336,7 @@ Source line: "Sources: Marriott; Accor; Four Seasons; Six Senses".
 
 ### 14 · 2:22 (2:27) · The first choice earns the coral
 
-**Screen:** Today, then the pool station's code is scanned. The phone says **"Mango is yours!"**; the reef screen says "Mango was earned". Caption: "A refill keeps plastic off day trips".
+**Screen:** Today, then the pool station's code is scanned. The phone says **"Mango is yours!"**; the reef screen says "Mango was earned".
 
 > My first choice is a refill, so I fill my bottle at the pool and scan the code. That counts it, and **Mango is ours**, on my phone and the Earth Lab's reef screen.
 
@@ -352,7 +352,7 @@ Source line: "Sources: Marriott; Accor; Four Seasons; Six Senses".
 
 ### 16 · 2:47 (2:52) · The shared reef
 
-**Screen:** the host's card is scanned; the spotted eagle ray comes back on both screens. Caption: "Guests copy guests (Goldstein, Cialdini & Griskevicius, 2008)".
+**Screen:** the host's card is scanned; the spotted eagle ray comes back on both screens. Caption: "Guests copy guests (Goldstein et al. 2008)".
 
 > At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on this shared reef and bring sea life back. It's shared because **guests copy guests**.
 
@@ -386,7 +386,7 @@ Source line: "Sources: Marriott; Accor; Four Seasons; Six Senses".
 - **The wider community:** about US$42,000 a year to a Grenadian reef nursery · lionfish bought from local fishers · free reef lessons for island schools.
 - **The reef, year one (est.):** about 1,200 surviving corals.
 
-Source line: "Sources: Deloitte 2025; Perry Institute · estimates". (Staff are thanked by name only if they opt in; the lionfish and school lessons are proposed. The working, about 3,370 stays a year with half joining, 1,700 corals and 70% surviving, is in the FAQ.)
+Source line: "Perry Institute · estimates" (Deloitte 2025 is on its bullet). (Staff are thanked by name only if they opt in; the lionfish and school lessons are proposed. The working, about 3,370 stays a year with half joining, 1,700 corals and 70% surviving, is in the FAQ.)
 
 > **Hotel employees** get lighter rounds and reef training, and **the wider community** gets about **42,000 dollars** a year for a Grenadian nursery plus free reef lessons for island schools. [The reef gets about **1,200 surviving corals**.]
 
@@ -427,7 +427,7 @@ Holds 12 seconds, so the map can be read.
 Strip, "Every guest can join":
 
 - **Kids:** Grow With Six Senses.
-- **No phone:** tell your GEM, or keep your towels; a digital detox still counts. (GEM is La Sagesse's Guest Experiences Maker.)
+- **No phone:** tell your GEM, or keep your towels. (GEM is La Sagesse's Guest Experiences Maker.)
 - **Lionfish:** on the Eat With Six Senses menu (proposed).
 
 > It fits Six Senses because you reconnect with **yourself** through your coral, with **others** through a shared reef, and with **the world** through a real one. Every guest can join, even without a phone.
@@ -474,7 +474,7 @@ Holds 13 seconds, so the figures can be read.
 
 ### 26 · 4:52 (5:00) · Close
 
-**Screen:** you, big, over the Molinere Underwater Sculpture Park (Jason deCaires Taylor, 2006), brightened so the statues read. The tagline, and a QR code that opens the live app, captioned "Scan to try it yourself: the live reef and the app, on your phone". 
+**Screen:** you, big, over the Molinere Underwater Sculpture Park (Jason deCaires Taylor, 2006), brightened so the statues read. The tagline, and a QR code that opens the live app, captioned "Scan to try it yourself". 
 
 > Twenty years ago, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Do good. Watch it grow. (raise the bottle) Thank you!
 
@@ -832,6 +832,8 @@ The script was scored by three independent strict judges (content, presentation,
 | Third recorded take (v14) | content about 91–95 of 100 on my own read, delivery not gradable from the pictures alone (see the full grade in the reply) | | ran 5:24, about 22 seconds over: **not judged unless cut to 5:00** |
 | v15 (this one) | not re-scored: the cuts and clean-up below | | about 5:02 at your pace before pauses are cut, 4:56 with the four bracketed bits skipped |
 
+What changed in the slides in v16 (grey and filler text): every slide's captions, credits and source lines are now one ink and at least 22 px, with no grey or faded text on the stage. Descriptions and sources shortened to a name and year (for example "NOAA, ICRI 2025", "Booking.com 2025", "EHL Outlook 2026"); dropped: the room count under the brand photo, the "one per room" and "POOL" tile captions, the "A refill keeps plastic off day trips" caption, "Tap anything on the reef to meet it", the St George's photo caption, and the row line under Tidekeeper on the research slide. Every source still appears on the end card (14 lines). Kept: "Exploratory research, n = 15", "demo data", "(proposed)", "(est.)" and the Molinere photo licence.
+
 What changed in v16, from your notes on v15 (767 words, about the same length as before):
 
 | You said | v16 |
@@ -867,7 +869,7 @@ What changed in v14, from your notes (about 820 words in 27 steps; 4:57 at 175, 
 | A strict outside review: one savings figure looks like a promise | The money slide shows the range: 2% ≈ US$16,000, 5% ≈ US$40,000, 8% ≈ US$64,000; an FAQ shows the working |
 | Restoring coral doesn't cut carbon | Step 6's carbon row: "Restore reef, cut laundry energy" |
 | Going on at 40% joining isn't enough of a test | Month 3: 40% join, still ≤ US$25 a coral, no extra housekeeping time; survival reported at month 14 before year two is funded |
-| Guests who come to switch off | "No phone: tell your GEM, or keep your towels; a digital detox still counts" |
+| Guests who come to switch off | "No phone: tell your GEM, or keep your towels" (v14; trimmed in v16) |
 | What sets it apart should be one line | Tidekeeper's row: "Your own real coral, followed home" |
 | Label the survey as exploratory, with counts | Each bar shows its count; "Exploratory research, n = 15, not all luxury travellers" |
 | The slides feel congested | Every slide cut to what the line needs: no gold takeaway under the chart, no extra source lines, the brand and guest panels one short line a row, the money slide one short line a figure, the risks a few words each, Ant Forest and the "front of house" line gone. Details moved here, to the FAQ and Sources. Three short specifics kept on screen: "the brand's first in the Caribbean", lionfish on the Eat With Six Senses menu, and "then: other Six Senses island resorts" |
