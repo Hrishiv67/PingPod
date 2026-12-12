@@ -555,9 +555,8 @@ export function Studio() {
       <section className="st-prompt" aria-label="Script">
         <div className="st-script" key={beat.id}>
           <p className="st-say">{prompter(spoken(beat.say, showName), beat.skip ?? [], late)}</p>
-          {(beat.todo || beat.cue || beat.setup) && (
+          {(beat.cue || beat.setup) && (
             <div className="st-acts">
-              {beat.todo && <p className="st-todo">{beat.todo}</p>}
               {beat.cue && (
                 <button type="button" className="st-btn is-cue" onClick={cue}>
                   <kbd>{beat.cue.key.toUpperCase()}</kbd> {beat.cue.label}

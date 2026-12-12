@@ -176,15 +176,15 @@ test("the script covers everything the judges look for, from scratch, without na
   const all = said.join(" ");
   const has = (w: string) => assert.ok(all.includes(w), `says "${w}"`);
   // the brand and its guests
-  for (const w of ["luxury", "my own survey of 15 travellers", "eight of nine", "affluent", "does it through the reef", "impact fund", "earth lab"]) has(w);
+  for (const w of ["luxury", "my own survey of 15 travellers", "eight of nine", "affluent", "through the reef", "impact fund", "earth lab"]) has(w);
   // the issues, and the trends
   for (const w of ["8 percent", "marine conservation", "97 percent", "84 percent", "booking sites take", "wellness-minded", "without the homework", "31 percent", "93 percent", "four in ten", "regulators", "short-staffed"]) has(w);
   // research, and the concept
-  for (const w of ["my research", "every room earn its own", "underlying objective", "raises awareness", "involves every guest", "changes perception and behaviour"]) has(w);
+  for (const w of ["my research", "every room earn its own", "underlying objective", "raising awareness", "involving every guest", "changing perception and behaviour"]) has(w);
   // the stay, live
   for (const w of ["reserves a real baby coral for our room", "mango is ours", "count themselves", "guests copy guests", "reef receipt", "photograph each nursery tree"]) has(w);
   // impact, and how it's measured
-  for (const w of ["impact on each stakeholder", "guests learn", "the hotel gets", "hotel employees", "reef training", "the wider community", "island schools", "engagement", "perception", "one in twenty"]) has(w);
+  for (const w of ["impact on each stakeholder", "learn how a stay helps a reef", "the hotel gets green claims backed by real counts", "hotel employees", "reef training", "the wider community", "island schools", "engagement", "perception", "one in twenty"]) has(w);
   // what's new (one connected system), and why it's Six Senses
   for (const w of ["creative and innovative", "one connected system", "daily routines count each choice", "follows you home", "yourself", "others", "the world", "every guest can join", "without a phone"]) has(w);
   // delivery and feasibility
