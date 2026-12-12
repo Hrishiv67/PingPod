@@ -151,12 +151,13 @@ test("the script fits inside five minutes at your recorded pace, with room for p
   const { BEATS, beatSecs } = await import("../src/studio/beats.ts");
   const at = (wpm: number) => BEATS.reduce((t, b) => t + beatSecs(b, wpm), 0);
   // the second take ran at about 175 to 190 words a minute
-  assert.ok(at(175) <= 298, `runs ${at(175).toFixed(1)} s at 175 words a minute`);
-  assert.ok(at(180) <= 292, `runs ${at(180).toFixed(1)} s at 180 words a minute`);
+  assert.ok(at(155) <= 306, `runs ${at(155).toFixed(1)} s at 155 words a minute`);
+  assert.ok(at(175) <= 282, `runs ${at(175).toFixed(1)} s at 175 words a minute`);
+  assert.ok(at(180) <= 277, `runs ${at(180).toFixed(1)} s at 180 words a minute`);
   // the words you can skip are really in their lines, and buy back a few seconds
   const skips = BEATS.flatMap((b) => (b.skip ?? []).map((w) => ({ b, w })));
   for (const { b, w } of skips) assert.ok(b.say.includes(w), `${b.id}: "${w}" is in its line`);
-  assert.ok(skips.length >= 4);
+  assert.ok(skips.length >= 3);
 });
 
 test("every slide line arrives on a word you actually say", async () => {

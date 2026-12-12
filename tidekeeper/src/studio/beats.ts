@@ -200,8 +200,7 @@ export const BEATS: Beat[] = [
     card: { kind: "me", tagline: "Do good. **Watch it grow.**", at: "Do good", caption: "Six Senses La Sagesse · a luxury resort in Grenada, the Caribbean" },
     clean: true,
     tv: cruise,
-    say: "Hi judges, I'm [Your name]. On holiday, refilling this bottle does good you never see. At Six Senses La Sagesse, in Grenada, it earns you a **real coral**. Do good. Watch it grow. (lift the bottle)",
-    skip: ["in Grenada,"],
+    say: "Hi judges, I'm [Your name]. On holiday, refilling this bottle does good you never see. At Six Senses La Sagesse, it earns you a **real coral**. Do good. Watch it grow. (lift the bottle)",
     todo: "Hold your bottle up to the camera on “refilling this bottle”, and again on “Do good”.",
   },
   {
@@ -214,13 +213,13 @@ export const BEATS: Beat[] = [
         { text: "Scan the card in your room", at: "Meet" },
         { text: "Your first green choice earns a real coral", at: "Your first" },
         { text: "Every choice after grows it in 3D", at: "every choice after" },
-        { text: "Divers plant the real one on the reef", at: "Later" },
+        { text: "Divers plant the real one on the reef", at: "Divers then" },
       ],
       qr: "Try it as you watch",
     },
     clean: true,
     tv: cruise,
-    say: "Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** baby coral. Every choice after grows it in 3D. Later, divers **plant** it on the reef.",
+    say: "Meet **Tidekeeper**, my guest app. Your first green choice earns a **real** coral. Every choice after grows it in 3D. Divers then **plant** it on the reef.",
   },
 
   // 2. The brand and its guests -------------------------------------------------------
@@ -242,7 +241,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "First, the brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world. Tidekeeper does it **through the reef**.",
+    say: "The brand and its guests. Six Senses is IHG's **luxury** wellness brand, built to reconnect people with themselves, others and the world. Tidekeeper does it **through the reef**.",
   },
   {
     id: "guests",
@@ -263,7 +262,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "The guests are **affluent**, wellness-minded couples and families, mostly American, here for nature, the spa and the reef. They want their trip to do **good**, without the homework.",
+    say: "The guests are **affluent**, wellness-minded couples and families, mostly American, here for the reef. They want a trip that does **good**, without the homework.",
   },
   {
     id: "survey",
@@ -295,7 +294,7 @@ export const BEATS: Beat[] = [
     clean: true,
     tv: cruise,
     hold: 12,
-    say: "I ran **my own survey of 15 travellers**. Two in three say sustainability shapes where they book. For nature and wellness travellers, it's **eight of nine**, and all eight would pay 10 percent more.",
+    say: "I ran **my own survey of 15 travellers**. Two in three say sustainability shapes where they book. For nature and wellness travellers, it's **eight of nine**, and all would pay 10 percent more.",
   },
 
   // 3. The problem ------------------------------------------------------------------------
@@ -320,6 +319,7 @@ export const BEATS: Beat[] = [
     clean: true,
     tv: cruise,
     say: "Next, environmental issues in tourism. Tourism causes about **8 percent** of global emissions, and resorts add plastic and laundry wastewater. The reef takes the hit, so my focus is **marine conservation**.",
+    skip: [" and resorts add plastic and laundry wastewater"],
   },
   {
     id: "lost",
@@ -341,8 +341,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "NOAA says staghorn, the coral Tidekeeper grows, has crashed **97 percent**, and bleaching has hit **84 percent** of the world's reefs. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
-    skip: ["the coral Tidekeeper grows,"],
+    say: "NOAA says staghorn coral has crashed **97 percent**, and bleaching has hit **84 percent** of the world's reefs. Tourism is **31 percent** of Grenada's economy, so a dying reef is a **business** risk.",
   },
 
   // 4. Industry trends --------------------------------------------------------------------
@@ -360,7 +359,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "Now, hotel issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say finding them takes too much **effort**. Regulators crack down on **unproven** green claims.",
+    say: "Now, hotel issues and trends. Booking.com finds **93 percent** of travellers want greener choices, but over four in ten say it takes too much **effort**. Regulators crack down on **unproven** green claims.",
     skip: ["Booking.com finds"],
   },
   {
@@ -377,7 +376,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "EHL's 2026 Outlook says guests want to **take part**. Yet over half of US hoteliers say they're **short-staffed**, and booking sites take 15 to 25 percent.",
+    say: "EHL's Outlook says guests want to **take part**. Yet over half of US hoteliers are **short-staffed**, and booking sites take 15 to 25 percent.",
   },
   {
     id: "why",
@@ -396,7 +395,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "Tidekeeper answers each one. Choices take **seconds**, get **counted** without forms, need no new staff, and end in **real coral**.",
+    say: "Tidekeeper answers each one. Choices take **seconds**, get **counted**, need no new staff, and end in **real coral**.",
   },
 
   // 5. What hotels do today -----------------------------------------------------------------
@@ -428,7 +427,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "My research found hotels that reward green choices with points or trees, and resorts that sell corals or let divers plant them. **None** lets every room earn its own.",
+    say: "My research found hotels that reward green choices with points or trees, and resorts that sell or plant corals. **None** lets every room earn its own.",
   },
 
   // 6. The concept ------------------------------------------------------------------------------
@@ -462,7 +461,7 @@ export const BEATS: Beat[] = [
     hold: 15,
     prop: "roomcard",
     lower: "Reef partner: a licensed Grenadian coral nursery",
-    say: "Now I'm a guest, and in our room there's this card. One scan reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango**, and pick how much I'll do.",
+    say: "Now I'm a guest. In our room, there's this card. One scan reserves a real baby coral for **our room**, in a local reef nursery. I name it **Mango** and pick my pace.",
     todo: "The room card slides in by itself. Phone: Dive in → What is it? → Next… → Name your coral: type Mango, pick a colour → Next → Some → tap a number if you like → Start.",
   },
   {
@@ -472,7 +471,7 @@ export const BEATS: Beat[] = [
     tv: null,
     hold: 12,
     lower: "A refill keeps plastic off day trips",
-    say: "My first green choice is a refill. I fill my bottle at the pool and scan the code there. That scan counts it, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
+    say: "My first choice is a refill. I fill my bottle at the pool and scan the code. That counts it, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
     todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
   {
@@ -531,7 +530,7 @@ export const BEATS: Beat[] = [
     hold: 12,
     overlay: "email",
     lower: "Guests follow a coral home · the hotel's green claims are counted",
-    say: "Now, the impact on each stakeholder. **Guests** learn how their stay helps a reef, and get a coral to follow from home. **The hotel** gets green claims backed by real counts, and monthly photos that bring guests back.",
+    say: "The impact on each stakeholder. **Guests** learn how a stay helps a reef, and follow a coral home. **The hotel** gets green claims backed by real counts, and photos that bring guests back.",
     todo: "The year plays by itself, about 11 seconds. Press L to play it again.",
     cue: { kind: "lapse", label: "Play the year again", key: "l" },
   },
@@ -564,7 +563,8 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "**Hotel employees** get lighter rounds, thanks by name, and reef training. In **the wider community**, a Grenadian reef nursery earns about **42,000 dollars** a year, local fishers sell the lionfish, and island schools get free reef lessons. And the reef gets about **1,200 surviving corals** a year.",
+    say: "**Hotel employees** get lighter rounds and reef training. **The wider community** gets about **42,000 dollars** a year for a Grenadian reef nursery, and free reef lessons for island schools. And the reef gets about **1,200 surviving corals**.",
+    skip: ["And the reef gets about **1,200 surviving corals**."],
   },
   {
     id: "targets",
@@ -620,8 +620,8 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    hold: 12,
-    say: "What's **creative and innovative** isn't the coral. It's one **connected system**. Every room earns its own, the resort's daily routines count each choice, and it follows you home.",
+    hold: 11,
+    say: "What's **creative and innovative** isn't the coral. It's one **connected system**. Every room earns its own, daily routines count each choice, and it follows you home.",
   },
 
   // 10. Why it's Six Senses -------------------------------------------------------------------------
@@ -651,8 +651,7 @@ export const BEATS: Beat[] = [
     },
     clean: true,
     tv: cruise,
-    say: "It's true to Six Senses, reconnecting you with **yourself** through nature, with **others** through a reef you grow together, and with **the world** through a real coral. Every guest can join, kids too, even without a phone.",
-    skip: ["kids too,"],
+    say: "It's true to Six Senses, reconnecting you with **yourself**, with **others** through one shared reef, and with **the world** through a real coral. Every guest can join, even without a phone.",
   },
 
   // 11. How it runs --------------------------------------------------------------------------------
@@ -682,11 +681,11 @@ export const BEATS: Beat[] = [
           at: "Month one",
         },
       ],
-      at: "print the cards",
+      at: "pick the partner",
     },
     clean: true,
     tv: cruise,
-    say: "Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows, photographs and plants each coral. Month one, we pick the partner and print the cards. Then a two-month **300-coral pilot**, then every room.",
+    say: "Finally, **delivery and feasibility**. The Sustainability Manager runs it, and a licensed reef partner grows and plants each coral. Month one, we pick the partner. Then a two-month **300-coral pilot**, then every room.",
   },
   {
     id: "money",
@@ -723,7 +722,7 @@ export const BEATS: Beat[] = [
     clean: true,
     tv: cruise,
     hold: 13,
-    say: "Each coral costs about **25 dollars**, paid by the Impact Fund, free to guests. A full year is about **42,000 dollars**, and if one joining stay in twenty rebooks direct, the hotel saves about **40,000 dollars** a year in booking-site fees. If a coral dies, we **replant**.",
+    say: "Each coral costs **25 dollars**, paid by the Impact Fund, free to guests. A full year is about **42,000 dollars**. If one joining stay in twenty rebooks direct, the hotel saves about **40,000 dollars** a year in booking-site fees. If a coral dies, we **replant**.",
   },
 
   // 12. The close ------------------------------------------------------------------------------------
@@ -741,9 +740,9 @@ export const BEATS: Beat[] = [
       qr: "Now every guest",
       credit: "Molinere Underwater Sculpture Park, Grenada · Jason deCaires Taylor, 2006 · photo: SunCat, CC BY 2.0",
     },
-    say: "Twenty years ago, after a hurricane, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Scan to try it. Do good. Watch it grow. (raise the bottle) Thank you!",
+    say: "Twenty years ago, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Scan to try it. Do good. Watch it grow. (raise the bottle) Thank you!",
+    skip: ["Scan to try it. "],
     todo: "Raise the bottle on “Do good”.",
-    skip: ["after a hurricane,"],
   },
   {
     id: "end",
