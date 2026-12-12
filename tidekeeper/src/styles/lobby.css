@@ -1,0 +1,384 @@
+/* The lobby screen: a TV in landscape, seen from across the room. The reef fills it;
+   white type sits on the darker water at the top and bottom. On a touch screen (or in
+   the studio) a tap on anything brings up its field-guide card. */
+
+.lobby {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  background: #0d5468;
+}
+
+.lobby-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.lobby-stage .reef-view,
+.lobby-stage .g-poster {
+  position: absolute;
+  inset: 0;
+}
+
+.lobby-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(3, 26, 36, 0.5) 0%, rgba(3, 26, 36, 0) 22%),
+    linear-gradient(0deg, rgba(3, 26, 36, 0.62) 0%, rgba(3, 26, 36, 0) 34%);
+  pointer-events: none;
+}
+
+.lobby-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: clamp(24px, 3.4vw, 56px) clamp(28px, 4vw, 72px);
+}
+
+.lobby .wordmark-brand {
+  font-size: clamp(1.4rem, 1.9vw, 2.3rem);
+}
+
+.lobby .wordmark-place {
+  font-size: clamp(1rem, 1.25vw, 1.5rem);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.lobby-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: clamp(1rem, 1.2vw, 1.4rem);
+}
+
+.lobby-time {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  font-size: clamp(2.2rem, 3.6vw, 4.4rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.lobby-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(24px, 3vw, 64px);
+  padding: 0 clamp(28px, 4vw, 72px) clamp(24px, 3.4vw, 56px);
+  /* the foot sits over the nursery trees: a soft shadow keeps it readable over white */
+  text-shadow: 0 1px 14px rgb(0 42 60 / 0.6), 0 0 3px rgb(0 42 60 / 0.35);
+}
+
+.lobby-label {
+  margin-bottom: 14px;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: clamp(1.1rem, 1.3vw, 1.6rem);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.lobby-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(14px, 1.4vw, 28px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1rem, 1.2vw, 1.4rem);
+}
+
+.lobby-track li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.lobby-track li.is-back,
+.lobby-track li.is-next {
+  color: #fff;
+}
+
+.lobby-dot {
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+}
+
+.is-back .lobby-dot {
+  border-color: #fff;
+  background: #fff;
+  color: #0d5468;
+}
+
+.is-next .lobby-dot {
+  border-color: #fff;
+}
+
+.lobby-next {
+  margin-top: 14px;
+  font-size: clamp(1rem, 1.2vw, 1.4rem);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* the year's planting: one big number */
+.lobby-year-n {
+  font-family: var(--font-figures);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 4.4vw, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.lobby-year-of {
+  font-size: 0.4em;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.lobby-year-line {
+  margin-top: 6px;
+  font-size: clamp(1.15rem, 1.4vw, 1.7rem);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* the feed sits over the white nursery tree: a dark glass card, shaped like the QR card, keeps it readable */
+.lobby-feed-wrap {
+  padding: 14px 18px 10px;
+  background: rgb(4 30 46 / 0.62);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lobby-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lobby-feed li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  animation: feed-in var(--t-slow) var(--ease) both;
+}
+
+.lobby-who {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.4vw, 1.7rem);
+  line-height: 1.2;
+}
+
+.lobby-what {
+  font-size: clamp(1.05rem, 1.25vw, 1.5rem);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+@keyframes feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.lobby-join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+}
+
+.lobby-join img,
+.lobby-qr-blank {
+  display: block;
+  width: clamp(120px, 10vw, 200px);
+  height: clamp(120px, 10vw, 200px);
+}
+
+.lobby-join-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.25vw, 1.5rem);
+  line-height: 1.1;
+}
+
+.lobby-moment {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 18px 32px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+  text-align: center;
+  white-space: nowrap;
+  animation: lobby-moment 7s var(--ease) both;
+}
+
+.lobby-moment-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 3rem);
+  line-height: 1.1;
+}
+
+.lobby-moment-line {
+  margin-top: 6px;
+  font-size: clamp(1.1rem, 1.3vw, 1.6rem);
+  color: var(--ink-2);
+}
+
+/* the timelapse's caption stays up while it plays */
+.lobby-lapse {
+  animation: lobby-lapse 600ms var(--ease) both;
+}
+
+/* the build is a picture of the plan, not a record: it says so */
+.lobby-lapse-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(1.1rem, 1.3vw, 1.6rem);
+  font-weight: 700;
+}
+
+@keyframes lobby-lapse {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+@keyframes lobby-moment {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  8%,
+  86% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Night: the paper turns to the night palette like everywhere else */
+.night .lobby-join {
+  background: #fff;
+  color: #1f1d1b;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .lobby-foot {
+    grid-template-columns: 1fr auto auto;
+  }
+  .lobby-feed-wrap {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-moment,
+  .lobby-lapse,
+  .lobby-feed li {
+    animation: none;
+  }
+}
+
+/* the field guide, under the wordmark; sized for across the room */
+.lobby-field {
+  position: absolute;
+  z-index: 5;
+  top: clamp(110px, 13vh, 170px);
+  left: clamp(28px, 4vw, 72px);
+  width: clamp(360px, 30vw, 560px);
+  font-size: clamp(18px, 1.3vw, 26px);
+}
+.lobby-field .field-name { font-size: 1.6em; }
+.lobby-field .field-line { font-size: 1.05em; }
+.lobby-field .field-sub, .lobby-field .field-note { font-size: 0.95em; }
+
+/* the type over the reef never gets in the way of a tap on it */
+.lobby-head,
+.lobby-foot,
+.lobby-moment {
+  pointer-events: none;
+}
+
+/* the studio's clean reef: the screen's type fades away, only the reef is left */
+.lobby-head,
+.lobby-foot,
+.lobby-shade {
+  transition: opacity 0.8s var(--ease);
+}
+.is-clean .lobby-head,
+.is-clean .lobby-foot,
+.is-clean .lobby-shade {
+  opacity: 0;
+}
+
+/* in the studio the lobby screen is a set: the pointer passing over it changes nothing */
+html[data-embed="tv"] .lobby {
+  pointer-events: none;
+}
+/* ...except on the steps that tour the reef: there you can turn it and click on anything */
+html[data-embed="tv"].is-touch .lobby {
+  pointer-events: auto;
+}
+
+/* the studio's corner layout puts the phone over the code */
+.is-pip .lobby-join,
+.is-clean .lobby-join {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* the studio's corner layout: the phone stands over the right of the screen, so the clock
+   and the code make way, the feed moves left of it, and a moment sits in the open water */
+.is-pip .lobby-clock {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.is-pip .lobby-join {
+  display: none;
+}
+.is-pip .lobby-foot {
+  padding-right: 27vw;
+}
+.is-pip .lobby-moment {
+  left: 38%;
+}
+/* ...and its feed moves in over the reef, so the foot of the screen gets a deeper shade */
+.is-pip .lobby-shade {
+  background:
+    linear-gradient(180deg, rgba(3, 26, 36, 0.5) 0%, rgba(3, 26, 36, 0) 22%),
+    linear-gradient(0deg, rgba(3, 26, 36, 0.86) 0%, rgba(3, 26, 36, 0.62) 24%, rgba(3, 26, 36, 0) 48%);
+}
+.is-pip .lobby-feed {
+  text-shadow: 0 1px 14px rgba(3, 26, 36, 0.8);
+}
