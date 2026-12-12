@@ -910,9 +910,7 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
           <h1>
             <Rise text="Tidekeeper" />
           </h1>
-          <p className="stc-title-for">
-            An app for Six Senses La Sagesse, Grenada · <span>{name}</span>
-          </p>
+          <p className="stc-title-for">A guest app for Six Senses La Sagesse</p>
           <ol className="stc-steps">
             {card.steps.map((s, n) => (
               <li key={n} className="stc-r is-live" style={at(t[n], { ["--tone" as string]: SEQ_TONES[n % SEQ_TONES.length] })}>
@@ -1100,7 +1098,7 @@ function CardBody({ beat, name }: { beat: Beat; name: string }) {
             <div key={n} className={`stc-cmp stc-r${r.us ? " is-us" : ""}`} style={at(t[n])}>
               <div className="stc-cmp-name">
                 <p className="stc-cmp-what">{r.name}</p>
-                <p className="stc-cmp-who">{r.who}</p>
+                {r.who && <p className="stc-cmp-who">{r.who}</p>}
               </div>
               {r.marks.map((yes, k) => (
                 <div key={k} className={`stc-mark${yes ? " is-yes" : " is-no"}`}>
@@ -1245,19 +1243,19 @@ function Kit({ style }: { style: CSSProperties }) {
           <img src={ROOMCARD.art} alt="" />
           <span>{ROOMCARD.title}</span>
         </div>
-        <figcaption>Room card · one per room</figcaption>
+        <figcaption>Room card</figcaption>
       </figure>
       <figure className="stc-thing">
         {station ? <img className="stc-thing-qr" src={station} alt="The pool water station's code" /> : <span className="stc-thing-qr" />}
-        <figcaption>Water-station code · POOL</figcaption>
+        <figcaption>Water-station code</figcaption>
       </figure>
       <figure className="stc-thing">
         {host ? <img className="stc-thing-qr" src={host} alt="The Earth Lab host's card" /> : <span className="stc-thing-qr" />}
-        <figcaption>Host card · Earth Lab</figcaption>
+        <figcaption>Host card</figcaption>
       </figure>
       <figure className="stc-thing">
         <img className="stc-thing-screen" src="/photos/reefscreen.jpg" alt="The reef screen" />
-        <figcaption>Reef screen · in the Earth Lab</figcaption>
+        <figcaption>Reef screen</figcaption>
       </figure>
     </div>
   );
@@ -1386,7 +1384,7 @@ function SystemMap({ card, say }: { card: Extract<Card, { kind: "system" }>; say
               </svg>
               <div>
                 <p className="stc-node-name">{node.name}</p>
-                <p className="stc-node-line">{node.line}</p>
+                {node.line && <p className="stc-node-line">{node.line}</p>}
               </div>
             </div>
           )),
@@ -1418,7 +1416,6 @@ function RoomCardProp() {
           <PropQr />
         </div>
       </div>
-      <p className="st-prop-cap">Tidekeeper room card · one per room</p>
     </div>
   );
 }
@@ -1480,24 +1477,21 @@ function CaribbeanMap({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** every fact in the video, as the end card lists it (links are in VIDEO_SCRIPT.md) */
+/** every source in the video, as the end card lists it (links are in VIDEO_SCRIPT.md) */
 const SOURCES = [
-  "Six Senses; IHG 2019: brand, Earth Lab, Impact Fund",
-  "La Sagesse: Six Senses; Michelin Guide; Mr & Mrs Smith",
-  "Grenada Tourism Authority, via Travel Weekly",
-  "Lenzen et al., Nature Climate Change 2018",
-  "NOAA: staghorn coral; Coral Reef Watch and ICRI 2025",
-  "Grenada Tourism Satellite Account 2024 (2018 data)",
-  "Booking.com Sustainable Travel 2025 and 2026",
-  "My survey: 15 travellers, 2026",
+  "Six Senses; IHG 2019; Michelin Guide; Mr & Mrs Smith",
+  "Grenada Tourism Authority, Travel Weekly 2026",
+  "Grenada Tourism Satellite Account, 2018 data",
+  "Lenzen et al. 2018",
+  "NOAA Fisheries; NOAA Coral Reef Watch; ICRI 2025",
+  "Booking.com 2025, 2026",
+  "My survey, 15 travellers, 2026",
   "EU Directive 2024/825; US FTC Green Guides",
-  "EHL Hospitality Industry Outlook 2026; AHLA 2026",
+  "EHL Outlook 2026; AHLA 2026; Cloudbeds",
   "Four Seasons Maldives; Six Senses Laamu; Marriott; Accor; UNEP",
-  "Goldstein, Cialdini & Griskevicius, J. Consumer Research 2008",
-  "AHLA, via Smithsonian: towel reuse; Deloitte 2025",
-  "Perry Institute: Reef Rescue Network, Grenada 2025; 'Adopt a Coral', US$25 (a benchmark)",
-  "GEF: lionfish in the Caribbean",
-  "Cloudbeds: online travel agency commissions",
+  "Goldstein, Cialdini & Griskevicius 2008",
+  "Deloitte 2025; AHLA via Smithsonian",
+  "Perry Institute (US$25 benchmark); Reef Rescue Network 2025; GEF",
   "Map: Natural Earth. Photos: Wikimedia Commons (SunCat, CC BY 2.0; Stefan und Bille, CC BY-SA 3.0; Stabbur's Master, CC BY-SA 2.0); NOAA",
 ];
 

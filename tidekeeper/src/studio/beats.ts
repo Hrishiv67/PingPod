@@ -87,7 +87,7 @@ export type Card =
   /** a problem, and its answer */
   | { kind: "pairs"; head: [string, string]; rows: { a: string; b: string; at?: string }[] }
   /** what others do, side by side: a tick or a cross under each question, and the answer last */
-  | { kind: "compare"; cols: [string, string]; rows: { name: string; who: string; marks: [boolean, boolean]; notes: [string, string]; at?: string; us?: boolean }[]; foot?: Item; source?: string }
+  | { kind: "compare"; cols: [string, string]; rows: { name: string; who?: string; marks: [boolean, boolean]; notes: [string, string]; at?: string; us?: boolean }[]; foot?: Item; source?: string }
   /**
    * the whole system on one page, joined up: what the guest uses, what counts their
    * choices, the one reef it all adds up on, and what follows them home
@@ -95,7 +95,7 @@ export type Card =
   | {
       kind: "system";
       title: string;
-      cols: { head: string; line: string; at: string; nodes: { icon: Icon; name: string; line: string }[] }[];
+      cols: { head: string; line: string; at: string; nodes: { icon: Icon; name: string; line?: string }[] }[];
       hub: { name: string; line: string; at: string };
       loop: { text: string; at: string };
     }
@@ -197,7 +197,7 @@ export const BEATS: Beat[] = [
     id: "open",
     section: 1,
     layout: "card",
-    card: { kind: "me", tagline: "Do good. **Watch it grow.**", at: "Do good", caption: "Six Senses La Sagesse · a luxury resort in Grenada, the Caribbean" },
+    card: { kind: "me", tagline: "Do good. **Watch it grow.**", at: "Do good", caption: "Six Senses La Sagesse, Grenada" },
     clean: true,
     tv: cruise,
     say: "Hi judges, I'm [Your name]. On holiday, refilling this bottle does good you never see. At Six Senses La Sagesse, it earns you a **real coral**. Do good. Watch it grow. (lift the bottle)",
@@ -230,14 +230,14 @@ export const BEATS: Beat[] = [
     card: {
       kind: "panel",
       photo: "sagesse",
-      photoLine: "La Sagesse, Grenada · opened 2024, the brand's first in the Caribbean · 71 suites and villas",
+      photoLine: "La Sagesse, Grenada · opened 2024, the brand's first in the Caribbean",
       rows: [
         { head: "Six Senses", text: "IHG's luxury wellness brand, since 1995", at: "Six Senses is" },
         { head: "Its purpose", text: "Reconnect people with themselves, others and the world", at: "a purpose" },
         { head: "Tidekeeper", text: "Does it through the reef", at: "Tidekeeper does" },
         { head: "Every resort", text: "An Impact Fund (0.5% of revenue) and an Earth Lab", at: "through the reef" },
       ],
-      source: "Sources: IHG; Six Senses; Michelin Guide",
+      source: "IHG 2019; Six Senses; Michelin Guide",
     },
     clean: true,
     tv: cruise,
@@ -258,7 +258,7 @@ export const BEATS: Beat[] = [
         { head: "They want", text: "A trip that does good", at: "They want" },
         { head: "What stops them", text: "The effort", at: "without the homework" },
       ],
-      source: "Sources: Grenada Tourism Authority, via Travel Weekly 2026; Six Senses",
+      source: "Grenada Tourism Authority, Travel Weekly 2026; Six Senses",
     },
     clean: true,
     tv: cruise,
@@ -314,7 +314,7 @@ export const BEATS: Beat[] = [
         { cells: ["Mangrove loss", "Silt, lost fish nurseries", "Plant mangroves"], at: "the reef takes" },
       ],
       foot: { text: "My focus: **marine conservation**", at: "I focus" },
-      source: "8% of emissions: Lenzen et al., Nature Climate Change 2018",
+      source: "8% of emissions: Lenzen et al. 2018",
     },
     clean: true,
     tv: cruise,
@@ -335,8 +335,8 @@ export const BEATS: Beat[] = [
           source: "NOAA Fisheries",
           at: "NOAA",
         },
-        { value: 84, suffix: "%", line: "of the world's reefs hit by bleaching, 2023 to 2025", source: "NOAA Coral Reef Watch; ICRI, 2025", at: "bleaching" },
-        { value: 31, suffix: "%", line: "of Grenada's economy is tourism", source: "Grenada Tourism Satellite Account 2024 (2018 data)", at: "Tourism is" },
+        { value: 84, suffix: "%", line: "of the world's reefs hit by bleaching, 2023 to 2025", source: "NOAA, ICRI 2025", at: "bleaching" },
+        { value: 31, suffix: "%", line: "of Grenada's economy is tourism", source: "Grenada Tourism Satellite Account, 2018 data", at: "Tourism is" },
       ],
     },
     clean: true,
@@ -352,9 +352,9 @@ export const BEATS: Beat[] = [
     card: {
       kind: "facts",
       items: [
-        { value: 93, suffix: "%", line: "of travellers want greener choices", source: "Booking.com Sustainable Travel Report 2025", at: "Booking.com" },
-        { value: 42, suffix: "%", line: "say finding them takes too much effort", source: "Booking.com 2026 · 32,500 travellers", at: "but over" },
-        { big: "Prove it", line: "Green claims must be provable", source: "EU Directive 2024/825 · US FTC Green Guides", at: "Regulators" },
+        { value: 93, suffix: "%", line: "of travellers want greener choices", source: "Booking.com 2025", at: "Booking.com" },
+        { value: 42, suffix: "%", line: "say finding them takes too much effort", source: "Booking.com 2026", at: "but over" },
+        { big: "Prove it", line: "Green claims must be provable", source: "EU Directive 2024/825, US FTC Green Guides", at: "Regulators" },
       ],
     },
     clean: true,
@@ -369,9 +369,9 @@ export const BEATS: Beat[] = [
     card: {
       kind: "facts",
       items: [
-        { big: "Take part", line: "Guests want to take part, not just watch", source: "EHL Hospitality Industry Outlook 2026", at: "EHL" },
-        { big: "Over half", line: "of US hoteliers say they're understaffed", source: "AHLA survey, 2026", at: "over half" },
-        { big: "15–25%", line: "of a booking goes to booking sites", source: "Cloudbeds, OTA commission guide", at: "booking sites" },
+        { big: "Take part", line: "Guests want to take part, not just watch", source: "EHL Outlook 2026", at: "EHL" },
+        { big: "Over half", line: "of US hoteliers say they're understaffed", source: "AHLA 2026", at: "over half" },
+        { big: "15–25%", line: "of a booking goes to booking sites", source: "Cloudbeds", at: "booking sites" },
       ],
     },
     clean: true,
@@ -421,9 +421,8 @@ export const BEATS: Beat[] = [
           notes: ["Some guests", "Yes"],
           at: "resorts that sell",
         },
-        { name: "Tidekeeper", who: "Your own real coral, followed home", marks: [true, true], notes: ["Every room", "Yes"], at: "none", us: true },
+        { name: "Tidekeeper", marks: [true, true], notes: ["Every room", "Yes"], at: "none", us: true },
       ],
-      source: "Sources: Marriott; Accor; Four Seasons; Six Senses",
     },
     clean: true,
     tv: cruise,
@@ -470,7 +469,6 @@ export const BEATS: Beat[] = [
     layout: "pip",
     tv: null,
     hold: 12,
-    lower: "A refill keeps plastic off day trips",
     say: "My first choice is a refill, so I fill my bottle at the pool and scan the code. That counts it, and **Mango is ours**, on my phone and the Earth Lab's reef screen.",
     todo: "Refill your bottle → Scan → Open camera. The phone reads the POOL code: “Mango is yours!” The reef screen cuts to Mango.",
   },
@@ -492,7 +490,7 @@ export const BEATS: Beat[] = [
     tv: null,
     setup: "ray",
     hold: 13,
-    lower: "Guests copy guests (Goldstein, Cialdini & Griskevicius, 2008)",
+    lower: "Guests copy guests (Goldstein et al. 2008)",
     say: "At an Earth Lab workshop, I scan the host's card. **Everyone's** choices add up on this shared reef and bring sea life back. It's shared because **guests copy guests**.",
     todo: "Phone: Make something at Earth Lab → Scan card → Open camera. It grows, and the eagle ray comes back on both screens. Press R only if it hasn't.",
     cue: { kind: "ray", label: "Bring the ray back now", key: "r" },
@@ -505,7 +503,6 @@ export const BEATS: Beat[] = [
     clean: true,
     tour: "meet",
     hold: 8,
-    lower: "Tap anything on the reef to meet it",
     say: "And the whole reef is **interactive**. Tap any fish, the turtle or the ray, and it tells you its **job** on the reef.",
     todo: "Nothing to press: the reef screen meets each one in turn. You can click any fish yourself too.",
   },
@@ -541,7 +538,6 @@ export const BEATS: Beat[] = [
     card: {
       kind: "panel",
       photo: "market",
-      photoLine: "St George's market, Grenada",
       rows: [
         {
           head: "Hotel employees",
@@ -559,7 +555,7 @@ export const BEATS: Beat[] = [
         },
         { head: "The reef, year one (est.)", text: ["About 1,200 surviving corals"], at: "The reef gets" },
       ],
-      source: "Sources: Deloitte 2025; Perry Institute · estimates",
+      source: "Perry Institute · estimates",
     },
     clean: true,
     tv: cruise,
@@ -591,7 +587,7 @@ export const BEATS: Beat[] = [
           at: "every room",
           nodes: [
             { icon: "card", name: "Room card", line: "One scan, no login" },
-            { icon: "phone", name: "The app", line: "Choices, and a 3D reef to explore" },
+            { icon: "phone", name: "The app", line: "Choices and a 3D reef" },
           ],
         },
         {
@@ -610,8 +606,8 @@ export const BEATS: Beat[] = [
           line: "Paid by the Impact Fund",
           at: "follows you",
           nodes: [
-            { icon: "diver", name: "Reef partner", line: "Grows and plants each coral" },
-            { icon: "mail", name: "Monthly photo", line: "Watch it grow from home" },
+            { icon: "diver", name: "Reef partner" },
+            { icon: "mail", name: "Monthly photo" },
           ],
         },
       ],
@@ -643,11 +639,10 @@ export const BEATS: Beat[] = [
         at: "every guest can",
         items: [
           { head: "Kids", text: "Grow With Six Senses" },
-          { head: "No phone", text: "Tell your GEM, or keep your towels; a digital detox still counts" },
+          { head: "No phone", text: "Tell your GEM, or keep your towels" },
           { head: "Lionfish", text: "On the Eat With Six Senses menu (proposed)" },
         ],
       },
-      source: "Six Senses La Sagesse",
     },
     clean: true,
     tv: cruise,
@@ -736,9 +731,9 @@ export const BEATS: Beat[] = [
       photo: "molinere",
       tagline: "Do good. **Watch it grow.**",
       at: "Do good",
-      caption: "Scan to try it yourself: the live reef and the app, on your phone",
+      caption: "Scan to try it yourself",
       qr: "Now every guest",
-      credit: "Molinere Underwater Sculpture Park, Grenada · Jason deCaires Taylor, 2006 · photo: SunCat, CC BY 2.0",
+      credit: "Molinere Underwater Sculpture Park, 2006 · SunCat, CC BY 2.0",
     },
     say: "Twenty years ago, Grenada grew a reef on underwater **statues**. Now every guest can help it **grow**. Do good. Watch it grow. (raise the bottle) Thank you!",
     todo: "Raise the bottle on “Do good”.",

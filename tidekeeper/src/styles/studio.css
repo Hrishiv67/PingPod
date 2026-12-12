@@ -383,7 +383,7 @@
 }
 .stc-source {
   margin-top: 22px !important;
-  color: rgb(232 241 250 / 0.92);
+  color: var(--ink);
   font: 600 24px/1.35 var(--heavy);
   text-shadow: none;
 }
@@ -458,7 +458,7 @@
   position: absolute;
   left: 120px;
   bottom: 38px;
-  color: rgb(232 241 250 / 0.9);
+  color: var(--ink);
   font: 600 22px/1.3 var(--heavy);
   text-shadow: none;
 }
@@ -503,7 +503,6 @@
   font: 600 40px/1.2 var(--heavy);
   animation: stc-rise 0.8s var(--ease-glide) 0.5s both;
 }
-.stc-title-for span { color: var(--gold); }
 /* try it while you watch: bottom right, clear of the camera */
 .stc-title-qr {
   position: absolute;
@@ -729,7 +728,7 @@
   bottom: -40px;
   left: 0;
   transform: translateX(-50%);
-  color: var(--ink-2);
+  color: var(--ink);
   font: 600 24px/1 var(--heavy);
   font-style: normal;
 }
@@ -768,7 +767,7 @@
 /* the count beside the share: with 15 people, the people matter more than the percent */
 .stc-bar-val small {
   margin-left: 14px;
-  color: var(--ink-2);
+  color: var(--ink);
   font: 700 28px/1 var(--heavy);
 }
 .stc-bars .stc-source { margin-top: 6px !important; }
@@ -928,11 +927,7 @@
 .stc-sr.is-live {
   animation:
     stc-rise 0.7s var(--ease-glide) var(--d, 0s) both,
-    stc-live var(--len, 600s) linear var(--d, 0s) both,
-    stc-dim 0.5s ease calc(var(--d, 0s) + var(--len, 600s)) forwards;
-}
-@keyframes stc-dim {
-  to { filter: opacity(0.7); }
+    stc-live var(--len, 600s) linear var(--d, 0s) both;
 }
 .stc-strips-source { grid-column: 1 / -1; margin-top: 4px !important; }
 
@@ -1465,7 +1460,7 @@
 }
 .stc-map-label span { display: block; }
 .stc-map-label.is-us { animation-delay: 1.4s; }
-.stc-map-label.is-sea { color: rgb(255 255 255 / 0.85); font-style: italic; font-weight: 600; animation-delay: 0.3s; }
+.stc-map-label.is-sea { color: var(--ink); font-style: italic; font-weight: 600; animation-delay: 0.3s; }
 .stc-map-label.is-gren { text-align: right; font-size: 38px; animation-delay: 0.8s; }
 .stc-map-label.is-gren span { color: var(--coral); font: 800 76px/1 var(--heavy); }
 .stc-map-label.is-flow { max-width: 470px; font-size: 42px; white-space: normal; animation-delay: 2.6s; }
@@ -1502,14 +1497,6 @@
 .st-prop-title { grid-column: 1 / -1; margin: 0; font-family: var(--font-display); font-size: 48px; line-height: 1.05; }
 .st-prop-line { margin: 0; font: 600 22px/1.35 "Nunito Sans", var(--font-body); }
 .st-prop-qr { display: block; width: 150px; height: 150px; }
-.st-prop-cap {
-  margin: 16px 0 0;
-  padding: 10px 20px;
-  border-radius: 14px;
-  background: rgb(4 18 40 / 0.86);
-  font: 700 26px/1.25 "Nunito Sans", var(--font-body);
-  text-align: center;
-}
 
 /* ---- the monthly email, beside the year on the reef screen */
 .st-email {
@@ -1529,7 +1516,7 @@
   animation: st-in 0.8s var(--ease-glide) 2.5s both;
 }
 .st-email p { margin: 0; }
-.st-email-from { color: #3b4a63; font: 700 22px/1.2 "Nunito Sans", var(--font-body); }
+.st-email-from { color: #1f1d1b; font: 700 22px/1.2 "Nunito Sans", var(--font-body); }
 .st-email-subject { font-family: var(--font-display); font-size: 48px; line-height: 1.05; }
 .st-email img { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; }
 .st-email-line { font: 600 24px/1.35 "Nunito Sans", var(--font-body); }
@@ -1541,7 +1528,7 @@
   color: #fff;
   font: 800 26px/1 "Nunito Sans", var(--font-body);
 }
-.st-email-note { color: #3b4a63; font: 600 22px/1.3 "Nunito Sans", var(--font-body); }
+.st-email-note { color: #1f1d1b; font: 600 22px/1.3 "Nunito Sans", var(--font-body); }
 
 /* ---- the take clock (beside the stage, never in the video) */
 .st-clock {
@@ -1593,7 +1580,7 @@
 .stc-cmp.is-head { padding-block: 0 4px; background: none; animation: stc-fade 0.6s ease both; }
 .stc-cmp.is-head p { color: var(--cyan); text-align: center; font: 800 30px/1.2 var(--heavy); }
 .stc-cmp-what { font: 800 36px/1.2 var(--heavy); }
-.stc-cmp-who { margin-top: 6px !important; color: rgb(232 241 250 / 0.9); font: 600 25px/1.3 var(--heavy); }
+.stc-cmp-who { margin-top: 6px !important; color: var(--ink); font: 600 25px/1.3 var(--heavy); }
 .stc-cmp.is-us { background: rgb(255 93 143 / 0.18); box-shadow: inset 0 0 0 4px var(--coral); }
 .stc-cmp.is-us .stc-cmp-what { font: 400 64px/1 var(--font-display); }
 .stc-mark { display: grid; justify-items: center; gap: 6px; text-align: center; }
@@ -1606,9 +1593,8 @@
   font: 800 38px/1 var(--heavy);
 }
 .stc-mark.is-yes span { background: var(--lime); color: #04221a; }
-.stc-mark.is-no span { background: rgb(255 255 255 / 0.12); color: rgb(255 255 255 / 0.75); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.35); }
+.stc-mark.is-no span { background: rgb(255 255 255 / 0.12); color: var(--ink); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.35); }
 .stc-mark p { font: 700 24px/1.2 var(--heavy); }
-.stc-mark.is-no p { color: rgb(232 241 250 / 0.8); }
 .stc-cmp-foot { margin-top: 8px !important; font: 600 28px/1.3 var(--heavy); }
 
 /* ---- the whole system on one page, joined up */
@@ -1670,7 +1656,7 @@
   stroke-linejoin: round;
 }
 .stc-node-name { font: 800 30px/1.15 var(--heavy); }
-.stc-node-line { margin-top: 4px !important; color: rgb(232 241 250 / 0.92); font: 600 23px/1.25 var(--heavy); }
+.stc-node-line { margin-top: 4px !important; color: var(--ink); font: 600 23px/1.25 var(--heavy); }
 .stc-node.is-small { gap: 10px; padding: 10px 10px; }
 .stc-node.is-small .stc-node-icon { width: 46px; height: 46px; padding: 7px; }
 .stc-node.is-small .stc-node-name { font-size: 24px; }
